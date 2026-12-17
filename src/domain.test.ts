@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { calculatePlans, corridorDistanceKm, missingProducts, nearbyPlaces, nearbyStores, usablePrice, validateItems, withRoutePath } from "./domain";
-import type { Catalog, Product, RouteMatrix, Store, TravelSettings } from "./types";
+import { calculatePlans, comparePurchasePlans, corridorDistanceKm, missingProducts, nearbyPlaces, nearbyStores, usablePrice, validateItems, withRoutePath } from "./domain";
+import type { Catalog, Plan, Product, RouteMatrix, Store, TravelSettings } from "./types";
 
 const stores = [{ id: "a", lat: 37.4, lng: 126.8 }, { id: "b", lat: 37.41, lng: 126.8 }] as Store[];
 const record = (price: number, comparable = true) => ({ price, comparable, date: "2026-01-01", sale: "", onePlusOne: "" });
@@ -17,8 +17,36 @@ const routes: RouteMatrix = {
   "a|b": segment(1000), "b|a": segment(1000),
 };
 const car: TravelSettings = { mode: "car", fuelPrice: 1000, efficiency: 10, fuelSource: "custom" };
+const option = (ids: string[], totalCost: number | null): Plan => ({
+  id: ids.join("+"), storeIds: ids, visitOrder: ids, assignments: [], goodsCost: totalCost ?? 100,
+  routeMeters: null, travelCost: null, totalCost, routePath: [], snapMeters: 0,
+  tripEnd: "origin", baselineMeters: 0, extraMeters: null,
+});
 
 describe("purchase planning", () => {
+  it("recommends splitting only when the full cost is lower", () => {
+    const single = option(["a"], 1000);
+    expect(comparePurchasePlans([option(["a", "b"], 900), single])).toMatchObject({
+      reason: "cheaper", splitSavings: 100, allowSplit: true, recommended: { id: "a+b" },
+    });
+    expect(comparePurchasePlans([option(["a", "b"], 1000), single])).toMatchObject({
+      reason: "equal", splitSavings: 0, allowSplit: false, recommended: { id: "a" },
+    });
+    expect(comparePurchasePlans([option(["a", "b"], 1100), single])).toMatchObject({
+      reason: "costlier", splitSavings: -100, allowSplit: false, recommended: { id: "a" },
+    });
+  });
+  it("does not recommend splitting when travel cost is unknown", () => {
+    expect(comparePurchasePlans([option(["a"], 1000), option(["a", "b"], null)])).toMatchObject({
+      reason: "unknown", splitSavings: null, allowSplit: false, recommended: { id: "a" },
+    });
+  });
+  it("allows multiple stores when no single store covers the basket", () => {
+    expect(comparePurchasePlans([option(["a", "b"], 900)])).toMatchObject({
+      reason: "no-single", allowSplit: true, recommended: { id: "a+b" },
+    });
+    expect(comparePurchasePlans([])).toMatchObject({ reason: "empty", recommended: null, allowSplit: false });
+  });
   it("compares single and split purchases with the round-trip fuel cost", () => {
     const plans = calculatePlans(items, catalog, stores, routes, car);
     expect(plans[0]).toMatchObject({ goodsCost: 200, travelCost: 400, totalCost: 600 });

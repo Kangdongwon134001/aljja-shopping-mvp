@@ -7,9 +7,9 @@ import { Icon } from "./Icons";
 import { ProductPhoto } from "./ProductPhoto";
 
 const featured = ["매일우유 오리지널(900ml)", "햇반(3개입)", "진라면 순한맛(5개입)",
-  "CJ 1등급 깨끗한 계란(15개)", "신라면(5개입)", "행복한콩 부침두부(300g)",
-  "너구리(5개입)", "농심 새우깡(90g)", "안성탕면(5개입)", "코카콜라(1.8L)",
-  "비비고 포기배추김치(2.6kg)", "해표 맑고 신선한 식용유(900ml)", "진라면 매운맛(5개입)"];
+  "CJ 1등급 깨끗한 계란(15개)", "신라면(5개입)", "오리온 초코파이(18개입)",
+  "안성탕면(5개입)", "진라면 매운맛(5개입)", "삼다수(500ml)", "너구리(5개입)",
+  "농심 새우깡(90g)", "비비고 포기배추김치(2.6kg)", "행복한콩 부침두부(300g)"];
 const featuredRank = new Map(featured.map((name, index) => [name, index]));
 
 export function ProductShelf({ products, items, priceFor, onAdd, onQuantity, onRemove, onViewCart, onCredits, active }: {

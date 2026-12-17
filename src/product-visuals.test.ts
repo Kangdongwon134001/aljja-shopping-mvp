@@ -7,8 +7,10 @@ describe("product photos and shelf groups", () => {
     expect(productVisual(product("매일우유 오리지널(900ml)"))).toEqual({ key: "maeil-milk", kind: "package" });
     expect(productVisual(product("햇반(3개입)"))).toEqual({ key: "hetbahn", kind: "package" });
     expect(productVisual(product("진라면 순한맛(5개입)"))).toEqual({ key: "jin-mild", kind: "package" });
-    expect(productVisual(product("매일우유 저지방 1%(900ml)"))?.kind).toBe("representative");
-    expect(productVisual(product("농심 신라면 큰사발면(114g)"))?.kind).toBe("representative");
+    expect(productVisual(product("오리온 초코파이(18개입)"))).toEqual({ key: "chocopie", kind: "package" });
+    expect(productVisual(product("매일우유 저지방 1%(900ml)"))).toBeNull();
+    expect(productVisual(product("농심 신라면 큰사발면(114g)"))).toBeNull();
+    expect(productVisual(product("행복한콩 부침두부(300g)"))).toBeNull();
   });
   it("groups products and leaves unknown photos empty", () => {
     expect(productGroup(product("진라면 순한맛(5개입)"))).toBe("면·간편식");

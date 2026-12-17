@@ -59,6 +59,37 @@ function bestRoute(ids: string[], matrix: RouteMatrix | null, end: "origin" | "d
   }
   return best;
 }
+function comparePlanCost(a: Plan, b: Plan) {
+  if (a.totalCost === null && b.totalCost !== null) return 1;
+  if (b.totalCost === null && a.totalCost !== null) return -1;
+  return (a.totalCost ?? a.goodsCost) - (b.totalCost ?? b.goodsCost) || a.storeIds.length - b.storeIds.length;
+}
+
+export type PurchaseComparison = {
+  single: Plan | null;
+  split: Plan | null;
+  recommended: Plan | null;
+  reason: "cheaper" | "equal" | "costlier" | "unknown" | "no-split" | "no-single" | "empty";
+  splitSavings: number | null;
+  allowSplit: boolean;
+};
+
+// Additional stops are worthwhile only when the full cost is lower. If no
+// single store covers the basket, a multi-store plan is the only feasible one.
+export function comparePurchasePlans(plans: Plan[]): PurchaseComparison {
+  const ranked = [...plans].sort(comparePlanCost);
+  const single = ranked.find(p => p.storeIds.length === 1) ?? null;
+  const split = ranked.find(p => p.storeIds.length > 1) ?? null;
+  if (!single && !split) return { single, split, recommended: null, reason: "empty", splitSavings: null, allowSplit: false };
+  if (!single) return { single, split, recommended: split, reason: "no-single", splitSavings: null, allowSplit: true };
+  if (!split) return { single, split, recommended: single, reason: "no-split", splitSavings: null, allowSplit: false };
+  if (single.totalCost === null || split.totalCost === null) {
+    return { single, split, recommended: single, reason: "unknown", splitSavings: null, allowSplit: false };
+  }
+  const splitSavings = single.totalCost - split.totalCost;
+  const reason = splitSavings > 0 ? "cheaper" : splitSavings === 0 ? "equal" : "costlier";
+  return { single, split, recommended: splitSavings > 0 ? split : single, reason, splitSavings, allowSplit: splitSavings > 0 };
+}
 export function withRoutePath(plan: Plan | null, matrix: RouteMatrix | null): Plan | null {
   if (!plan || !matrix || plan.routeMeters === null) return plan;
   const stops = ["origin", ...plan.visitOrder, plan.tripEnd];
@@ -109,11 +140,7 @@ export function calculatePlans(
       routeMeters: route?.meters ?? null, travelCost, totalCost: travelCost === null ? null : goodsCost + travelCost,
       routePath: [], snapMeters: route?.snap ?? 0, tripEnd, baselineMeters: baseline, extraMeters });
   }
-  return [...plans.values()].sort((a, b) => {
-    if (a.totalCost === null && b.totalCost !== null) return 1;
-    if (b.totalCost === null && a.totalCost !== null) return -1;
-    return (a.totalCost ?? a.goodsCost) - (b.totalCost ?? b.goodsCost) || a.storeIds.length - b.storeIds.length;
-  });
+  return [...plans.values()].sort(comparePlanCost);
 }
 export function missingProducts(items: CartItem[], catalog: Catalog, stores: Store[]) {
   const products = new Map(catalog.products.map(p => [p.id, p]));

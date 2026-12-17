@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import type { CartItem, Catalog, PlaceCatalog, Plan, RouteMatrix, SavedList, Store, TravelSettings } from "./types";
-import { calculatePlans, distanceKm, km, missingProducts, money, nearbyPlaces, nearbyStores, usablePrice, withRoutePath } from "./domain";
+import type { CartItem, Catalog, PlaceCatalog, RouteMatrix, SavedList, Store, TravelSettings } from "./types";
+import { calculatePlans, comparePurchasePlans, distanceKm, km, missingProducts, money, nearbyPlaces, nearbyStores, usablePrice, withRoutePath, type PurchaseComparison } from "./domain";
 import { readState, starterItems, writeState } from "./storage";
 import { BrandMark, Icon } from "./components/Icons";
 import { ProductPhoto } from "./components/ProductPhoto";
@@ -24,6 +24,25 @@ const dateLabel = (date: string) => date.slice(0, 10).replaceAll("-", ".");
 const shortDate = (date: string) => date.slice(5, 10).replace("-", ".");
 // A point on the OSM road graph, used only as a clearly marked starting example.
 const DEMO_ORIGIN: Origin = { lat: 37.440127, lng: 126.807850, label: "시흥 은계 · 예시 위치" };
+
+function ComparisonNote({ comparison, loading }: { comparison: PurchaseComparison; loading: boolean }) {
+  const { single, split, reason, splitSavings } = comparison;
+  if (reason === "empty") return null;
+  const calculating = reason === "unknown" && loading;
+  const title = calculating ? "이동비 계산 중이에요" : reason === "cheaper" ? "나눠 사면 더 저렴해요"
+    : reason === "no-single" ? "한 곳에서 구매하기 어려워요" : "한 곳 방문을 추천해요";
+  const detail = calculating ? "도로망을 확인한 뒤 한 곳 방문과 비교해요." : reason === "cheaper" ? `이동비 포함 ${money(splitSavings!)} 절약할 수 있어요.`
+    : reason === "equal" ? "두 방식의 총비용이 같아 방문 횟수가 적은 쪽을 추천해요."
+    : reason === "costlier" ? `나눠 사면 이동비 포함 ${money(-splitSavings!)} 더 들어요.`
+    : reason === "unknown" ? "이동비가 확인되지 않아 나눠 사기의 절약 여부를 판단할 수 없어요."
+    : reason === "no-single" ? "한 매장에서 모든 상품의 비교 가격이 확인되지 않아 여러 매장을 방문해야 해요."
+    : "현재 비교 가격으로는 나눠 살 조합이 없어요.";
+  return <div className={"comparison-note " + (reason === "cheaper" ? "comparison-saving" : "")} role="status">
+    <strong>{title}</strong><span>{detail}</span>
+    {single?.totalCost != null && split?.totalCost != null &&
+      <small>한 곳 {money(single.totalCost)} · 나눠 사기 {money(split.totalCost)}</small>}
+  </div>;
+}
 
 export default function App() {
   const [catalog, setCatalog] = useState<Catalog | null>(null);
@@ -143,15 +162,14 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
   }, [notice]);
   const plans = useMemo(() => calculatePlans(items, pricingCatalog, stores, matrix, settings, destination ? "destination" : "origin"),
     [items, pricingCatalog, stores, matrix, settings, destination]);
-  const rank = (a: Plan, b: Plan) => {
-    if (a.totalCost === null && b.totalCost !== null) return 1;
-    if (b.totalCost === null && a.totalCost !== null) return -1;
-    return (a.totalCost ?? a.goodsCost) - (b.totalCost ?? b.goodsCost) || a.storeIds.length - b.storeIds.length;
-  };
-  const ranked = [...plans].sort(rank);
-  const single = ranked.filter(p => p.storeIds.length === 1)[0] ?? null;
-  const split = ranked.filter(p => p.storeIds.length > 1)[0] ?? null;
-  const plan = strategy === "single" ? single : strategy === "split" ? split : ranked[0] ?? null;
+  const comparison = useMemo(() => comparePurchasePlans(plans), [plans]);
+  const { single, split } = comparison;
+  const activeStrategy = (strategy === "split" && !comparison.allowSplit) || (strategy === "single" && !single)
+    ? "recommend" : strategy;
+  useEffect(() => {
+    if (activeStrategy !== strategy) setStrategy(activeStrategy);
+  }, [activeStrategy, strategy]);
+  const plan = activeStrategy === "single" ? single : activeStrategy === "split" ? split : comparison.recommended;
   const fullCost = !!plan && plan.totalCost !== null;
   const mapPlan = useMemo(() => withRoutePath(plan, matrix), [plan, matrix]);
   const missing = useMemo(() => missingProducts(items, pricingCatalog, stores), [items, pricingCatalog, stores]);
@@ -196,8 +214,8 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
     setSelected(current => current === store.id ? null : store.id);
   }
   const planAmount = plan ? (fullCost ? plan.totalCost! : plan.goodsCost) : null;
-  const savings = plan && single && plan.totalCost !== null && single.totalCost !== null
-    ? Math.max(0, single.totalCost - plan.totalCost) : null;
+  const savings = plan && plan.storeIds.length > 1 && comparison.reason === "cheaper"
+    ? comparison.splitSavings : null;
   return <>
     <header className="site-header">
       <div className="header-inner">
@@ -365,9 +383,12 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
           <div className="plan-body">
             <div className="strategy-switch" aria-label="구매 방식">
               {([["recommend", "추천"], ["single", "한 곳"], ["split", "나눠 사기"]] as const).map(([value, label]) =>
-                <button key={value} className={strategy === value ? "active" : ""} aria-pressed={strategy === value}
+                <button key={value} className={activeStrategy === value ? "active" : ""} aria-pressed={activeStrategy === value}
+                  disabled={(value === "single" && !single) || (value === "split" && !comparison.allowSplit)}
+                  aria-describedby={value === "split" && comparison.reason !== "empty" ? "split-comparison" : undefined}
                   onClick={() => setStrategy(value)}>{label}</button>)}
             </div>
+            <div id="split-comparison"><ComparisonNote comparison={comparison} loading={routeState === "loading"}/></div>
             <label className="confirm-filter"><input type="checkbox" checked={onlyConfirmed}
               onChange={e => setOnlyConfirmed(e.target.checked)}/> 직접 재고 확인한 상품만 비교</label>
             {onlyConfirmed && <p className="field-help">최근 24시간 안에 직접 확인한 상품만 계산합니다.</p>}
@@ -396,12 +417,12 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
                     " · 평소 " + km(plan.baselineMeters) + " · 추가 " + km(plan.extraMeters)}</span></div>}
               {savings !== null && savings > 0 && <div className="saving-note"><Icon name="check" size={17}/> 한 곳 방문보다 {money(savings)} 절약</div>}
               {!fullCost && <p className="field-help">이 계획의 이동비를 계산하지 못해 상품값만 표시합니다.</p>}
-              {fullCost && plans.some(p => p.totalCost === null) && <p className="field-help">이동비를 계산할 수 없는 후보는 뒤에 표시합니다.</p>}
+              {fullCost && plans.some(p => p.totalCost === null) && <p className="field-help">일부 후보는 이동비가 확인되지 않아 총비용 비교에서 제외했습니다.</p>}
               {routeState === "loading" && <p className="field-help" role="status">도로망을 계산하고 있습니다.</p>}
             </> : <div className="plan-empty"><Icon name="route" size={30}/>
-              <strong>{!items.length ? "상품을 먼저 담아 주세요" : strategy === "split" ? "나눠 살 조합이 없습니다" : "완전한 구매 계획이 없습니다"}</strong>
+              <strong>{!items.length ? "상품을 먼저 담아 주세요" : activeStrategy === "split" ? "나눠 살 조합이 없습니다" : "완전한 구매 계획이 없습니다"}</strong>
               <p>{onlyConfirmed ? "주변 매장에서 상품 재고와 가격을 직접 확인한 뒤 다시 비교해 주세요." : !items.length ? "담은 상품의 조사 가격으로 구매 계획을 계산합니다." :
-                strategy === "split" ? "현재 가격에서 나눠 살 상품 조합을 찾지 못했습니다." :
+                activeStrategy === "split" ? "현재 가격에서 나눠 살 상품 조합을 찾지 못했습니다." :
                 "주변 매장의 가격이 빠진 상품을 확인해 주세요."}</p>
               {missing.length > 0 && <ul>{missing.map(p => <li key={p.id}>{p.name}</li>)}</ul>}
             </div>}
