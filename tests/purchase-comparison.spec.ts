@@ -29,6 +29,11 @@ async function setupComparison(page: Page, fuelPrice: number, efficiency: number
 test("keeps one store when travel makes splitting costlier", async ({ page }) => {
   await setupComparison(page, 5000, 1);
   await expect(page.locator(".comparison-note")).toContainText("나눠 사면 이동비 포함", { timeout: 20000 });
+  await page.getByText("비용 비교 내역", { exact: true }).click();
+  const breakdown = page.locator(".cost-breakdown");
+  await expect(breakdown.getByRole("row", { name: /상품값/ })).toBeVisible();
+  await expect(breakdown.getByRole("row", { name: /이동비/ })).toBeVisible();
+  await expect(breakdown.getByRole("row", { name: /총액/ })).toBeVisible();
   await expect(page.getByRole("button", { name: "나눠 사기", exact: true })).toBeDisabled();
   await expect(page.locator(".visit")).toHaveCount(1);
 });
@@ -43,5 +48,7 @@ test("offers splitting when the total is lower", async ({ page }) => {
 test("does not claim savings when routes are missing", async ({ page }) => {
   await setupComparison(page, 1000, 10, true);
   await expect(page.locator(".comparison-note")).toContainText("이동비가 확인되지 않아");
+  await page.getByText("비용 비교 내역", { exact: true }).click();
+  await expect(page.locator(".cost-breakdown").getByText("계산 불가").first()).toBeVisible();
   await expect(page.getByRole("button", { name: "나눠 사기", exact: true })).toBeDisabled();
 });

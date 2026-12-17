@@ -7,7 +7,7 @@ import { ProductPhoto } from "./components/ProductPhoto";
 import { ProductPicker } from "./components/ProductPicker";
 import { productVisual } from "./product-visuals";
 import { LocationModal } from "./components/LocationModal";
-import { locationFailureMessage, type LocationStatus, type Origin } from "./location";
+import { DEMO_ORIGIN, locationFailureMessage, type LocationStatus, type Origin } from "./location";
 import { useOriginLocation } from "./useOriginLocation";
 import { SettingsModal, type FuelInfo } from "./components/SettingsModal";
 import { SavedModal } from "./components/SavedModal";
@@ -57,6 +57,26 @@ function ComparisonNote({ comparison, loading }: { comparison: PurchaseCompariso
     {single?.totalCost != null && split?.totalCost != null &&
       <small>한 곳 {money(single.totalCost)} · 나눠 사기 {money(split.totalCost)}</small>}
   </div>;
+}
+
+function CostBreakdown({ comparison }: { comparison: PurchaseComparison }) {
+  const options = [
+    ...(comparison.single ? [{ label: "한 곳", plan: comparison.single }] : []),
+    ...(comparison.split ? [{ label: "나눠 사기", plan: comparison.split }] : []),
+  ];
+  if (!options.length) return null;
+  return <details className="cost-breakdown">
+    <summary>비용 비교 내역</summary>
+    <table>
+      <thead><tr><th scope="col">항목</th>{options.map(({ label }) => <th scope="col" key={label}>{label}</th>)}</tr></thead>
+      <tbody>
+        <tr><th scope="row">상품값</th>{options.map(({ label, plan }) => <td key={label}>{money(plan.goodsCost)}</td>)}</tr>
+        <tr><th scope="row">이동비</th>{options.map(({ label, plan }) => <td key={label}>{plan.travelCost === null ? "미확인" : money(plan.travelCost)}</td>)}</tr>
+        <tr><th scope="row">총액</th>{options.map(({ label, plan }) => <td key={label}>{plan.totalCost === null ? "계산 불가" : money(plan.totalCost)}</td>)}</tr>
+      </tbody>
+    </table>
+    <p>모든 상품의 가격 자료가 있는 조합만 표시해요. 이동비가 없으면 총액을 비교하지 않아요.</p>
+  </details>;
 }
 
 export default function App() {
@@ -298,6 +318,11 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
       <div className="wide-location-feedback">
         <LocationFeedback status={locationStatus} origin={origin} onLocate={locate} onAddress={() => setDialog("location")}/>
       </div>
+      {!stores.length && <div className="coverage-note" role="status">
+        <Icon name="info" size={19}/>
+        <p>현재 위치와 반경 안에 가격을 연결한 매장이 없어요. 자료는 시흥과 인접 지역 일부를 포함해요.</p>
+        {origin.source !== "example" && <button onClick={() => selectOrigin(DEMO_ORIGIN)}>예시 위치로 보기</button>}
+      </div>}
       <div className="workspace">
         <section className={"panel cart-panel " + (tab === "cart" ? "mobile-active" : "")} aria-labelledby="cart-title">
           <div className="panel-heading"><div className="panel-title"><Icon name="basket" size={22}/><h2 id="cart-title">장바구니</h2></div>
@@ -415,6 +440,7 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
                   onClick={() => setStrategy(value)}>{label}</button>)}
             </div>
             <div id="split-comparison"><ComparisonNote comparison={comparison} loading={routeState === "loading"}/></div>
+            <CostBreakdown comparison={comparison}/>
             <label className="confirm-filter"><input type="checkbox" checked={onlyConfirmed}
               onChange={e => setOnlyConfirmed(e.target.checked)}/> 직접 재고 확인한 상품만 비교</label>
             {onlyConfirmed && <p className="field-help">최근 24시간 안에 직접 확인한 상품만 계산합니다.</p>}

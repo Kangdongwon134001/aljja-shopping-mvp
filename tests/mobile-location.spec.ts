@@ -1,5 +1,20 @@
 import { expect, test } from "@playwright/test";
 
+test("an uncovered GPS location explains the area and can return to the example", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "geolocation", { configurable: true, value: {
+      getCurrentPosition: (success: PositionCallback) =>
+        success({ coords: { latitude: 35.1, longitude: 129 } } as GeolocationPosition),
+    } });
+  });
+  await page.goto("/");
+  await expect(page.getByRole("status").filter({ hasText: /가격을 연결한 매장이 없어요/ })).toBeVisible();
+  await page.getByRole("button", { name: "예시 위치로 보기" }).click();
+  await expect(page.locator(".coverage-note")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /경로·위치 설정/ })).toContainText("예시 위치");
+});
+
 test("mobile requests a device fix once and uses it as the origin", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.addInitScript(() => {
