@@ -7,7 +7,9 @@ import { ProductPhoto } from "./components/ProductPhoto";
 import { ProductShelf } from "./components/ProductShelf";
 import { PhotoCredits } from "./components/PhotoCredits";
 import { productVisual } from "./product-visuals";
-import { LocationModal, type Origin } from "./components/LocationModal";
+import { LocationModal } from "./components/LocationModal";
+import { locationFailureMessage, type LocationStatus, type Origin } from "./location";
+import { useOriginLocation } from "./useOriginLocation";
 import { SettingsModal, type FuelInfo } from "./components/SettingsModal";
 import { SavedModal } from "./components/SavedModal";
 import { Modal } from "./components/Modal";
@@ -22,8 +24,22 @@ type StoreFilter = "all" | "priced" | "locations";
 const asset = (name: string) => new URL("data/" + name, new URL(import.meta.env.BASE_URL, window.location.href)).href;
 const dateLabel = (date: string) => date.slice(0, 10).replaceAll("-", ".");
 const shortDate = (date: string) => date.slice(5, 10).replace("-", ".");
-// A point on the OSM road graph, used only as a clearly marked starting example.
-const DEMO_ORIGIN: Origin = { lat: 37.440127, lng: 126.807850, label: "시흥 은계 · 예시 위치" };
+function LocationFeedback({ status, origin, onLocate, onAddress }: {
+  status: LocationStatus; origin: Origin; onLocate: () => void; onAddress: () => void;
+}) {
+  if (status === "idle") return null;
+  const failed = status !== "locating" && status !== "located" && status !== "manual";
+  const message = status === "locating" ? "기기 위치를 찾고 있어요. 권한 창이 뜨면 허용해 주세요."
+    : status === "located" ? "기기 위치를 기준으로 주변 매장을 찾아요."
+    : status === "manual" ? "직접 선택한 위치를 사용 중이에요."
+    : locationFailureMessage(status) + (origin.source === "example" ? " 현재는 예시 위치예요." : " 기존 위치를 유지해요.");
+  return <div className={"location-feedback " + (failed ? "location-feedback-warning" : "")}>
+    <p role="status">{message}</p>
+    {failed && <div className="location-feedback-actions">
+      <button onClick={onLocate}>GPS 다시 시도</button><button onClick={onAddress}>주소 선택</button>
+    </div>}
+  </div>;
+}
 
 function ComparisonNote({ comparison, loading }: { comparison: PurchaseComparison; loading: boolean }) {
   const { single, split, reason, splitSavings } = comparison;
@@ -77,7 +93,7 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
     mode: "car", fuelPrice: fuel?.priceKRWPerLiter ?? 0, efficiency: 12, fuelSource: "regional",
   });
   const [example, setExample] = useState(initial?.example ?? (items.length > 0));
-  const [origin, setOrigin] = useState<Origin>(DEMO_ORIGIN);
+  const { origin, status: locationStatus, locate, chooseOrigin } = useOriginLocation();
   const [destination, setDestination] = useState<Origin | null>(null);
   const [checks, setChecks] = useState<StoreCheck[]>(() => readChecks(catalog));
   const [now, setNow] = useState(Date.now);
@@ -116,6 +132,7 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
     return () => controller.abort();
   }, [placeRetry]);
   useEffect(() => { writeChecks(checks); }, [checks]);
+  useEffect(() => { setSelected(null); setPlaceLimit(25); }, [origin]);
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 60_000);
     return () => window.clearInterval(timer);
@@ -194,7 +211,7 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
     setItems(current => current.filter(i => i.productId !== id)); setExample(false); setNotice("상품을 뺐습니다.");
   }
   function chooseStore(id: string) { setSelected(current => current === id ? null : id); }
-  function selectOrigin(value: Origin) { setOrigin(value); setSelected(null); setPlaceLimit(25); setNotice("기준 위치를 변경했습니다."); }
+  function selectOrigin(value: Origin) { chooseOrigin(value); setNotice("기준 위치를 변경했습니다."); }
   function openCheck(id: string, name: string) { setCheckTarget({ id, name }); setDialog("store-check"); }
   function focusSearch() {
     setTab("cart");
@@ -236,12 +253,20 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
         <button className="source-button" onClick={() => setDialog("sources")}><Icon name="clock" size={17}/>
           <span>가격 조사 {dateLabel(catalog.observedDate)}</span><Icon name="info" size={16}/></button>
       </div>
-      <button className="mobile-trip-toggle" aria-expanded={mobileControlsOpen} aria-controls="trip-controls"
-        onClick={() => setMobileControlsOpen(open => !open)}>
-        <span className="location-icon"><Icon name="pin" size={19}/></span>
-        <span><strong>경로·위치 설정</strong><small>{origin.label} · {settings.mode === "car" ? "자동차" : "도보"}</small></span>
-        <Icon name="chevron" size={17}/>
-      </button>
+      <div className="mobile-location-card">
+        <div className="mobile-location-row">
+          <button className="mobile-trip-toggle" aria-expanded={mobileControlsOpen} aria-controls="trip-controls"
+            onClick={() => setMobileControlsOpen(open => !open)}>
+            <span className="location-icon"><Icon name="pin" size={19}/></span>
+            <span><strong>경로·위치 설정</strong><small>{origin.label} · {settings.mode === "car" ? "자동차" : "도보"}</small></span>
+            <Icon name="chevron" size={17}/>
+          </button>
+          <button className="mobile-locate" onClick={locate} disabled={locationStatus === "locating"} aria-label="GPS로 현재 위치 찾기">
+            <Icon name="locate" size={18}/><span>{locationStatus === "locating" ? "확인 중" : "내 위치"}</span>
+          </button>
+        </div>
+        <LocationFeedback status={locationStatus} origin={origin} onLocate={locate} onAddress={() => setDialog("location")}/>
+      </div>
       <div className="trip-controls" id="trip-controls">
       <div className="trip-bar" aria-label="경로 방식">
         <div className="trip-options">
@@ -269,6 +294,9 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
           {settings.mode === "car" ? "자동차" : "도보"} <Icon name="chevron" size={15}/></strong>
         </button>
       </div>
+      </div>
+      <div className="wide-location-feedback">
+        <LocationFeedback status={locationStatus} origin={origin} onLocate={locate} onAddress={() => setDialog("location")}/>
       </div>
       <div className="workspace">
         <ProductShelf products={catalog.products} items={items} priceFor={priceFor} onAdd={add} onQuantity={changeQuantity}

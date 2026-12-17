@@ -14,6 +14,7 @@ OpenStreetMap PBF → scripts/build_road_graph.py → public/data/roads.json →
 
 - src/search.ts는 정규화, 단어 검색, Fuse 유사 검색을 처리한다.
 - src/domain.ts는 반경 필터, 가격 확인, 조합 탐색과 비용 계산을 담당한다.
+- src/location.ts와 src/useOriginLocation.ts는 기기 위치 요청과 실패 안내를 처리한다. 모바일은 시작 시 위치를 요청하고, 직접 고른 위치는 늦게 도착한 GPS 응답으로 덮어쓰지 않는다. GPS를 사용 중인 모바일이 5분 이상 지난 뒤 화면으로 돌아오면 위치를 갱신한다.
 - src/road-worker.ts는 도로 그래프에서 방향을 고려한 최단거리를 계산한다.
 - src/App.tsx는 위치, 장바구니, 매장 선택과 구매 계획을 연결한다.
 - src/components는 지도, 위치·이동 설정·저장 목록 대화상자를 제공한다.

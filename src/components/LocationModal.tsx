@@ -1,9 +1,9 @@
-import { useRef, useState, type FormEvent } from "react";
-import type { Point, Store } from "../types";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import type { Store } from "../types";
+import { locationFailureMessage, requestDeviceLocation, type Origin } from "../location";
 import { Modal } from "./Modal";
 import { Icon } from "./Icons";
 
-export type Origin = Point & { label: string };
 type Result = { lat: string; lon: string; display_name: string };
 export function LocationModal({ stores, kind = "origin", onClose, onSelect }: {
   stores: Store[]; kind?: "origin" | "destination"; onClose: () => void; onSelect: (origin: Origin) => void;
@@ -13,6 +13,11 @@ export function LocationModal({ stores, kind = "origin", onClose, onSelect }: {
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
   const lastRequest = useRef(0);
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
   const choose = (point: Origin) => { onSelect(point); onClose(); };
   async function search(event: FormEvent) {
     event.preventDefault();
@@ -29,13 +34,13 @@ export function LocationModal({ stores, kind = "origin", onClose, onSelect }: {
     } catch { setStatus("주소 검색에 연결하지 못했습니다. 아래 기준 위치를 사용할 수 있습니다."); }
     finally { setBusy(false); }
   }
-  function gps() {
-    if (!navigator.geolocation) { setStatus("이 브라우저는 위치 확인을 지원하지 않습니다."); return; }
+  async function gps() {
     setBusy(true); setStatus("브라우저의 위치 권한을 확인해 주세요.");
-    navigator.geolocation.getCurrentPosition(position => {
-      setBusy(false); choose({ lat: position.coords.latitude, lng: position.coords.longitude, label: "현재 위치" });
-    }, () => { setBusy(false); setStatus("위치를 확인하지 못했습니다. 주소를 검색하거나 기준 위치를 선택해 주세요."); },
-    { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 });
+    const result = await requestDeviceLocation();
+    if (!mounted.current) return;
+    setBusy(false);
+    if (result.ok) choose({ ...result.point, label: "현재 위치", source: "gps" });
+    else setStatus("위치를 확인하지 못했습니다. " + locationFailureMessage(result.reason));
   }
   return <Modal title={kind === "destination" ? "도착지 설정" : "기준 위치 설정"} onClose={onClose}>
     <p className="modal-description">{kind === "destination" ? "퇴근 후 집처럼 경유 경로의 도착지를 선택하세요." : "주변 매장을 찾을 출발 위치를 선택하세요."} 위치는 이 화면에서만 사용합니다.</p>
@@ -48,13 +53,13 @@ export function LocationModal({ stores, kind = "origin", onClose, onSelect }: {
     </form>
     {status && <p className="inline-status" role="status">{status}</p>}
     {!!results.length && <div className="location-results">{results.map((r, i) =>
-      <button key={i} onClick={() => choose({ lat: Number(r.lat), lng: Number(r.lon), label: r.display_name.split(",").slice(0, 3).join(", ") })}>
+      <button key={i} onClick={() => choose({ lat: Number(r.lat), lng: Number(r.lon), label: r.display_name.split(",").slice(0, 3).join(", "), source: "manual" })}>
         <Icon name="pin" size={18}/><span>{r.display_name}</span>
       </button>)}</div>}
     <div className="modal-divider"/>
     <h3 className="small-title">조사 매장 위치로 시작</h3>
     <div className="preset-list">{stores.map(store => <button key={store.id}
-      onClick={() => choose({ lat: store.lat, lng: store.lng, label: store.shortName + " 매장 위치" })}>
+      onClick={() => choose({ lat: store.lat, lng: store.lng, label: store.shortName + " 매장 위치", source: "manual" })}>
         <Icon name="pin" size={18}/><span>{store.address}<small>{store.shortName} 매장 위치</small></span><Icon name="chevron" size={16}/>
     </button>)}</div>
   </Modal>;
