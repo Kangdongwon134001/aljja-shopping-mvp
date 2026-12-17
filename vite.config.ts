@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { defineConfig } from "vitest/config";
 import type { Plugin } from "vite";
@@ -13,6 +13,7 @@ function offlineApp(): Plugin {
       const publicFiles = [
         "icon.svg", "icon-192.png", "icon-512.png", "manifest.webmanifest",
         "data/catalog.json", "data/fuel.json", "data/roads.json", "data/places.json",
+        ...readdirSync(resolve("public/photos")).filter(file => file.endsWith(".webp")).sort().map(file => "photos/" + file),
       ];
       const built = Object.keys(bundle).filter(name => /\.(js|css)$/.test(name));
       const hash = createHash("sha256");

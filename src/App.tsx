@@ -1,9 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { CartItem, Catalog, PlaceCatalog, Plan, RouteMatrix, SavedList, Store, TravelSettings } from "./types";
 import { calculatePlans, distanceKm, km, missingProducts, money, nearbyPlaces, nearbyStores, usablePrice, withRoutePath } from "./domain";
 import { readState, starterItems, writeState } from "./storage";
-import { createProductSearch } from "./search";
-import { BrandMark, Icon, ProductArt } from "./components/Icons";
+import { BrandMark, Icon } from "./components/Icons";
+import { ProductPhoto } from "./components/ProductPhoto";
+import { ProductShelf } from "./components/ProductShelf";
+import { PhotoCredits } from "./components/PhotoCredits";
+import { productVisual } from "./product-visuals";
 import { LocationModal, type Origin } from "./components/LocationModal";
 import { SettingsModal, type FuelInfo } from "./components/SettingsModal";
 import { SavedModal } from "./components/SavedModal";
@@ -12,7 +15,7 @@ import { StoreMap } from "./components/StoreMap";
 import { StoreCheckModal } from "./components/StoreCheckModal";
 import { effectiveCatalog, hoursStatus, readChecks, upsertCheck, writeChecks, type StoreCheck } from "./local-checks";
 
-type Dialog = "location" | "destination" | "settings" | "saved" | "sources" | "clear" | "store-check" | null;
+type Dialog = "location" | "destination" | "settings" | "saved" | "sources" | "clear" | "store-check" | "photo-credits" | null;
 type Strategy = "recommend" | "single" | "split";
 type MobileTab = "cart" | "map" | "plan";
 type StoreFilter = "all" | "priced" | "locations";
@@ -66,9 +69,7 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
   const [strategy, setStrategy] = useState<Strategy>("recommend");
   const [selected, setSelected] = useState<string | null>(null);
   const [tab, setTab] = useState<MobileTab>("cart");
-  const [query, setQuery] = useState("");
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [activeResult, setActiveResult] = useState(0);
+  const [mobileControlsOpen, setMobileControlsOpen] = useState(false);
   const [matrix, setMatrix] = useState<RouteMatrix | null>(null);
   const [routeState, setRouteState] = useState<"loading" | "ready" | "unavailable">("loading");
   const [notice, setNotice] = useState("");
@@ -79,8 +80,6 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
   const [storeQuery, setStoreQuery] = useState("");
   const [includeConvenience, setIncludeConvenience] = useState(false);
   const [placeLimit, setPlaceLimit] = useState(25);
-  const searchRef = useRef<HTMLInputElement>(null);
-  const searchBox = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (fuel) setSettings(current => current.fuelSource === "regional" && current.fuelPrice !== fuel.priceKRWPerLiter
       ? { ...current, fuelPrice: fuel.priceKRWPerLiter } : current);
@@ -119,16 +118,7 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
   const visibleStores = useMemo(() => storeFilter === "locations" ? [] : stores.filter(s =>
     searchKey(s.name + s.address).includes(searchKey(storeQuery))), [stores, storeFilter, storeQuery]);
   const products = useMemo(() => new Map(pricingCatalog.products.map(p => [p.id, p])), [pricingCatalog]);
-  const search = useMemo(() => createProductSearch(catalog.products), [catalog]);
-  const matches = useMemo(() => search(query), [query, search]);
   useEffect(() => { writeState({ items, lists, settings, initialized: true, example }); }, [items, lists, settings, example]);
-  useEffect(() => {
-    function close(event: MouseEvent) {
-      if (!searchBox.current?.contains(event.target as Node)) setSearchOpen(false);
-    }
-    document.addEventListener("mousedown", close);
-    return () => document.removeEventListener("mousedown", close);
-  }, []);
   useEffect(() => {
     if (!stores.length) { setMatrix(null); setRouteState("unavailable"); return; }
     setMatrix(null); setRouteState("loading");
@@ -166,12 +156,17 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
   const mapPlan = useMemo(() => withRoutePath(plan, matrix), [plan, matrix]);
   const missing = useMemo(() => missingProducts(items, pricingCatalog, stores), [items, pricingCatalog, stores]);
   function add(id: string) {
+    const existing = items.find(i => i.productId === id);
+    if ((!existing && items.length >= 50) || (existing && existing.quantity >= 99)) {
+      setNotice("장바구니 수량 한도에 도달했습니다.");
+      return;
+    }
     setItems(current => {
       const found = current.find(i => i.productId === id);
       return found ? current.map(i => i.productId === id ? { ...i, quantity: Math.min(99, i.quantity + 1) } : i)
         : current.length < 50 ? [...current, { productId: id, quantity: 1 }] : current;
     });
-    setExample(false); setQuery(""); setSearchOpen(false); setNotice("장바구니에 담았습니다.");
+    setExample(false); setNotice("장바구니에 담았습니다.");
   }
   function changeQuantity(id: string, quantity: number) {
     setExample(false);
@@ -183,8 +178,15 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
   function chooseStore(id: string) { setSelected(current => current === id ? null : id); }
   function selectOrigin(value: Origin) { setOrigin(value); setSelected(null); setPlaceLimit(25); setNotice("기준 위치를 변경했습니다."); }
   function openCheck(id: string, name: string) { setCheckTarget({ id, name }); setDialog("store-check"); }
-  function focusSearch() { setTab("cart"); searchRef.current?.focus(); setSearchOpen(true); }
-  function showCategory(value: string) { setQuery(value); setActiveResult(0); setSearchOpen(true); searchRef.current?.focus(); }
+  function focusSearch() {
+    setTab("cart");
+    document.getElementById("product-search")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    document.getElementById("product-search")?.focus({ preventScroll: true });
+  }
+  function viewCart() {
+    setTab("cart");
+    document.getElementById("cart-title")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
   function priceFor(id: string) {
     const p = products.get(id)!;
     const prices = stores.map(s => usablePrice(p, s.id)).filter((v): v is number => v !== null);
@@ -210,12 +212,19 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
         <button className="header-settings" onClick={() => setDialog("settings")}><Icon name="settings" size={19}/><span>이동 설정</span></button>
       </div>
     </header>
-    <main className="shell">
+    <main className={"shell " + (mobileControlsOpen ? "show-mobile-controls" : "")}>
       <div className="page-heading">
         <div><h1>장보기 계획</h1><p>상품값과 이동비를 비교하고, 출퇴근길에 들를 매장을 골라 보세요.</p></div>
         <button className="source-button" onClick={() => setDialog("sources")}><Icon name="clock" size={17}/>
           <span>가격 조사 {dateLabel(catalog.observedDate)}</span><Icon name="info" size={16}/></button>
       </div>
+      <button className="mobile-trip-toggle" aria-expanded={mobileControlsOpen} aria-controls="trip-controls"
+        onClick={() => setMobileControlsOpen(open => !open)}>
+        <span className="location-icon"><Icon name="pin" size={19}/></span>
+        <span><strong>경로·위치 설정</strong><small>{origin.label} · {settings.mode === "car" ? "자동차" : "도보"}</small></span>
+        <Icon name="chevron" size={17}/>
+      </button>
+      <div className="trip-controls" id="trip-controls">
       <div className="trip-bar" aria-label="경로 방식">
         <div className="trip-options">
           <button className={!destination ? "active" : ""} aria-pressed={!destination} onClick={() => { setDestination(null); setSelected(null); }}>왕복 장보기</button>
@@ -242,39 +251,22 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
           {settings.mode === "car" ? "자동차" : "도보"} <Icon name="chevron" size={15}/></strong>
         </button>
       </div>
+      </div>
       <div className="workspace">
+        <ProductShelf products={catalog.products} items={items} priceFor={priceFor} onAdd={add} onQuantity={changeQuantity}
+          onRemove={remove} onViewCart={viewCart} onCredits={() => setDialog("photo-credits")} active={tab === "cart"}/>
         <section className={"panel cart-panel " + (tab === "cart" ? "mobile-active" : "")} aria-labelledby="cart-title">
           <div className="panel-heading"><div className="panel-title"><Icon name="basket" size={22}/><h2 id="cart-title">장바구니</h2></div>
             <span className="count-pill">{items.length}개</span></div>
           <div className="cart-body">
-            <div className="search-box" ref={searchBox}>
-              <Icon name="search" size={19}/>
-              <input ref={searchRef} aria-label="상품명 검색" role="combobox" aria-expanded={searchOpen && !!query.trim()}
-                aria-controls="search-results" aria-activedescendant={searchOpen && query.trim() && matches.length ? "result-" + activeResult : undefined}
-                placeholder="상품명 또는 브랜드 검색" value={query}
-                onFocus={() => setSearchOpen(true)} onChange={e => { setQuery(e.target.value); setActiveResult(0); setSearchOpen(true); }}
-                onKeyDown={e => {
-                  if (e.key === "Escape") setSearchOpen(false);
-                  if (e.key === "ArrowDown" && matches.length) { e.preventDefault(); setSearchOpen(true); setActiveResult(i => (i + 1) % matches.length); }
-                  if (e.key === "ArrowUp" && matches.length) { e.preventDefault(); setActiveResult(i => (i + matches.length - 1) % matches.length); }
-                  if (e.key === "Enter" && searchOpen && matches.length) { e.preventDefault(); add(matches[activeResult].id); }
-                }}/>
-              {query && <button className="search-clear" aria-label="검색어 지우기" onClick={() => setQuery("")}><Icon name="close" size={15}/></button>}
-              {searchOpen && query.trim() && <div className="search-results" id="search-results" role="listbox" aria-label="상품 검색 결과">
-                {matches.length ? matches.map((p, index) => <button key={p.id} id={"result-" + index} role="option"
-                  aria-selected={index === activeResult} tabIndex={-1} onClick={() => add(p.id)}>
-                  <ProductArt name={p.name} category={p.category}/>
-                  <span><strong>{p.name}</strong><small>{p.maker} · {priceFor(p.id) === null ? "주변 가격 없음" : money(priceFor(p.id)!)}</small></span>
-                  <Icon name="plus" size={17}/>
-                </button>) : <p>검색 결과가 없습니다.</p>}
-              </div>}
-            </div>
+            <button className="cart-pick-button" onClick={focusSearch}><Icon name="plus" size={17}/> 상품 더 고르기</button>
             <div className="list-caption"><span>{example ? "예시 장바구니" : "담은 상품"}</span>
               {!!items.length && <button className="text-button" onClick={() => setDialog("clear")}>비우기</button>}</div>
             {items.length ? <div className="cart-items">{items.map(item => {
               const p = products.get(item.productId)!; const minimum = priceFor(p.id);
               return <div className="cart-item" key={p.id}>
-                <ProductArt name={p.name} category={p.category}/>
+                <div className="cart-photo"><ProductPhoto product={p} size="thumb"/>
+                  {productVisual(p) && <small>{productVisual(p)?.kind === "package" ? "포장 참고" : "대표 사진"}</small>}</div>
                 <div className="cart-item-info"><strong>{p.name}</strong>
                   <span className="item-meta">{p.maker}</span>
                   <span className="item-price">{minimum === null ? "주변 가격 없음" : "최저 조사 " + money(minimum)}</span>
@@ -296,8 +288,6 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
             })}</div> : <div className="empty-cart"><Icon name="basket" size={32}/><strong>담은 상품이 없어요</strong><p>검색창에서 상품을 찾아 담아 보세요.</p>
               <button className="secondary-button" onClick={focusSearch}>상품 검색</button></div>}
             <div className="cart-bottom">
-              <div className="list-caption"><span>빠른 검색</span></div>
-              <div className="quick-search">{["우유", "햇반", "라면"].map(q => <button key={q} onClick={() => showCategory(q)}>{q}</button>)}</div>
               <button className="save-button" disabled={!items.length} onClick={() => setDialog("saved")}><Icon name="bookmark" size={17}/> 목록 저장</button>
             </div>
           </div>
@@ -429,6 +419,7 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
           onClick={() => { setTab(value); window.scrollTo({ top: 0, behavior: "smooth" }); }}><Icon name={icon} size={21}/>{label}</button>)}
     </nav>
     {notice && <div className="toast" role="status">{notice}</div>}
+    {dialog === "photo-credits" && <PhotoCredits onClose={() => setDialog(null)}/>}
     {dialog === "location" && <LocationModal stores={catalog.stores} onClose={() => setDialog(null)} onSelect={selectOrigin}/>}
     {dialog === "destination" && <LocationModal kind="destination" stores={catalog.stores} onClose={() => setDialog(null)}
       onSelect={value => { setDestination(value); setSelected(null); setPlaceLimit(25); setNotice("출퇴근 도착지를 설정했습니다."); }}/>}
