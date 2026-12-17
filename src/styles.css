@@ -80,6 +80,24 @@ svg { flex-shrink: 0; }
 .source-button { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line-strong); background: transparent; border-radius: 30px; color: var(--leaf-ink); padding: 8px 12px; font-size: 13px; font-weight: 650; white-space: nowrap; }
 .source-button:hover { background: var(--leaf); }
 .location-bar { background: var(--paper); border: 1px solid var(--line); border-radius: 15px; min-height: 78px; display: flex; align-items: center; gap: 20px; padding: 13px 20px; margin-bottom: 20px; }
+.trip-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 9px 15px; margin-bottom: 11px; }
+.trip-options { display: inline-flex; padding: 3px; gap: 3px; border: 1px solid var(--line); background: var(--paper-soft); border-radius: 11px; }
+.trip-options button { border: 1px solid transparent; border-radius: 8px; padding: 7px 12px; background: transparent; color: var(--muted); font-weight: 700; font-size: 14px; }
+.trip-options button.active { color: var(--forest-deep); background: var(--paper); border-color: var(--line-strong); }
+.trip-bar p { color: var(--muted); font-size: 13px; }
+.store-search { display: flex; align-items: center; gap: 7px; margin: 0 15px 10px; padding: 0 9px; border: 1px solid var(--line-strong); border-radius: 9px; color: var(--muted); background: var(--paper-soft); }
+.store-search input { width: 100%; min-width: 0; min-height: 38px; border: 0; background: transparent; }
+.location-bar { flex-wrap: wrap; }
+.location-value > div { min-width: 0; }
+.location-value strong { overflow-wrap: anywhere; }
+.confirm-filter, .check-option { display: flex; align-items: center; gap: 8px; color: var(--forest); font-size: 13px; font-weight: 650; }
+.confirm-filter { margin: 0 0 12px; }
+.confirm-filter input, .check-option input { width: 17px; height: 17px; accent-color: var(--forest); }
+.settings-form select { min-height: 42px; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--paper-soft); padding: 8px 10px; }
+.hours-inputs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.hours-inputs label { display: grid; gap: 4px; }
+.hours-inputs input { min-width: 0; width: 100%; border: 1px solid var(--line-strong); border-radius: 8px; padding: 8px; }
+.check-remove { margin-top: 12px; }
 .location-value { display: flex; align-items: center; gap: 11px; min-width: 0; }
 .location-icon { width: 43px; height: 43px; display: grid; place-items: center; border-radius: 12px; background: var(--leaf); color: var(--forest); }
 .field-caption { display: block; color: var(--muted); font-size: 12px; font-weight: 600; line-height: 1.5; }

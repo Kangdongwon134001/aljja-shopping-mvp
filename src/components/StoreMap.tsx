@@ -4,8 +4,8 @@ import "leaflet/dist/leaflet.css";
 import type { Place, Plan, Point, Store } from "../types";
 import { Icon } from "./Icons";
 
-type Props = { origin: Point; stores: Store[]; places: Place[]; selected: string | null; plan: Plan | null; onSelect: (id: string) => void };
-export function StoreMap({ origin, stores, places, selected, plan, onSelect }: Props) {
+type Props = { origin: Point; destination: Point | null; stores: Store[]; places: Place[]; selected: string | null; plan: Plan | null; onSelect: (id: string) => void };
+export function StoreMap({ origin, destination, stores, places, selected, plan, onSelect }: Props) {
   const element = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const features = useRef<L.LayerGroup | null>(null);
@@ -14,7 +14,8 @@ export function StoreMap({ origin, stores, places, selected, plan, onSelect }: P
   handler.current = onSelect;
   const fit = () => {
     if (!map.current) return;
-    const bounds = L.latLngBounds([[origin.lat, origin.lng], ...[...stores, ...places].map(s => [s.lat, s.lng] as [number, number])]);
+    const bounds = L.latLngBounds([[origin.lat, origin.lng], ...(destination ? [[destination.lat, destination.lng] as [number, number]] : []),
+      ...[...stores, ...places].map(s => [s.lat, s.lng] as [number, number])]);
     map.current.fitBounds(bounds, { padding: [48, 48], maxZoom: 14, animate: false });
   };
   const fitRef = useRef(fit); fitRef.current = fit;
@@ -46,7 +47,11 @@ export function StoreMap({ origin, stores, places, selected, plan, onSelect }: P
     const theme = getComputedStyle(document.documentElement);
     L.circleMarker([origin.lat, origin.lng], { radius: 6, color: theme.getPropertyValue("--white").trim(), weight: 3,
       fillColor: theme.getPropertyValue("--map-location").trim(), fillOpacity: 1 })
-      .bindTooltip("기준 위치").addTo(layer);
+      .bindTooltip(destination ? "출발지" : "기준 위치").addTo(layer);
+    if (destination) L.circleMarker([destination.lat, destination.lng], { radius: 7,
+      color: theme.getPropertyValue("--white").trim(), weight: 3,
+      fillColor: theme.getPropertyValue("--forest-deep").trim(), fillOpacity: 1 })
+      .bindTooltip("도착지").addTo(layer);
     if (plan?.routePath.length) L.polyline(plan.routePath, {
       color: theme.getPropertyValue("--forest-hover").trim(), weight: 4, opacity: .85,
     }).addTo(layer);
@@ -95,8 +100,8 @@ export function StoreMap({ origin, stores, places, selected, plan, onSelect }: P
       tooltip.textContent = place.name + " · 위치만 확인";
       marker.bindTooltip(tooltip, { direction: "top", offset: [0, -7] }).addTo(layer);
     }
-  }, [origin, stores, places, selected, plan, zoom]);
-  useEffect(() => { fitRef.current(); }, [origin, stores, places]);
+  }, [origin, destination, stores, places, selected, plan, zoom]);
+  useEffect(() => { fitRef.current(); }, [origin, destination, stores, places]);
   useEffect(() => {
     if (!selected || !map.current) return;
     const store = [...stores, ...places].find(s => s.id === selected);

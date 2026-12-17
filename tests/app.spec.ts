@@ -91,3 +91,40 @@ test("location-only stores stay separate from priced stores", async ({ page }) =
   await expect(page.locator(".store-index").first()).toBeVisible();
 });
 
+test("commute compares a detour and can return to round trip", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "출퇴근 경유" }).click();
+  const destination = page.getByRole("dialog", { name: "도착지 설정" });
+  await expect(destination).toBeVisible();
+  await destination.locator(".preset-list button").first().click();
+  await expect(page.getByRole("button", { name: "도착지 변경" })).toBeVisible();
+  await expect(page.getByText(/경유 도로망 추정/)).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator(".route-fact")).toContainText(/평소 .*추가/);
+  await page.getByRole("button", { name: "왕복 장보기" }).click();
+  await expect(page.getByRole("button", { name: "도착지 변경" })).toHaveCount(0);
+});
+
+test("locally confirmed price and stock are saved and can be filtered", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "가격 비교", exact: true }).click();
+  await page.locator(".store-row").first().click();
+  await page.getByRole("button", { name: "가격·재고 직접 확인" }).click();
+  const dialog = page.getByRole("dialog", { name: "매장 정보 직접 확인" });
+  await dialog.getByLabel("재고 상태").selectOption("available");
+  await dialog.getByLabel("확인한 판매가").fill("1234");
+  await dialog.getByLabel("영업시간도 지금 확인했어요").check();
+  await dialog.getByLabel("24시간 영업").check();
+  await dialog.getByRole("button", { name: "확인 정보 저장" }).click();
+  await expect(dialog.getByRole("status")).toContainText("저장했습니다");
+  await dialog.getByRole("button", { name: "닫기" }).click();
+  await page.getByLabel("직접 재고 확인한 상품만 비교").check();
+  await expect(page.getByText(/최근 24시간 안에 직접 확인한 상품만/)).toBeVisible();
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("aljja-local-checks-v1") || "[]"));
+  expect(Object.values(saved[0].items)[0]).toMatchObject({ price: 1234, availability: "available" });
+  await page.reload();
+  await page.getByRole("button", { name: "가격 비교", exact: true }).click();
+  await page.locator(".store-row").first().click();
+  await page.getByRole("button", { name: "가격·재고 직접 확인" }).click();
+  await expect(page.getByRole("dialog").getByLabel("확인한 판매가")).toHaveValue("1234");
+});
+

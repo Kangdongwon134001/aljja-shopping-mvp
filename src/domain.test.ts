@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculatePlans, missingProducts, nearbyPlaces, nearbyStores, usablePrice, validateItems, withRoutePath } from "./domain";
+import { calculatePlans, corridorDistanceKm, missingProducts, nearbyPlaces, nearbyStores, usablePrice, validateItems, withRoutePath } from "./domain";
 import type { Catalog, Product, RouteMatrix, Store, TravelSettings } from "./types";
 
 const stores = [{ id: "a", lat: 37.4, lng: 126.8 }, { id: "b", lat: 37.41, lng: 126.8 }] as Store[];
@@ -66,6 +66,25 @@ describe("purchase planning", () => {
     const places = stores.map(s => ({ ...s, name: s.id, address: "", category: "슈퍼마켓" }));
     expect(nearbyPlaces(places, stores[0], 2).map(p => p.id)).toEqual(["a", "b"]);
     expect(nearbyPlaces(places, stores[0], 1).map(p => p.id)).toEqual(["a"]);
+  });
+  it("charges only the detour beyond the direct commute", () => {
+    const commute: RouteMatrix = { ...routes,
+      "origin|destination": segment(5000), "a|destination": segment(4500), "b|destination": segment(4000) };
+    const plans = calculatePlans(items, catalog, stores, commute, car, "destination");
+    const one = plans.find(p => p.id === "a")!;
+    expect(one).toMatchObject({ routeMeters: 5500, baselineMeters: 5000, extraMeters: 500, travelCost: 50, totalCost: 650 });
+    expect(withRoutePath(one, commute)?.routePath.length).toBeGreaterThan(0);
+  });
+  it("does not invent a commute detour when the direct route is unavailable", () => {
+    const commute: RouteMatrix = { ...routes, "a|destination": segment(4500) };
+    expect(calculatePlans([items[0]], catalog, [stores[0]], commute, car, "destination")[0])
+      .toMatchObject({ routeMeters: 5500, baselineMeters: null, extraMeters: null, travelCost: null, totalCost: null });
+  });
+  it("selects candidates near the straight commute corridor", () => {
+    const start = { lat: 37.4, lng: 126.8 }, end = { lat: 37.5, lng: 126.8 };
+    expect(corridorDistanceKm({ lat: 37.45, lng: 126.8 }, start, end)).toBeLessThan(0.01);
+    expect(nearbyStores(stores, start, 0.1, end)).toHaveLength(2);
+    expect(corridorDistanceKm({ lat: 37.6, lng: 126.8 }, start, end)).toBeGreaterThan(10);
   });
 });
 

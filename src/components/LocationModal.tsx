@@ -5,8 +5,8 @@ import { Icon } from "./Icons";
 
 export type Origin = Point & { label: string };
 type Result = { lat: string; lon: string; display_name: string };
-export function LocationModal({ stores, onClose, onSelect }: {
-  stores: Store[]; onClose: () => void; onSelect: (origin: Origin) => void;
+export function LocationModal({ stores, kind = "origin", onClose, onSelect }: {
+  stores: Store[]; kind?: "origin" | "destination"; onClose: () => void; onSelect: (origin: Origin) => void;
 }) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Result[]>([]);
@@ -37,8 +37,8 @@ export function LocationModal({ stores, onClose, onSelect }: {
     }, () => { setBusy(false); setStatus("위치를 확인하지 못했습니다. 주소를 검색하거나 기준 위치를 선택해 주세요."); },
     { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 });
   }
-  return <Modal title="기준 위치 설정" onClose={onClose}>
-    <p className="modal-description">주변 매장을 찾을 출발 위치를 선택하세요. 위치는 이 화면에서만 사용합니다.</p>
+  return <Modal title={kind === "destination" ? "도착지 설정" : "기준 위치 설정"} onClose={onClose}>
+    <p className="modal-description">{kind === "destination" ? "퇴근 후 집처럼 경유 경로의 도착지를 선택하세요." : "주변 매장을 찾을 출발 위치를 선택하세요."} 위치는 이 화면에서만 사용합니다.</p>
     <button className="secondary-button full" onClick={gps} disabled={busy}><Icon name="locate"/> 현재 위치 사용</button>
     <form onSubmit={search} className="address-form">
       <label htmlFor="address-search">주소 검색</label>

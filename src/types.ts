@@ -8,7 +8,8 @@ export type Place = Point & { id: string; name: string; address: string; categor
 export type PlaceCatalog = {
   schemaVersion: number; source: string; sourceMonth: string; places: Place[];
 };
-export type Price = { price: number; date: string; sale: string; onePlusOne: string; comparable: boolean };
+export type Price = { price: number; date: string; sale: string; onePlusOne: string; comparable: boolean;
+  source?: "local"; availability?: "available" | "unknown" };
 export type Product = { id: string; name: string; maker: string; category: string; prices: Record<string, Price> };
 export type Catalog = {
   schemaVersion: number; source: { name: string; url: string; sha256: string };
@@ -19,11 +20,13 @@ export type CartItem = { productId: string; quantity: number };
 export type TravelMode = "car" | "foot";
 export type Segment = { meters: number; path: [number, number][]; snapMeters: number };
 export type RouteMatrix = Record<string, Segment>;
-export type Assignment = { productId: string; storeId: string; quantity: number; unitPrice: number };
+export type Assignment = { productId: string; storeId: string; quantity: number; unitPrice: number;
+  source?: "local"; availability?: "available" | "unknown" };
 export type Plan = {
   id: string; storeIds: string[]; visitOrder: string[]; assignments: Assignment[];
   goodsCost: number; routeMeters: number | null; travelCost: number | null; totalCost: number | null;
-  routePath: [number, number][]; snapMeters: number;
+  routePath: [number, number][]; snapMeters: number; tripEnd: "origin" | "destination";
+  baselineMeters: number | null; extraMeters: number | null;
 };
 export type TravelSettings = { mode: TravelMode; fuelPrice: number; efficiency: number; fuelSource: "regional" | "custom" };
 export type SavedList = { id: string; name: string; items: CartItem[]; savedAt: string };

@@ -7,12 +7,22 @@ export const segmentKey = (from: string, to: string) => from + "|" + to;
 export function distanceKm(a: Point, b: Point) {
   return distance([a.lng, a.lat], [b.lng, b.lat], { units: "kilometers" });
 }
-export function nearbyStores(stores: Store[], origin: Point, radius: number) {
-  return stores.filter(store => distanceKm(origin, store) <= radius);
+// Straight-line distance to the segment, used only to select candidate stores.
+// Actual travel costs always use the road graph.
+export function corridorDistanceKm(point: Point, start: Point, end: Point): number {
+  const scale = Math.cos((start.lat + end.lat) * Math.PI / 360);
+  const x = (end.lng - start.lng) * scale, y = end.lat - start.lat;
+  const px = (point.lng - start.lng) * scale, py = point.lat - start.lat;
+  const t = x * x + y * y ? Math.max(0, Math.min(1, (px * x + py * y) / (x * x + y * y))) : 0;
+  return distanceKm(point, { lat: start.lat + t * y, lng: start.lng + (end.lng - start.lng) * t });
 }
-export function nearbyPlaces(places: Place[], origin: Point, radius: number) {
+export function nearbyStores(stores: Store[], origin: Point, radius: number, destination?: Point | null) {
+  return stores.filter(store => (destination ? corridorDistanceKm(store, origin, destination) : distanceKm(origin, store)) <= radius);
+}
+export function nearbyPlaces(places: Place[], origin: Point, radius: number, destination?: Point | null) {
   return places.map(place => ({ ...place, distance: distanceKm(origin, place) }))
-    .filter(place => place.distance <= radius).sort((a, b) => a.distance - b.distance);
+    .filter(place => (destination ? corridorDistanceKm(place, origin, destination) : place.distance) <= radius)
+    .sort((a, b) => a.distance - b.distance);
 }
 export function usablePrice(product: Product, storeId: string): number | null {
   const record = product.prices[storeId];
@@ -33,11 +43,11 @@ function subsets(items: string[], max: number): string[][] {
   visit(0, []);
   return result;
 }
-function bestRoute(ids: string[], matrix: RouteMatrix | null) {
+function bestRoute(ids: string[], matrix: RouteMatrix | null, end: "origin" | "destination") {
   if (!matrix) return null;
   let best: { order: string[]; meters: number; snap: number } | null = null;
   for (const order of permutations(ids)) {
-    const stops = ["origin", ...order, "origin"];
+    const stops = ["origin", ...order, end];
     let meters = 0, snap = 0, valid = true;
     for (let i = 0; i < stops.length - 1; i++) {
       const segment = matrix[segmentKey(stops[i], stops[i + 1])];
@@ -51,7 +61,7 @@ function bestRoute(ids: string[], matrix: RouteMatrix | null) {
 }
 export function withRoutePath(plan: Plan | null, matrix: RouteMatrix | null): Plan | null {
   if (!plan || !matrix || plan.routeMeters === null) return plan;
-  const stops = ["origin", ...plan.visitOrder, "origin"];
+  const stops = ["origin", ...plan.visitOrder, plan.tripEnd];
   const path: [number, number][] = [];
   for (let i = 0; i < stops.length - 1; i++) {
     const segment = matrix[segmentKey(stops[i], stops[i + 1])];
@@ -62,6 +72,7 @@ export function withRoutePath(plan: Plan | null, matrix: RouteMatrix | null): Pl
 }
 export function calculatePlans(
   items: CartItem[], catalog: Catalog, stores: Store[], matrix: RouteMatrix | null, settings: TravelSettings,
+  tripEnd: "origin" | "destination" = "origin",
 ): Plan[] {
   if (!items.length || !stores.length) return [];
   const products = new Map(catalog.products.map(p => [p.id, p]));
@@ -78,24 +89,31 @@ export function calculatePlans(
         if (candidate !== null && (price === null || candidate < price)) { chosen = storeId; price = candidate; }
       }
       if (chosen === null || price === null) { complete = false; break; }
-      assignments.push({ productId: item.productId, storeId: chosen, quantity: item.quantity, unitPrice: price });
+      const record = product.prices[chosen];
+      assignments.push({ productId: item.productId, storeId: chosen, quantity: item.quantity, unitPrice: price,
+        ...(record.source === "local" ? { source: record.source, availability: record.availability } : {}) });
       goodsCost += price * item.quantity;
     }
     if (!complete) continue;
     const ids = [...new Set(assignments.map(a => a.storeId))].sort();
     const id = ids.join("+");
     if (plans.has(id)) continue;
-    const route = bestRoute(ids, matrix);
+    const route = bestRoute(ids, matrix, tripEnd);
+    const baseline = tripEnd === "origin" ? 0 : matrix?.[segmentKey("origin", "destination")]?.meters ?? null;
+    const extraMeters = route && baseline !== null ? Math.max(0, route.meters - baseline) : null;
     const fuelValid = settings.fuelPrice > 0 && settings.efficiency > 0 &&
       Number.isFinite(settings.fuelPrice) && Number.isFinite(settings.efficiency);
-    const travelCost = route ? (settings.mode === "foot" ? 0 :
-      fuelValid ? Math.round(route.meters / 1000 / settings.efficiency * settings.fuelPrice) : null) : null;
+    const travelCost = extraMeters !== null ? (settings.mode === "foot" ? 0 :
+      fuelValid ? Math.round(extraMeters / 1000 / settings.efficiency * settings.fuelPrice) : null) : null;
     plans.set(id, { id, storeIds: ids, visitOrder: route?.order ?? ids, assignments, goodsCost,
       routeMeters: route?.meters ?? null, travelCost, totalCost: travelCost === null ? null : goodsCost + travelCost,
-      routePath: [], snapMeters: route?.snap ?? 0 });
+      routePath: [], snapMeters: route?.snap ?? 0, tripEnd, baselineMeters: baseline, extraMeters });
   }
-  return [...plans.values()].sort((a, b) =>
-    (a.totalCost ?? a.goodsCost) - (b.totalCost ?? b.goodsCost) || a.storeIds.length - b.storeIds.length);
+  return [...plans.values()].sort((a, b) => {
+    if (a.totalCost === null && b.totalCost !== null) return 1;
+    if (b.totalCost === null && a.totalCost !== null) return -1;
+    return (a.totalCost ?? a.goodsCost) - (b.totalCost ?? b.goodsCost) || a.storeIds.length - b.storeIds.length;
+  });
 }
 export function missingProducts(items: CartItem[], catalog: Catalog, stores: Store[]) {
   const products = new Map(catalog.products.map(p => [p.id, p]));
