@@ -1,0 +1,192 @@
+{
+  "checkedAt": "2026-12-17T04:56:01+09:00",
+  "packages": {
+    "react": {
+      "version": "19.3.1",
+      "license": "MIT",
+      "engines": {
+        "node": ">=0.10.0"
+      },
+      "unpackedBytes": 178663,
+      "peerDependencies": null,
+      "registry": "https://registry.npmjs.org/react/latest"
+    },
+    "react-dom": {
+      "version": "19.3.1",
+      "license": "MIT",
+      "engines": null,
+      "unpackedBytes": 8067632,
+      "peerDependencies": {
+        "react": "^19.3.1"
+      },
+      "registry": "https://registry.npmjs.org/react-dom/latest"
+    },
+    "typescript": {
+      "version": "7.0.2",
+      "license": "Apache-2.0",
+      "engines": {
+        "node": ">=16.20.0"
+      },
+      "unpackedBytes": 2497498,
+      "peerDependencies": null,
+      "registry": "https://registry.npmjs.org/typescript/latest"
+    },
+    "vite": {
+      "version": "8.4.4",
+      "license": "MIT",
+      "engines": {
+        "node": "^20.19.0 || >=22.12.0"
+      },
+      "unpackedBytes": 2612406,
+      "peerDependencies": {
+        "tsx": "^4.8.1",
+        "jiti": ">=1.21.0",
+        "less": "^4.0.0",
+        "sass": "^1.70.0",
+        "yaml": "^2.4.2",
+        "stylus": ">=0.54.8",
+        "terser": "^5.16.0",
+        "esbuild": "^0.27.0 || ^0.28.0",
+        "sugarss": "^5.0.0",
+        "@types/node": "^20.19.0 || >=22.12.0",
+        "sass-embedded": "^1.70.0",
+        "@vitejs/devtools": "^0.7.1 || ^0.8.0 || ^0.9.0"
+      },
+      "registry": "https://registry.npmjs.org/vite/latest"
+    },
+    "@vitejs/plugin-react": {
+      "version": "6.3.1",
+      "license": "MIT",
+      "engines": {
+        "node": "^20.19.0 || >=22.12.0"
+      },
+      "unpackedBytes": 47669,
+      "peerDependencies": {
+        "vite": "^8.0.0",
+        "oxc-transform-react": ">=0.152.0 <0.157.0",
+        "@rolldown/plugin-babel": "^0.1.7 || ^0.2.0 || ^0.3.0",
+        "babel-plugin-react-compiler": "^1.0.0"
+      },
+      "registry": "https://registry.npmjs.org/%40vitejs%2Fplugin-react/latest"
+    },
+    "@types/react": {
+      "version": "19.3.4",
+      "license": "MIT",
+      "engines": null,
+      "unpackedBytes": 408472,
+      "peerDependencies": {},
+      "registry": "https://registry.npmjs.org/%40types%2Freact/latest"
+    },
+    "@types/react-dom": {
+      "version": "19.3.0",
+      "license": "MIT",
+      "engines": null,
+      "unpackedBytes": 32862,
+      "peerDependencies": {
+        "@types/react": "^19.3.0"
+      },
+      "registry": "https://registry.npmjs.org/%40types%2Freact-dom/latest"
+    },
+    "fuse.js": {
+      "version": "7.5.0",
+      "license": "Apache-2.0",
+      "engines": {
+        "node": ">=10"
+      },
+      "unpackedBytes": 417199,
+      "peerDependencies": null,
+      "registry": "https://registry.npmjs.org/fuse.js/latest"
+    },
+    "@turf/distance": {
+      "version": "7.5.1",
+      "license": "MIT",
+      "engines": null,
+      "unpackedBytes": 14215,
+      "peerDependencies": null,
+      "registry": "https://registry.npmjs.org/%40turf%2Fdistance/latest"
+    },
+    "lucide-react": {
+      "version": "1.93.0",
+      "license": "ISC",
+      "engines": null,
+      "unpackedBytes": 37385691,
+      "peerDependencies": {
+        "react": "^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0",
+        "@types/react": "*"
+      },
+      "registry": "https://registry.npmjs.org/lucide-react/latest"
+    },
+    "vitest": {
+      "version": "5.1.2",
+      "license": "MIT",
+      "engines": {
+        "node": "^22.12.0 || ^24.0.0 || >=26.0.0"
+      },
+      "unpackedBytes": 2903430,
+      "peerDependencies": {
+        "vite": "^6.4.0 || ^7.0.0 || ^8.0.0",
+        "jsdom": "*",
+        "happy-dom": "*",
+        "@vitest/ui": "5.1.2",
+        "@types/node": "^22.0.0 || >=24.0.0",
+        "@edge-runtime/vm": "*",
+        "@opentelemetry/api": "^1.9.0",
+        "@vitest/coverage-v8": "5.1.2",
+        "@vitest/browser-preview": "5.1.2",
+        "@vitest/coverage-istanbul": "5.1.2",
+        "@vitest/browser-playwright": "5.1.2",
+        "@vitest/browser-webdriverio": "^5.0.0-beta.5 || >=5.0.0"
+      },
+      "registry": "https://registry.npmjs.org/vitest/latest"
+    },
+    "@playwright/test": {
+      "version": "1.66.0",
+      "license": "Apache-2.0",
+      "engines": {
+        "node": ">=20"
+      },
+      "unpackedBytes": 28544,
+      "peerDependencies": null,
+      "registry": "https://registry.npmjs.org/%40playwright%2Ftest/latest"
+    },
+    "leaflet": {
+      "version": "1.9.4",
+      "license": "BSD-2-Clause",
+      "engines": null,
+      "unpackedBytes": 3739487,
+      "peerDependencies": null,
+      "registry": "https://registry.npmjs.org/leaflet/latest"
+    },
+    "dexie": {
+      "version": "4.4.7",
+      "license": "Apache-2.0",
+      "engines": null,
+      "unpackedBytes": 3242014,
+      "peerDependencies": null,
+      "registry": "https://registry.npmjs.org/dexie/latest"
+    },
+    "vite-plugin-pwa": {
+      "version": "2.0.0",
+      "license": "MIT",
+      "engines": {
+        "node": ">=20.19.0"
+      },
+      "unpackedBytes": 241827,
+      "peerDependencies": {
+        "vite": "^3.1.0 || ^4.0.0 || ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0",
+        "workbox-build": "^7.4.1",
+        "workbox-window": "^7.4.1",
+        "@vite-pwa/assets-generator": "^1.0.0 || ^2.0.0"
+      },
+      "registry": "https://registry.npmjs.org/vite-plugin-pwa/latest"
+    },
+    "tailwindcss": {
+      "version": "4.3.5",
+      "license": "MIT",
+      "engines": null,
+      "unpackedBytes": 787200,
+      "peerDependencies": null,
+      "registry": "https://registry.npmjs.org/tailwindcss/latest"
+    }
+  }
+}

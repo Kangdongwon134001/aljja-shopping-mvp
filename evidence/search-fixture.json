@@ -1,0 +1,759 @@
+{
+  "source": "https://www.data.go.kr/cmm/cmm/fileDownload.do?atchFileId=FILE_000000007781972&fileDetailSn=1",
+  "observedDate": "2026-11-20",
+  "note": "검색어는 상품명에서 만든 합성 사례다. 실제 사용자 질의와 동일하지 않다.",
+  "catalog": [
+    {
+      "id": 0,
+      "name": "씨그램 탄산수 플레인(350ml)",
+      "brand": "코카콜라음료"
+    },
+    {
+      "id": 1,
+      "name": "알라 무염버터(400g)",
+      "brand": "매일유업"
+    },
+    {
+      "id": 2,
+      "name": "매일 소화가 잘되는 우유(930ml)",
+      "brand": "매일유업"
+    },
+    {
+      "id": 3,
+      "name": "옛날 자른당면(300g)",
+      "brand": "오뚜기"
+    },
+    {
+      "id": 4,
+      "name": "지퍼락 그립앤실 지퍼백 냉장 소형(50매)",
+      "brand": "에스씨존슨코리아(유)"
+    },
+    {
+      "id": 5,
+      "name": "청정원 발사믹 드레싱(325g)",
+      "brand": "대상"
+    },
+    {
+      "id": 6,
+      "name": "풀무원 평양냉면(4인)",
+      "brand": "풀무원"
+    },
+    {
+      "id": 7,
+      "name": "도브 센스티브 스킨 바디워시(1L)",
+      "brand": "유니레버코리아"
+    },
+    {
+      "id": 8,
+      "name": "하선정 멸치액젓 골드(800g)",
+      "brand": "CJ제일제당"
+    },
+    {
+      "id": 9,
+      "name": "바로 먹는 그라브락스 연어(150g)",
+      "brand": "선도씨푸드"
+    },
+    {
+      "id": 10,
+      "name": "맛있는라면(5개입)",
+      "brand": "삼양식품"
+    },
+    {
+      "id": 11,
+      "name": "서울우유 체다슬라이스치즈(360g)",
+      "brand": "서울우유"
+    },
+    {
+      "id": 12,
+      "name": "메디안 치석 치약 오리지널(3개)",
+      "brand": "아모레퍼시픽"
+    },
+    {
+      "id": 13,
+      "name": "듀라셀 울트라 알카라인 건전지 AA(4개입)",
+      "brand": "엠큐네트웍스"
+    },
+    {
+      "id": 14,
+      "name": "유한락스 후레쉬(2L)",
+      "brand": "유한양행"
+    },
+    {
+      "id": 15,
+      "name": "열라면(5개입)",
+      "brand": "오뚜기"
+    },
+    {
+      "id": 16,
+      "name": "오리온 통아몬드 캔디(90g)",
+      "brand": "오리온"
+    },
+    {
+      "id": 17,
+      "name": "몽쉘 생크림케이크 오리지널(408g)",
+      "brand": "롯데제과"
+    },
+    {
+      "id": 18,
+      "name": "하림 용가리치킨(450g)",
+      "brand": "하림"
+    },
+    {
+      "id": 19,
+      "name": "메로나(75ml)",
+      "brand": "빙그레"
+    },
+    {
+      "id": 20,
+      "name": "롯데 ABC 초코(187g)",
+      "brand": "롯데제과"
+    },
+    {
+      "id": 21,
+      "name": "오뚜기 옛날 물엿(1.2kg)",
+      "brand": "오뚜기"
+    },
+    {
+      "id": 22,
+      "name": "오가니스트 히말라야 핑크솔트 바디워시 리프레싱 민트향(900g)",
+      "brand": "LG생활건강"
+    },
+    {
+      "id": 23,
+      "name": "오뚜기 토마토 케찹(500g)",
+      "brand": "오뚜기"
+    },
+    {
+      "id": 24,
+      "name": "맥심 슈프림골드 커피믹스(170개입)",
+      "brand": "동서식품"
+    },
+    {
+      "id": 25,
+      "name": "주부9단 베이컨(180g)",
+      "brand": "농협목우촌"
+    },
+    {
+      "id": 26,
+      "name": "오뚜기 옛날 육개장(300g)",
+      "brand": "오뚜기"
+    },
+    {
+      "id": 27,
+      "name": "파스퇴르우유 후레쉬(900ml)",
+      "brand": "롯데삼강"
+    },
+    {
+      "id": 28,
+      "name": "오뚜기밥(3개입)",
+      "brand": "오뚜기"
+    },
+    {
+      "id": 29,
+      "name": "풀무원 동물복지 목초란(10개)",
+      "brand": "풀무원"
+    },
+    {
+      "id": 30,
+      "name": "햇반(210g)",
+      "brand": "CJ제일제당"
+    },
+    {
+      "id": 31,
+      "name": "농심 신라면 큰사발면(114g)",
+      "brand": "농심"
+    },
+    {
+      "id": 32,
+      "name": "스프라이트(1.5L)",
+      "brand": "코카콜라음료"
+    },
+    {
+      "id": 33,
+      "name": "서울우유 버터(450g)",
+      "brand": "서울우유"
+    },
+    {
+      "id": 34,
+      "name": "투게더 오리지널 바닐라(900ml)",
+      "brand": "빙그레"
+    },
+    {
+      "id": 35,
+      "name": "카스 프레쉬(500ml)",
+      "brand": "오비맥주"
+    },
+    {
+      "id": 36,
+      "name": "피죤 습기제로(8개입)",
+      "brand": "피죤"
+    },
+    {
+      "id": 37,
+      "name": "국순당 우국생(750ml)",
+      "brand": "국순당"
+    },
+    {
+      "id": 38,
+      "name": "롯데 핫식스(250ml)",
+      "brand": "롯데칠성음료"
+    },
+    {
+      "id": 39,
+      "name": "자유시간(5개입)",
+      "brand": "해태제과"
+    },
+    {
+      "id": 40,
+      "name": "해표 순창궁 양념쌈장(500g)",
+      "brand": "사조산업"
+    },
+    {
+      "id": 41,
+      "name": "스타벅스 돌체구스토 하우스 블렌드(102g)",
+      "brand": "한국네슬레"
+    },
+    {
+      "id": 42,
+      "name": "대림선어묵 부산어묵 마당놀이(200g)",
+      "brand": "사조대림"
+    },
+    {
+      "id": 43,
+      "name": "청정원 행복놀이터 동물복지 유정란(15개)",
+      "brand": "대상"
+    },
+    {
+      "id": 44,
+      "name": "촉촉한 우유식빵(330g)",
+      "brand": "삼립식품"
+    },
+    {
+      "id": 45,
+      "name": "국순당 생막걸리(750ml)",
+      "brand": "국순당"
+    },
+    {
+      "id": 46,
+      "name": "에너자이저 맥스 AAA(4개입)",
+      "brand": "에너자이저코리아"
+    },
+    {
+      "id": 47,
+      "name": "백설 요리 올리고당(1.2kg)",
+      "brand": "CJ제일제당"
+    },
+    {
+      "id": 48,
+      "name": "오뚜기 옛날 미역(100g)",
+      "brand": "오뚜기"
+    },
+    {
+      "id": 49,
+      "name": "닥터유 에너지바(40g)",
+      "brand": "오리온"
+    },
+    {
+      "id": 50,
+      "name": "트레비 탄산수 플레인(500ml)",
+      "brand": "롯데칠성음료"
+    },
+    {
+      "id": 51,
+      "name": "리엔 흑모비책크림염색 자연갈색(120g)",
+      "brand": "LG생활건강"
+    },
+    {
+      "id": 52,
+      "name": "좋은느낌 오리지널 울트라슬림 날개 중형(36개입)",
+      "brand": "유한킴벌리"
+    },
+    {
+      "id": 53,
+      "name": "레드불 에너지 드링크(250ml)",
+      "brand": "동서식품"
+    },
+    {
+      "id": 54,
+      "name": "매일우유 오리지널(900ml)",
+      "brand": "매일유업"
+    },
+    {
+      "id": 55,
+      "name": "CJ 가쓰오우동(4인)",
+      "brand": "CJ제일제당"
+    },
+    {
+      "id": 56,
+      "name": "오뚜기밥(6개입)",
+      "brand": "오뚜기"
+    },
+    {
+      "id": 57,
+      "name": "떠먹는 불가리스 딸기(4개)",
+      "brand": "남양유업"
+    },
+    {
+      "id": 58,
+      "name": "아이시스(500ml)",
+      "brand": "롯데칠성음료"
+    },
+    {
+      "id": 59,
+      "name": "파워에이드 마운틴블라스트(600ml)",
+      "brand": "코카콜라음료"
+    },
+    {
+      "id": 60,
+      "name": "쏘피 바디피트 볼록맞춤 중형(36개입)",
+      "brand": "엘지유니참"
+    },
+    {
+      "id": 61,
+      "name": "맥스웰 하우스 오리지날(180개입)",
+      "brand": "동서식품"
+    },
+    {
+      "id": 62,
+      "name": "하이뮨 프로틴밸런스(16팩)",
+      "brand": "일동후디스"
+    },
+    {
+      "id": 63,
+      "name": "하선정 까나리액젓(800g)",
+      "brand": "CJ제일제당"
+    },
+    {
+      "id": 64,
+      "name": "돼지바(70ml)",
+      "brand": "롯데푸드"
+    },
+    {
+      "id": 65,
+      "name": "롯데 미니꿀호떡(16개입)",
+      "brand": "롯데웰푸드"
+    },
+    {
+      "id": 66,
+      "name": "서울장수생막걸리(750ml)",
+      "brand": "서울탁주"
+    },
+    {
+      "id": 67,
+      "name": "니베아 퍼펙트 선 세럼(90ml)",
+      "brand": "바이어스도르프코리아"
+    },
+    {
+      "id": 68,
+      "name": "미쟝센 쉽고빠른거품염색 3N 흑갈색(80g)",
+      "brand": "아모레퍼시픽"
+    },
+    {
+      "id": 69,
+      "name": "고메 바삭튀겨낸 통등심돈카츠(450g)",
+      "brand": "CJ제일제당"
+    },
+    {
+      "id": 70,
+      "name": "청정원 미원 맛소금(500g)",
+      "brand": "대상"
+    },
+    {
+      "id": 71,
+      "name": "온더바디 잉글리쉬 아이리스 바디워시(900g)",
+      "brand": "LG생활건강"
+    },
+    {
+      "id": 72,
+      "name": "해태 바밤바(70ml)",
+      "brand": "해태제과"
+    },
+    {
+      "id": 73,
+      "name": "해태 부라보콘 바닐라(160ml)",
+      "brand": "해태제과"
+    },
+    {
+      "id": 74,
+      "name": "사조참치 살코기 안심따개(4캔)",
+      "brand": "사조대림"
+    },
+    {
+      "id": 75,
+      "name": "청정원 자유방목 동물복지 유정란(10개)",
+      "brand": "대상"
+    },
+    {
+      "id": 76,
+      "name": "프리미엄 파타고니아 항공직송 생연어 필렛(500g)",
+      "brand": "덕우수산"
+    },
+    {
+      "id": 77,
+      "name": "청정원 대나무숙성 멸치액젓(750g)",
+      "brand": "대상"
+    },
+    {
+      "id": 78,
+      "name": "참이슬 오리지널(360ml)",
+      "brand": "진로"
+    },
+    {
+      "id": 79,
+      "name": "콜리올리 깔끔하게 쓰는 1회용 패드(M, 100매)",
+      "brand": "롯데쇼핑"
+    },
+    {
+      "id": 80,
+      "name": "백설 갈색설탕(1kg)",
+      "brand": "CJ제일제당"
+    },
+    {
+      "id": 81,
+      "name": "크린랩(22cm x 50m)",
+      "brand": "크린랩"
+    },
+    {
+      "id": 82,
+      "name": "오뚜기 참기름(320ml)",
+      "brand": "오뚜기"
+    },
+    {
+      "id": 83,
+      "name": "프로쉴드 옐로우 면도날(4개)",
+      "brand": "질레트"
+    },
+    {
+      "id": 84,
+      "name": "셀렉스 스포츠 웨이프로틴 초콜릿(330ml)",
+      "brand": "매일헬스뉴트리션"
+    },
+    {
+      "id": 85,
+      "name": "백설 자일로스 설탕(1kg)",
+      "brand": "CJ제일제당"
+    },
+    {
+      "id": 86,
+      "name": "양반 들기름김 올리브김 복합기획(16봉)",
+      "brand": "동원"
+    },
+    {
+      "id": 87,
+      "name": "서울우유 흰우유(1L)",
+      "brand": "서울우유"
+    },
+    {
+      "id": 88,
+      "name": "CJ 동물복지 유정란(15개)",
+      "brand": "CJ프레시웨이"
+    },
+    {
+      "id": 89,
+      "name": "삼다수(500ml)",
+      "brand": "광동제약"
+    },
+    {
+      "id": 90,
+      "name": "드빈치 뼈가튼튼 고칼슘치즈(15매)",
+      "brand": "남양유업"
+    },
+    {
+      "id": 91,
+      "name": "오뚜기 후랑크핫도그 오리지널(375g)",
+      "brand": "오뚜기"
+    },
+    {
+      "id": 92,
+      "name": "백설 소면(900g)",
+      "brand": "CJ제일제당"
+    },
+    {
+      "id": 93,
+      "name": "현미(3kg)",
+      "brand": "농업회사법인(주)명천"
+    },
+    {
+      "id": 94,
+      "name": "카누 네스프레소 볼드다크로스트(57g)",
+      "brand": "동서식품"
+    },
+    {
+      "id": 95,
+      "name": "펩시콜라(1.8L)",
+      "brand": "롯데칠성음료"
+    },
+    {
+      "id": 96,
+      "name": "CJ 1등급 깨끗한 계란(15개)",
+      "brand": "CJ프레시웨이"
+    },
+    {
+      "id": 97,
+      "name": "테크 실내건조 액체세제(2.7L)",
+      "brand": "LG생활건강"
+    },
+    {
+      "id": 98,
+      "name": "비비고 왕교자(1.12kg)",
+      "brand": "CJ제일제당"
+    },
+    {
+      "id": 99,
+      "name": "폰타나 이탈리아 캄파니아 스파게티(500g)",
+      "brand": "샘표"
+    }
+  ],
+  "cases": [
+    {
+      "kind": "exact",
+      "query": "씨그램 탄산수 플레인(350ml)",
+      "expectedId": 0
+    },
+    {
+      "kind": "no_spaces",
+      "query": "씨그램탄산수플레인(350ml)",
+      "expectedId": 0
+    },
+    {
+      "kind": "brand",
+      "query": "코카콜라음료 씨그램 탄산수 플레인(350ml)",
+      "expectedId": 0
+    },
+    {
+      "kind": "first_token",
+      "query": "씨그램",
+      "expectedId": 0
+    },
+    {
+      "kind": "deleted_character",
+      "query": "씨그램 탄산수 플인(350ml)",
+      "expectedId": 0
+    },
+    {
+      "kind": "exact",
+      "query": "알라 무염버터(400g)",
+      "expectedId": 1
+    },
+    {
+      "kind": "no_spaces",
+      "query": "알라무염버터(400g)",
+      "expectedId": 1
+    },
+    {
+      "kind": "brand",
+      "query": "매일유업 알라 무염버터(400g)",
+      "expectedId": 1
+    },
+    {
+      "kind": "first_token",
+      "query": "알라",
+      "expectedId": 1
+    },
+    {
+      "kind": "deleted_character",
+      "query": "알라 무염버(400g)",
+      "expectedId": 1
+    },
+    {
+      "kind": "exact",
+      "query": "매일 소화가 잘되는 우유(930ml)",
+      "expectedId": 2
+    },
+    {
+      "kind": "no_spaces",
+      "query": "매일소화가잘되는우유(930ml)",
+      "expectedId": 2
+    },
+    {
+      "kind": "brand",
+      "query": "매일유업 매일 소화가 잘되는 우유(930ml)",
+      "expectedId": 2
+    },
+    {
+      "kind": "first_token",
+      "query": "매일",
+      "expectedId": 2
+    },
+    {
+      "kind": "deleted_character",
+      "query": "매일 소화가 잘되는우유(930ml)",
+      "expectedId": 2
+    },
+    {
+      "kind": "exact",
+      "query": "옛날 자른당면(300g)",
+      "expectedId": 3
+    },
+    {
+      "kind": "no_spaces",
+      "query": "옛날자른당면(300g)",
+      "expectedId": 3
+    },
+    {
+      "kind": "brand",
+      "query": "오뚜기 옛날 자른당면(300g)",
+      "expectedId": 3
+    },
+    {
+      "kind": "first_token",
+      "query": "옛날",
+      "expectedId": 3
+    },
+    {
+      "kind": "deleted_character",
+      "query": "옛날 자른당(300g)",
+      "expectedId": 3
+    },
+    {
+      "kind": "exact",
+      "query": "지퍼락 그립앤실 지퍼백 냉장 소형(50매)",
+      "expectedId": 4
+    },
+    {
+      "kind": "no_spaces",
+      "query": "지퍼락그립앤실지퍼백냉장소형(50매)",
+      "expectedId": 4
+    },
+    {
+      "kind": "brand",
+      "query": "에스씨존슨코리아(유) 지퍼락 그립앤실 지퍼백 냉장 소형(50매)",
+      "expectedId": 4
+    },
+    {
+      "kind": "first_token",
+      "query": "지퍼락",
+      "expectedId": 4
+    },
+    {
+      "kind": "deleted_character",
+      "query": "지퍼락 그립앤실 지퍼 냉장 소형(50매)",
+      "expectedId": 4
+    },
+    {
+      "kind": "exact",
+      "query": "청정원 발사믹 드레싱(325g)",
+      "expectedId": 5
+    },
+    {
+      "kind": "no_spaces",
+      "query": "청정원발사믹드레싱(325g)",
+      "expectedId": 5
+    },
+    {
+      "kind": "brand",
+      "query": "대상 청정원 발사믹 드레싱(325g)",
+      "expectedId": 5
+    },
+    {
+      "kind": "first_token",
+      "query": "청정원",
+      "expectedId": 5
+    },
+    {
+      "kind": "deleted_character",
+      "query": "청정원 발사믹 레싱(325g)",
+      "expectedId": 5
+    },
+    {
+      "kind": "exact",
+      "query": "풀무원 평양냉면(4인)",
+      "expectedId": 6
+    },
+    {
+      "kind": "no_spaces",
+      "query": "풀무원평양냉면(4인)",
+      "expectedId": 6
+    },
+    {
+      "kind": "brand",
+      "query": "풀무원 풀무원 평양냉면(4인)",
+      "expectedId": 6
+    },
+    {
+      "kind": "first_token",
+      "query": "풀무원",
+      "expectedId": 6
+    },
+    {
+      "kind": "deleted_character",
+      "query": "풀무원 평양면(4인)",
+      "expectedId": 6
+    },
+    {
+      "kind": "exact",
+      "query": "도브 센스티브 스킨 바디워시(1L)",
+      "expectedId": 7
+    },
+    {
+      "kind": "no_spaces",
+      "query": "도브센스티브스킨바디워시(1L)",
+      "expectedId": 7
+    },
+    {
+      "kind": "brand",
+      "query": "유니레버코리아 도브 센스티브 스킨 바디워시(1L)",
+      "expectedId": 7
+    },
+    {
+      "kind": "first_token",
+      "query": "도브",
+      "expectedId": 7
+    },
+    {
+      "kind": "deleted_character",
+      "query": "도브 센스티브 스 바디워시(1L)",
+      "expectedId": 7
+    },
+    {
+      "kind": "exact",
+      "query": "하선정 멸치액젓 골드(800g)",
+      "expectedId": 8
+    },
+    {
+      "kind": "no_spaces",
+      "query": "하선정멸치액젓골드(800g)",
+      "expectedId": 8
+    },
+    {
+      "kind": "brand",
+      "query": "CJ제일제당 하선정 멸치액젓 골드(800g)",
+      "expectedId": 8
+    },
+    {
+      "kind": "first_token",
+      "query": "하선정",
+      "expectedId": 8
+    },
+    {
+      "kind": "deleted_character",
+      "query": "하선정 멸치액젓골드(800g)",
+      "expectedId": 8
+    },
+    {
+      "kind": "exact",
+      "query": "바로 먹는 그라브락스 연어(150g)",
+      "expectedId": 9
+    },
+    {
+      "kind": "no_spaces",
+      "query": "바로먹는그라브락스연어(150g)",
+      "expectedId": 9
+    },
+    {
+      "kind": "brand",
+      "query": "선도씨푸드 바로 먹는 그라브락스 연어(150g)",
+      "expectedId": 9
+    },
+    {
+      "kind": "first_token",
+      "query": "바로",
+      "expectedId": 9
+    },
+    {
+      "kind": "deleted_character",
+      "query": "바로 먹는 그라브락 연어(150g)",
+      "expectedId": 9
+    }
+  ]
+}

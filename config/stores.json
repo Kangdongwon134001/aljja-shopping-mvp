@@ -1,0 +1,26 @@
+[
+  {
+    "id": "gs-eungye",
+    "sourceName": "GS더프레시시흥은계점",
+    "name": "GS더프레시 시흥은계점",
+    "shortName": "시흥은계점",
+    "address": "경기도 시흥시 은계중앙로 115",
+    "lat": 37.44019653,
+    "lng": 126.80282717,
+    "locationSource": "https://commercial.platformdodam.com/stores/516664",
+    "locationSourceName": "소상공인시장진흥공단 상가정보 기반 공개 자료",
+    "locationAsOf": "2026-09-30"
+  },
+  {
+    "id": "lotte-junam",
+    "sourceName": "롯데슈퍼시흥조남점",
+    "name": "롯데슈퍼 시흥조남점",
+    "shortName": "시흥조남점",
+    "address": "경기도 시흥시 목감중앙로 47",
+    "lat": 37.3735077,
+    "lng": 126.8548186,
+    "locationSource": "https://place.clariosync.com/p/6736983/",
+    "locationSourceName": "지방행정 인허가 기반 공개 주소 좌표",
+    "locationAsOf": "2026-09-04"
+  }
+]

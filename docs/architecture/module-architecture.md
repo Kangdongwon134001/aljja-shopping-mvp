@@ -1,0 +1,24 @@
+# 모듈 구조
+
+## 데이터 흐름
+
+참가격 공개 CSV → scripts/refresh_prices.py → public/data/catalog.json → 앱 검색·장바구니 → 구매 계획
+
+OpenStreetMap PBF → scripts/build_road_graph.py → public/data/roads.json → Web Worker → 매장 사이 왕복 거리
+
+오피넷 시도 평균 API → scripts/refresh_fuel.py → public/data/fuel.json → 이동비 설정
+
+## 역할
+
+- src/search.ts는 정규화, 단어 검색, Fuse 유사 검색을 처리한다.
+- src/domain.ts는 반경 필터, 가격 확인, 조합 탐색과 비용 계산을 담당한다.
+- src/road-worker.ts는 도로 그래프에서 방향을 고려한 최단거리를 계산한다.
+- src/App.tsx는 위치, 장바구니, 매장 선택과 구매 계획을 연결한다.
+- src/components는 지도, 위치·이동 설정·저장 목록 대화상자를 제공한다.
+- src/storage.ts는 유효한 장바구니와 설정을 브라우저에 보관한다.
+- vite.config.ts는 정적 빌드와 오프라인 캐시용 서비스 워커를 만든다.
+
+## 계산 범위
+
+최대 8개 후보 중 최대 3개 매장 조합을 탐색한다. 각 조합에서 비교 가능한 최저가를 품목별로 배정하고 방문 순서를 비교한다. 출발지로 돌아오는 도로망 거리와 연비·유가로 이동비를 구한다. 경로가 빠진 후보가 있으면 전체 계획을 상품값 기준으로 비교하고 이동비를 미반영으로 표시한다. 할인 조건과 재고는 자동으로 보장하지 않는다.
+

@@ -1,0 +1,17 @@
+{
+  "checkedAt": "2026-12-17T04:59:54+09:00",
+  "endpoint": "https://apis.data.go.kr/B551919/ProductPriceInfoService/getProductPriceInfoSvc",
+  "parameters": {
+    "serviceKey": "data-portal-test-key",
+    "goodInspectDay": "20261120",
+    "entpId": "115"
+  },
+  "httpStatus": 403,
+  "response": {
+    "errMsg": "SERVICE_KEY_IS_NOT_REGISTERED_ERROR",
+    "returnReasonCode": "30",
+    "resultCode": null,
+    "resultMsg": null
+  },
+  "note": "공개 테스트 문자열로 확인한 결과다. 실제 발급 키의 성공 여부는 검증하지 않았다."
+}

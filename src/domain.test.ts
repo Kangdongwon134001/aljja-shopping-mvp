@@ -1,0 +1,57 @@
+import { describe, expect, it } from "vitest";
+import { calculatePlans, missingProducts, nearbyStores, usablePrice, validateItems } from "./domain";
+import type { Catalog, Product, RouteMatrix, Store, TravelSettings } from "./types";
+
+const stores = [{ id: "a", lat: 37.4, lng: 126.8 }, { id: "b", lat: 37.41, lng: 126.8 }] as Store[];
+const record = (price: number, comparable = true) => ({ price, comparable, date: "2026-01-01", sale: "", onePlusOne: "" });
+const products: Product[] = [
+  { id: "milk", name: "우유", maker: "A", category: "", prices: { a: record(100), b: record(500) } },
+  { id: "rice", name: "쌀", maker: "B", category: "", prices: { a: record(500), b: record(100) } },
+];
+const catalog = { products, stores } as Catalog;
+const items = [{ productId: "milk", quantity: 1 }, { productId: "rice", quantity: 1 }];
+const segment = (meters: number) => ({ meters, path: [[37.4, 126.8], [37.41, 126.8]] as [number, number][], snapMeters: 0 });
+const routes: RouteMatrix = {
+  "origin|a": segment(1000), "a|origin": segment(1000),
+  "origin|b": segment(2000), "b|origin": segment(2000),
+  "a|b": segment(1000), "b|a": segment(1000),
+};
+const car: TravelSettings = { mode: "car", fuelPrice: 1000, efficiency: 10, fuelSource: "custom" };
+
+describe("purchase planning", () => {
+  it("compares single and split purchases with the round-trip fuel cost", () => {
+    const plans = calculatePlans(items, catalog, stores, routes, car);
+    expect(plans[0]).toMatchObject({ goodsCost: 200, travelCost: 400, totalCost: 600 });
+    expect(plans.find(p => p.id === "a")).toMatchObject({ goodsCost: 600, travelCost: 200, totalCost: 800 });
+    expect(plans[0].assignments).toHaveLength(2);
+  });
+  it("can prefer one store when fuel is expensive", () => {
+    const plans = calculatePlans(items, catalog, stores, routes, { ...car, fuelPrice: 5000 });
+    expect(plans[0].id).toBe("a");
+  });
+  it("applies quantities and excludes travel cost for walking", () => {
+    const plans = calculatePlans([{ productId: "milk", quantity: 3 }], catalog, stores, routes, { ...car, mode: "foot" });
+    expect(plans[0]).toMatchObject({ goodsCost: 300, travelCost: 0, totalCost: 300 });
+  });
+  it("does not treat missing routes as free", () => {
+    const plans = calculatePlans(items, catalog, stores, null, car);
+    expect(plans.every(p => p.travelCost === null && p.totalCost === null)).toBe(true);
+  });
+  it("excludes sale prices and detects incomplete baskets", () => {
+    const unavailable = { ...products[0], prices: { a: record(10, false) } };
+    const incomplete = { ...catalog, products: [unavailable, products[1]] };
+    expect(usablePrice(unavailable, "a")).toBeNull();
+    expect(calculatePlans(items, incomplete, stores, routes, car)).toEqual([]);
+    expect(missingProducts(items, incomplete, stores).map(p => p.id)).toEqual(["milk"]);
+  });
+  it("rejects invalid quantities and duplicate persisted items", () => {
+    expect(calculatePlans([{ productId: "milk", quantity: -1 }], catalog, stores, routes, car)).toEqual([]);
+    expect(validateItems([{ productId: "milk", quantity: 2 }, { productId: "milk", quantity: 1 }, { productId: "x", quantity: 1 }], catalog))
+      .toEqual([{ productId: "milk", quantity: 2 }]);
+  });
+  it("filters stores by the requested radius", () => {
+    expect(nearbyStores(stores, stores[0], 1).map(s => s.id)).toEqual(["a"]);
+    expect(nearbyStores(stores, stores[0], 2)).toHaveLength(2);
+  });
+});
+

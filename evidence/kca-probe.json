@@ -1,0 +1,56 @@
+{
+  "checkedAt": "2026-12-17T04:54:20+09:00",
+  "page": "https://www.data.go.kr/data/15083256/fileData.do",
+  "downloadUrl": "https://www.data.go.kr/cmm/cmm/fileDownload.do?atchFileId=FILE_000000007781972&fileDetailSn=1",
+  "sha256": "7096cf1822a9539e0eee43e2ac5991f6670c45676c9c7255c6c4f2a315f0e472",
+  "encoding": "cp949",
+  "rows": 232841,
+  "dates": {
+    "2026-11-06": 116132,
+    "2026-11-20": 116709
+  },
+  "latest": "2026-11-20",
+  "columns": [
+    "상품명",
+    "조사일",
+    "판매가격",
+    "판매업소",
+    "제조사",
+    "세일여부",
+    "원플러스원"
+  ],
+  "nameBasedCandidates": {
+    "안산": {
+      "allRows": 565,
+      "latestRows": 283,
+      "storeNames": [
+        "롯데슈퍼안산점"
+      ],
+      "distinctProductNames": 283,
+      "pairs": []
+    },
+    "시흥": {
+      "allRows": 945,
+      "latestRows": 472,
+      "storeNames": [
+        "GS더프레시시흥은계점",
+        "롯데슈퍼시흥조남점"
+      ],
+      "distinctProductNames": 361,
+      "pairs": [
+        {
+          "stores": [
+            "GS더프레시시흥은계점",
+            "롯데슈퍼시흥조남점"
+          ],
+          "exactProductManufacturerMatches": 111
+        }
+      ]
+    }
+  },
+  "limitations": [
+    "판매업소명 부분 일치로 찾은 후보이며 주소와 좌표는 이 파일에 없음",
+    "동일 상품명과 제조사 기준이며 바코드나 규격 검증은 별도 필요",
+    "최신 조사일은 현재 판매가 또는 재고 보증이 아님"
+  ]
+}

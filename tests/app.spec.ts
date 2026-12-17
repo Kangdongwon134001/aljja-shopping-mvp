@@ -1,0 +1,77 @@
+import { expect, test } from "@playwright/test";
+
+test("sample basket, road estimate and source attribution", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "장보기 계획" })).toBeVisible();
+  await expect(page.getByText("예시 장바구니")).toBeVisible();
+  await expect(page.getByText(/왕복 도로망 추정/)).toBeVisible({ timeout: 20_000 });
+  await page.getByRole("button", { name: /가격 조사/ }).click();
+  const dialog = page.getByRole("dialog", { name: "가격·위치 출처" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByText(/조사일/)).toBeVisible();
+  await expect(dialog.getByRole("link", { name: /공개 CSV/ })).toBeVisible();
+  await dialog.getByRole("button", { name: "닫기" }).click();
+  await expect(dialog).not.toBeVisible();
+});
+
+test("search, quantity, save, clear, restore and persistence", async ({ page }) => {
+  await page.goto("/");
+  const search = page.getByRole("combobox", { name: "상품명 검색" });
+  await search.fill("너구리");
+  await expect(page.getByRole("listbox", { name: "상품 검색 결과" }).getByRole("option").first()).toContainText("너구리");
+  await search.press("Enter");
+  const increase = page.getByRole("button", { name: /너구리.*수량 늘리기/ });
+  await expect(increase).toBeVisible();
+  await increase.click();
+  await page.getByRole("button", { name: "목록 저장" }).click();
+  const saved = page.getByRole("dialog", { name: "저장 목록" });
+  await saved.getByLabel("현재 장바구니 저장").fill("주말 장보기");
+  await saved.getByRole("button", { name: "저장", exact: true }).click();
+  await expect(saved.getByText("현재 장바구니를 저장했습니다.")).toBeVisible();
+  await saved.getByRole("button", { name: "닫기" }).click();
+  await page.getByRole("button", { name: "비우기", exact: true }).click();
+  await page.getByRole("dialog", { name: "장바구니 비우기" }).getByRole("button", { name: "비우기", exact: true }).click();
+  await expect(page.getByText("담은 상품이 없어요")).toBeVisible();
+  await page.getByRole("button", { name: "저장 목록", exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: /주말 장보기.*불러오기/ }).click();
+  await expect(increase).toBeVisible();
+  await page.reload();
+  await expect(increase).toBeVisible();
+});
+
+test("travel settings, radius and denied location", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "geolocation", { value: {
+      getCurrentPosition: (_ok: unknown, fail: () => void) => fail(),
+    } });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "위치 변경" }).click();
+  const location = page.getByRole("dialog", { name: "기준 위치 설정" });
+  await location.getByRole("button", { name: "현재 위치 사용" }).click();
+  await expect(location.getByRole("status")).toContainText("위치를 확인하지 못했습니다");
+  await location.getByRole("button", { name: "닫기" }).click();
+  await page.getByRole("button", { name: "이동 설정" }).click();
+  const settings = page.getByRole("dialog", { name: "이동 설정" });
+  await settings.getByRole("button", { name: "도보" }).click();
+  await settings.getByRole("button", { name: "설정 저장" }).click();
+  await expect(page.getByRole("button", { name: /이동수단 도보/ })).toBeVisible();
+  await page.getByLabel("검색 반경").selectOption("1");
+  await expect(page.getByText("1곳", { exact: true }).first()).toBeVisible();
+});
+
+test("mobile navigation exposes map and purchase plan", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "장보기 화면 전환" });
+  await nav.getByRole("button", { name: "주변 매장" }).click();
+  await expect(page.getByRole("heading", { name: "주변 매장" })).toBeVisible();
+  await expect(page.getByLabel("주변 매장 지도")).toBeVisible();
+  await nav.getByRole("button", { name: "구매 계획" }).click();
+  await expect(page.getByRole("heading", { name: "구매 계획" })).toBeVisible();
+  await expect(page.getByText(/왕복 도로망 추정/)).toBeVisible({ timeout: 20_000 });
+  await nav.getByRole("button", { name: "장바구니" }).click();
+  await expect(page.getByRole("combobox", { name: "상품명 검색" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+

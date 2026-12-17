@@ -1,0 +1,19 @@
+{
+  "checkedAt": "2026-12-17T04:57:33+09:00",
+  "node": "24.15.0",
+  "npm": "11.18.0",
+  "python": "3.10.11",
+  "commands": {
+    "npm ci --ignore-scripts": "install used npm install --ignore-scripts --no-audit --no-fund with exact versions",
+    "npm run check": "pass",
+    "npm run test": "1 passed",
+    "npm run build": "pass; 246.21 kB JS, gzip 78.04 kB (fixture only)",
+    "npm run e2e": "2 passed; installed Chrome, desktop and mobile viewport emulation",
+    "npm audit --json": "0 advisories reported; 99 total dependencies, includes optional dependencies"
+  },
+  "limitations": [
+    "실제 서비스 화면과 성능을 검증한 결과가 아님",
+    "실제 모바일 기기와 다른 브라우저는 미검증",
+    "취약점 정보는 조회 시점의 npm 감사 결과"
+  ]
+}

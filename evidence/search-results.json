@@ -1,0 +1,498 @@
+{
+  "checkedAt": "2026-12-16T20:03:22.809Z",
+  "catalogSize": 100,
+  "count": 50,
+  "hits": 49,
+  "elapsedMs": 54.6976,
+  "byKind": {
+    "exact": {
+      "count": 10,
+      "hits": 10
+    },
+    "no_spaces": {
+      "count": 10,
+      "hits": 10
+    },
+    "brand": {
+      "count": 10,
+      "hits": 9
+    },
+    "first_token": {
+      "count": 10,
+      "hits": 10
+    },
+    "deleted_character": {
+      "count": 10,
+      "hits": 10
+    }
+  },
+  "results": [
+    {
+      "kind": "exact",
+      "query": "씨그램 탄산수 플레인(350ml)",
+      "expectedId": 0,
+      "ids": [
+        0,
+        50
+      ],
+      "hit": true
+    },
+    {
+      "kind": "no_spaces",
+      "query": "씨그램탄산수플레인(350ml)",
+      "expectedId": 0,
+      "ids": [
+        0,
+        50
+      ],
+      "hit": true
+    },
+    {
+      "kind": "brand",
+      "query": "코카콜라음료 씨그램 탄산수 플레인(350ml)",
+      "expectedId": 0,
+      "ids": [
+        0
+      ],
+      "hit": true
+    },
+    {
+      "kind": "first_token",
+      "query": "씨그램",
+      "expectedId": 0,
+      "ids": [
+        0
+      ],
+      "hit": true
+    },
+    {
+      "kind": "deleted_character",
+      "query": "씨그램 탄산수 플인(350ml)",
+      "expectedId": 0,
+      "ids": [
+        0
+      ],
+      "hit": true
+    },
+    {
+      "kind": "exact",
+      "query": "알라 무염버터(400g)",
+      "expectedId": 1,
+      "ids": [
+        1
+      ],
+      "hit": true
+    },
+    {
+      "kind": "no_spaces",
+      "query": "알라무염버터(400g)",
+      "expectedId": 1,
+      "ids": [
+        1
+      ],
+      "hit": true
+    },
+    {
+      "kind": "brand",
+      "query": "매일유업 알라 무염버터(400g)",
+      "expectedId": 1,
+      "ids": [
+        1
+      ],
+      "hit": true
+    },
+    {
+      "kind": "first_token",
+      "query": "알라",
+      "expectedId": 1,
+      "ids": [
+        1
+      ],
+      "hit": true
+    },
+    {
+      "kind": "deleted_character",
+      "query": "알라 무염버(400g)",
+      "expectedId": 1,
+      "ids": [
+        1
+      ],
+      "hit": true
+    },
+    {
+      "kind": "exact",
+      "query": "매일 소화가 잘되는 우유(930ml)",
+      "expectedId": 2,
+      "ids": [
+        2
+      ],
+      "hit": true
+    },
+    {
+      "kind": "no_spaces",
+      "query": "매일소화가잘되는우유(930ml)",
+      "expectedId": 2,
+      "ids": [
+        2
+      ],
+      "hit": true
+    },
+    {
+      "kind": "brand",
+      "query": "매일유업 매일 소화가 잘되는 우유(930ml)",
+      "expectedId": 2,
+      "ids": [
+        2
+      ],
+      "hit": true
+    },
+    {
+      "kind": "first_token",
+      "query": "매일",
+      "expectedId": 2,
+      "ids": [
+        2,
+        54,
+        1
+      ],
+      "hit": true
+    },
+    {
+      "kind": "deleted_character",
+      "query": "매일 소화가 잘되는우유(930ml)",
+      "expectedId": 2,
+      "ids": [
+        2
+      ],
+      "hit": true
+    },
+    {
+      "kind": "exact",
+      "query": "옛날 자른당면(300g)",
+      "expectedId": 3,
+      "ids": [
+        3,
+        26
+      ],
+      "hit": true
+    },
+    {
+      "kind": "no_spaces",
+      "query": "옛날자른당면(300g)",
+      "expectedId": 3,
+      "ids": [
+        3,
+        26
+      ],
+      "hit": true
+    },
+    {
+      "kind": "brand",
+      "query": "오뚜기 옛날 자른당면(300g)",
+      "expectedId": 3,
+      "ids": [
+        3,
+        26,
+        48
+      ],
+      "hit": true
+    },
+    {
+      "kind": "first_token",
+      "query": "옛날",
+      "expectedId": 3,
+      "ids": [
+        3,
+        21,
+        26
+      ],
+      "hit": true
+    },
+    {
+      "kind": "deleted_character",
+      "query": "옛날 자른당(300g)",
+      "expectedId": 3,
+      "ids": [
+        3,
+        26
+      ],
+      "hit": true
+    },
+    {
+      "kind": "exact",
+      "query": "지퍼락 그립앤실 지퍼백 냉장 소형(50매)",
+      "expectedId": 4,
+      "ids": [
+        4
+      ],
+      "hit": true
+    },
+    {
+      "kind": "no_spaces",
+      "query": "지퍼락그립앤실지퍼백냉장소형(50매)",
+      "expectedId": 4,
+      "ids": [
+        4
+      ],
+      "hit": true
+    },
+    {
+      "kind": "brand",
+      "query": "에스씨존슨코리아(유) 지퍼락 그립앤실 지퍼백 냉장 소형(50매)",
+      "expectedId": 4,
+      "ids": [],
+      "hit": false
+    },
+    {
+      "kind": "first_token",
+      "query": "지퍼락",
+      "expectedId": 4,
+      "ids": [
+        4
+      ],
+      "hit": true
+    },
+    {
+      "kind": "deleted_character",
+      "query": "지퍼락 그립앤실 지퍼 냉장 소형(50매)",
+      "expectedId": 4,
+      "ids": [
+        4
+      ],
+      "hit": true
+    },
+    {
+      "kind": "exact",
+      "query": "청정원 발사믹 드레싱(325g)",
+      "expectedId": 5,
+      "ids": [
+        5
+      ],
+      "hit": true
+    },
+    {
+      "kind": "no_spaces",
+      "query": "청정원발사믹드레싱(325g)",
+      "expectedId": 5,
+      "ids": [
+        5
+      ],
+      "hit": true
+    },
+    {
+      "kind": "brand",
+      "query": "대상 청정원 발사믹 드레싱(325g)",
+      "expectedId": 5,
+      "ids": [
+        5
+      ],
+      "hit": true
+    },
+    {
+      "kind": "first_token",
+      "query": "청정원",
+      "expectedId": 5,
+      "ids": [
+        5,
+        43,
+        70
+      ],
+      "hit": true
+    },
+    {
+      "kind": "deleted_character",
+      "query": "청정원 발사믹 레싱(325g)",
+      "expectedId": 5,
+      "ids": [
+        5
+      ],
+      "hit": true
+    },
+    {
+      "kind": "exact",
+      "query": "풀무원 평양냉면(4인)",
+      "expectedId": 6,
+      "ids": [
+        6
+      ],
+      "hit": true
+    },
+    {
+      "kind": "no_spaces",
+      "query": "풀무원평양냉면(4인)",
+      "expectedId": 6,
+      "ids": [
+        6
+      ],
+      "hit": true
+    },
+    {
+      "kind": "brand",
+      "query": "풀무원 풀무원 평양냉면(4인)",
+      "expectedId": 6,
+      "ids": [
+        6
+      ],
+      "hit": true
+    },
+    {
+      "kind": "first_token",
+      "query": "풀무원",
+      "expectedId": 6,
+      "ids": [
+        6,
+        29
+      ],
+      "hit": true
+    },
+    {
+      "kind": "deleted_character",
+      "query": "풀무원 평양면(4인)",
+      "expectedId": 6,
+      "ids": [
+        6
+      ],
+      "hit": true
+    },
+    {
+      "kind": "exact",
+      "query": "도브 센스티브 스킨 바디워시(1L)",
+      "expectedId": 7,
+      "ids": [
+        7
+      ],
+      "hit": true
+    },
+    {
+      "kind": "no_spaces",
+      "query": "도브센스티브스킨바디워시(1L)",
+      "expectedId": 7,
+      "ids": [
+        7
+      ],
+      "hit": true
+    },
+    {
+      "kind": "brand",
+      "query": "유니레버코리아 도브 센스티브 스킨 바디워시(1L)",
+      "expectedId": 7,
+      "ids": [
+        7
+      ],
+      "hit": true
+    },
+    {
+      "kind": "first_token",
+      "query": "도브",
+      "expectedId": 7,
+      "ids": [
+        7
+      ],
+      "hit": true
+    },
+    {
+      "kind": "deleted_character",
+      "query": "도브 센스티브 스 바디워시(1L)",
+      "expectedId": 7,
+      "ids": [
+        7
+      ],
+      "hit": true
+    },
+    {
+      "kind": "exact",
+      "query": "하선정 멸치액젓 골드(800g)",
+      "expectedId": 8,
+      "ids": [
+        8,
+        63
+      ],
+      "hit": true
+    },
+    {
+      "kind": "no_spaces",
+      "query": "하선정멸치액젓골드(800g)",
+      "expectedId": 8,
+      "ids": [
+        8,
+        63
+      ],
+      "hit": true
+    },
+    {
+      "kind": "brand",
+      "query": "CJ제일제당 하선정 멸치액젓 골드(800g)",
+      "expectedId": 8,
+      "ids": [
+        8
+      ],
+      "hit": true
+    },
+    {
+      "kind": "first_token",
+      "query": "하선정",
+      "expectedId": 8,
+      "ids": [
+        8,
+        63
+      ],
+      "hit": true
+    },
+    {
+      "kind": "deleted_character",
+      "query": "하선정 멸치액젓골드(800g)",
+      "expectedId": 8,
+      "ids": [
+        8,
+        63
+      ],
+      "hit": true
+    },
+    {
+      "kind": "exact",
+      "query": "바로 먹는 그라브락스 연어(150g)",
+      "expectedId": 9,
+      "ids": [
+        9
+      ],
+      "hit": true
+    },
+    {
+      "kind": "no_spaces",
+      "query": "바로먹는그라브락스연어(150g)",
+      "expectedId": 9,
+      "ids": [
+        9
+      ],
+      "hit": true
+    },
+    {
+      "kind": "brand",
+      "query": "선도씨푸드 바로 먹는 그라브락스 연어(150g)",
+      "expectedId": 9,
+      "ids": [
+        9
+      ],
+      "hit": true
+    },
+    {
+      "kind": "first_token",
+      "query": "바로",
+      "expectedId": 9,
+      "ids": [
+        9
+      ],
+      "hit": true
+    },
+    {
+      "kind": "deleted_character",
+      "query": "바로 먹는 그라브락 연어(150g)",
+      "expectedId": 9,
+      "ids": [
+        9
+      ],
+      "hit": true
+    }
+  ],
+  "note": "상품명에서 생성한 합성 질의의 정확한 상품명·제조사 후보 Top-3 실험이다. 사용자 질의 검증은 별도 필요하다."
+}

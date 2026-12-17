@@ -1,0 +1,71 @@
+{
+  "checkedAt": "2026-12-17",
+  "scope": "대안 패키지 5개를 별도 lockfile로 감사",
+  "metadata": {
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 4,
+      "high": 0,
+      "critical": 0,
+      "total": 4
+    },
+    "dependencies": {
+      "prod": 330,
+      "dev": 0,
+      "optional": 55,
+      "peer": 38,
+      "peerOptional": 0,
+      "total": 394
+    }
+  },
+  "vulnerabilities": {
+    "glob": {
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        {
+          "title": "Glob: AbortSignal cancellation bypass allows post-timeout filesystem traversal",
+          "url": "https://github.com/advisories/GHSA-3g3m-2fjr-6pw4",
+          "range": ">=9.0.0 <13.0.7"
+        },
+        {
+          "title": "Glob: Absolute `ignore` pattern silently bypassed when `root`/`cwd` path contains braces",
+          "url": "https://github.com/advisories/GHSA-c6wh-w8c3-cv3g",
+          "range": "<=14.0.5"
+        },
+        "minimatch"
+      ]
+    },
+    "minimatch": {
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        {
+          "title": "minimatch has potential denial of service via globparts amplification",
+          "url": "https://github.com/advisories/GHSA-g3hv-75wg-m249",
+          "range": ">=7.0.0 <11.0.1"
+        },
+        {
+          "title": "minimatch: minimatch.escape() output matches more or less than the literal input",
+          "url": "https://github.com/advisories/GHSA-c859-jr93-m5j4",
+          "range": ">=7.4.0 <=11.0.7"
+        }
+      ]
+    },
+    "vite-plugin-pwa": {
+      "severity": "moderate",
+      "isDirect": true,
+      "via": [
+        "workbox-build"
+      ]
+    },
+    "workbox-build": {
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "glob"
+      ]
+    }
+  }
+}

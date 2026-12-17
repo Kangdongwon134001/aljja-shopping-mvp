@@ -1,0 +1,19 @@
+{
+  "checkedAt": "2026-12-17T05:12:31+09:00",
+  "endpoint": "https://www.opinet.co.kr/api/avgSidoPrice.do",
+  "parametersWithoutKey": {
+    "out": "xml",
+    "sido": "02",
+    "prodcd": "B027"
+  },
+  "httpStatus": 200,
+  "record": {
+    "SIDOCD": "02",
+    "SIDONM": "경기",
+    "PRODCD": "B027",
+    "PRICE": "1817.33",
+    "DIFF": "-1.04"
+  },
+  "errorType": null,
+  "note": "인증키는 기록하지 않는다. 지역 평균가는 매장별 가격이 아니다."
+}

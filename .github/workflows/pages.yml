@@ -1,0 +1,61 @@
+name: Publish Aljja
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "17 20 * * *"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: aljja-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: npm ci
+      - name: Refresh public price survey
+        id: prices
+        continue-on-error: true
+        run: python scripts/refresh_prices.py
+      - name: Keep the previous deployment if scheduled refresh fails
+        if: steps.prices.outcome == 'failure' && github.event_name == 'schedule'
+        run: exit 1
+      - name: Refresh fuel price when configured
+        env:
+          OPINET_API_KEY: ${ secrets.OPINET_API_KEY }
+        run: python scripts/refresh_fuel.py
+      - run: python scripts/validate_data.py
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  deploy:
+    environment:
+      name: github-pages
+      url: ${ steps.deployment.outputs.page_url }
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+

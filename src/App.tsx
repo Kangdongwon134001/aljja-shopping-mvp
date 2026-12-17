@@ -1,0 +1,342 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { CartItem, Catalog, Plan, RouteMatrix, SavedList, Store, TravelSettings } from "./types";
+import { calculatePlans, distanceKm, km, missingProducts, money, nearbyStores, usablePrice } from "./domain";
+import { readState, starterItems, writeState } from "./storage";
+import { createProductSearch } from "./search";
+import { BrandMark, Icon, ProductArt } from "./components/Icons";
+import { LocationModal, type Origin } from "./components/LocationModal";
+import { SettingsModal, type FuelInfo } from "./components/SettingsModal";
+import { SavedModal } from "./components/SavedModal";
+import { Modal } from "./components/Modal";
+import { StoreMap } from "./components/StoreMap";
+
+type Dialog = "location" | "settings" | "saved" | "sources" | "clear" | null;
+type Strategy = "recommend" | "single" | "split";
+type MobileTab = "cart" | "map" | "plan";
+const asset = (name: string) => new URL("data/" + name, new URL(import.meta.env.BASE_URL, window.location.href)).href;
+const dateLabel = (date: string) => date.slice(0, 10).replaceAll("-", ".");
+const shortDate = (date: string) => date.slice(5, 10).replace("-", ".");
+// A point on the OSM road graph, used only as a clearly marked starting example.
+const DEMO_ORIGIN: Origin = { lat: 37.440127, lng: 126.807850, label: "시흥 은계 · 예시 위치" };
+
+export default function App() {
+  const [catalog, setCatalog] = useState<Catalog | null>(null);
+  const [fuel, setFuel] = useState<FuelInfo | null>(null);
+  const [error, setError] = useState("");
+  const [retry, setRetry] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    setError("");
+    fetch(asset("catalog.json"), { signal: controller.signal }).then(r => {
+      if (!r.ok) throw new Error();
+      return r.json() as Promise<Catalog>;
+    }).then(data => {
+      if (data.schemaVersion !== 1 || !data.stores?.length || !data.products?.length) throw new Error();
+      setCatalog(data);
+    }).catch(() => { if (!controller.signal.aborted) setError("가격 자료를 불러오지 못했습니다."); });
+    fetch(asset("fuel.json"), { signal: controller.signal }).then(r => r.ok ? r.json() : null)
+      .then(data => { if (data?.priceKRWPerLiter > 0) setFuel(data as FuelInfo); }).catch(() => {});
+    return () => controller.abort();
+  }, [retry]);
+  if (error) return <div className="loading-page"><BrandMark/><h1>자료를 불러오지 못했어요</h1>
+    <button className="primary-button" onClick={() => setRetry(n => n + 1)}>다시 시도</button></div>;
+  if (!catalog) return <div className="loading-page"><BrandMark/><p>장보기 자료를 불러오는 중입니다.</p></div>;
+  return <Workspace catalog={catalog} fuel={fuel}/>;
+}
+
+function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null }) {
+  const [initial] = useState(() => readState(catalog));
+  const [items, setItems] = useState<CartItem[]>(() => initial?.items ?? starterItems(catalog));
+  const [lists, setLists] = useState<SavedList[]>(() => initial?.lists ?? []);
+  const [settings, setSettings] = useState<TravelSettings>(() => initial?.settings ?? {
+    mode: "car", fuelPrice: fuel?.priceKRWPerLiter ?? 0, efficiency: 12, fuelSource: "regional",
+  });
+  const [example, setExample] = useState(initial?.example ?? (items.length > 0));
+  const [origin, setOrigin] = useState<Origin>(DEMO_ORIGIN);
+  const [radius, setRadius] = useState(10);
+  const [dialog, setDialog] = useState<Dialog>(null);
+  const [strategy, setStrategy] = useState<Strategy>("recommend");
+  const [selected, setSelected] = useState<string | null>(null);
+  const [tab, setTab] = useState<MobileTab>("cart");
+  const [query, setQuery] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [activeResult, setActiveResult] = useState(0);
+  const [matrix, setMatrix] = useState<RouteMatrix | null>(null);
+  const [routeState, setRouteState] = useState<"loading" | "ready" | "unavailable">("loading");
+  const [notice, setNotice] = useState("");
+  const searchRef = useRef<HTMLInputElement>(null);
+  const searchBox = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (fuel) setSettings(current => current.fuelSource === "regional" && current.fuelPrice !== fuel.priceKRWPerLiter
+      ? { ...current, fuelPrice: fuel.priceKRWPerLiter } : current);
+  }, [fuel]);
+  const stores = useMemo(() => nearbyStores(catalog.stores, origin, radius)
+    .sort((a, b) => distanceKm(origin, a) - distanceKm(origin, b)), [catalog, origin, radius]);
+  const products = useMemo(() => new Map(catalog.products.map(p => [p.id, p])), [catalog]);
+  const search = useMemo(() => createProductSearch(catalog.products), [catalog]);
+  const matches = useMemo(() => search(query), [query, search]);
+  useEffect(() => { writeState({ items, lists, settings, initialized: true, example }); }, [items, lists, settings, example]);
+  useEffect(() => {
+    function close(event: MouseEvent) {
+      if (!searchBox.current?.contains(event.target as Node)) setSearchOpen(false);
+    }
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
+  }, []);
+  useEffect(() => {
+    if (!stores.length) { setMatrix(null); setRouteState("unavailable"); return; }
+    setMatrix(null); setRouteState("loading");
+    const worker = new Worker(new URL("./road-worker.ts", import.meta.url), { type: "module" });
+    worker.onmessage = (event: MessageEvent<{ ok: boolean; matrix?: RouteMatrix }>) => {
+      if (!event.data.ok || !event.data.matrix || !Object.keys(event.data.matrix).length) {
+        setMatrix(null); setRouteState("unavailable"); return;
+      }
+      setMatrix(event.data.matrix); setRouteState("ready");
+    };
+    worker.onerror = () => { setMatrix(null); setRouteState("unavailable"); };
+    worker.postMessage({ url: asset("roads.json"), mode: settings.mode,
+      points: [{ id: "origin", lat: origin.lat, lng: origin.lng }, ...stores.map(s => ({ id: s.id, lat: s.lat, lng: s.lng }))] });
+    return () => worker.terminate();
+  }, [origin, stores, settings.mode]);
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(""), 2500);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
+  const plans = useMemo(() => calculatePlans(items, catalog, stores, matrix, settings),
+    [items, catalog, stores, matrix, settings]);
+  const fullCost = plans.length > 0 && plans.every(p => p.totalCost !== null);
+  const rank = (a: Plan, b: Plan) => (fullCost ? a.totalCost! - b.totalCost! : a.goodsCost - b.goodsCost)
+    || a.storeIds.length - b.storeIds.length;
+  const ranked = [...plans].sort(rank);
+  const single = ranked.filter(p => p.storeIds.length === 1)[0] ?? null;
+  const split = ranked.filter(p => p.storeIds.length > 1)[0] ?? null;
+  const plan = strategy === "single" ? single : strategy === "split" ? split : ranked[0] ?? null;
+  const missing = useMemo(() => missingProducts(items, catalog, stores), [items, catalog, stores]);
+  const selectedStore = stores.find(s => s.id === selected);
+  function add(id: string) {
+    setItems(current => {
+      const found = current.find(i => i.productId === id);
+      return found ? current.map(i => i.productId === id ? { ...i, quantity: Math.min(99, i.quantity + 1) } : i)
+        : current.length < 50 ? [...current, { productId: id, quantity: 1 }] : current;
+    });
+    setExample(false); setQuery(""); setSearchOpen(false); setNotice("장바구니에 담았습니다.");
+  }
+  function changeQuantity(id: string, quantity: number) {
+    setExample(false);
+    setItems(current => current.map(i => i.productId === id ? { ...i, quantity: Math.min(99, Math.max(1, quantity)) } : i));
+  }
+  function remove(id: string) {
+    setItems(current => current.filter(i => i.productId !== id)); setExample(false); setNotice("상품을 뺐습니다.");
+  }
+  function chooseStore(id: string) { setSelected(current => current === id ? null : id); }
+  function selectOrigin(value: Origin) { setOrigin(value); setSelected(null); setNotice("기준 위치를 변경했습니다."); }
+  function focusSearch() { setTab("cart"); searchRef.current?.focus(); setSearchOpen(true); }
+  function showCategory(value: string) { setQuery(value); setActiveResult(0); setSearchOpen(true); searchRef.current?.focus(); }
+  function priceFor(id: string) {
+    const p = products.get(id)!;
+    const prices = stores.map(s => usablePrice(p, s.id)).filter((v): v is number => v !== null);
+    return prices.length ? Math.min(...prices) : null;
+  }
+  function openStore(store: Store) {
+    setSelected(current => current === store.id ? null : store.id);
+  }
+  const planAmount = plan ? (fullCost ? plan.totalCost! : plan.goodsCost) : null;
+  const savings = plan && single && fullCost ? Math.max(0, single.totalCost! - plan.totalCost!) : null;
+  return <>
+    <header className="site-header">
+      <div className="header-inner">
+        <button className="brand" aria-label="알짜 장보기 홈" onClick={() => { setTab("cart"); setDialog(null); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
+          <BrandMark/><span>알짜</span></button>
+        <span className="header-separator"/>
+        <nav className="desktop-nav" aria-label="주요 메뉴">
+          <button className="nav-active" onClick={() => { setTab("cart"); window.scrollTo({ top: 0, behavior: "smooth" }); }}>장보기</button>
+          <button onClick={() => setDialog("saved")}>저장 목록</button>
+        </nav>
+        <button className="mobile-saved" aria-label="저장 목록" onClick={() => setDialog("saved")}><Icon name="bookmark" size={21}/></button>
+        <button className="header-settings" onClick={() => setDialog("settings")}><Icon name="settings" size={19}/><span>이동 설정</span></button>
+      </div>
+    </header>
+    <main className="shell">
+      <div className="page-heading">
+        <div><h1>장보기 계획</h1><p>상품을 담고, 주변 매장과 이동비를 함께 비교하세요.</p></div>
+        <button className="source-button" onClick={() => setDialog("sources")}><Icon name="clock" size={17}/>
+          <span>가격 조사 {dateLabel(catalog.observedDate)}</span><Icon name="info" size={16}/></button>
+      </div>
+      <div className="location-bar">
+        <div className="location-value"><span className="location-icon"><Icon name="pin" size={22}/></span>
+          <div><span className="field-caption">기준 위치</span><strong>{origin.label}</strong></div>
+        </div>
+        <button className="change-location" onClick={() => setDialog("location")}>위치 변경 <Icon name="chevron" size={16}/></button>
+        <div className="bar-divider"/>
+        <label className="bar-select"><span className="field-caption">검색 반경</span>
+          <span className="select-wrap"><select value={radius} onChange={e => { setRadius(Number(e.target.value)); setSelected(null); }}>
+            {Array.from({ length: 10 }, (_, i) => i + 1).map(v => <option value={v} key={v}>{v} km</option>)}</select><Icon name="chevron" size={15}/></span>
+        </label>
+        <div className="bar-divider"/>
+        <button className="bar-select mode-control" onClick={() => setDialog("settings")}>
+          <span className="field-caption">이동수단</span><strong><Icon name={settings.mode === "car" ? "car" : "walk"} size={17}/>
+          {settings.mode === "car" ? "자동차" : "도보"} <Icon name="chevron" size={15}/></strong>
+        </button>
+      </div>
+      <div className="workspace">
+        <section className={"panel cart-panel " + (tab === "cart" ? "mobile-active" : "")} aria-labelledby="cart-title">
+          <div className="panel-heading"><div className="panel-title"><Icon name="basket" size={22}/><h2 id="cart-title">장바구니</h2></div>
+            <span className="count-pill">{items.length}개</span></div>
+          <div className="cart-body">
+            <div className="search-box" ref={searchBox}>
+              <Icon name="search" size={19}/>
+              <input ref={searchRef} aria-label="상품명 검색" role="combobox" aria-expanded={searchOpen && !!query.trim()}
+                aria-controls="search-results" aria-activedescendant={searchOpen && query.trim() && matches.length ? "result-" + activeResult : undefined}
+                placeholder="상품명 또는 브랜드 검색" value={query}
+                onFocus={() => setSearchOpen(true)} onChange={e => { setQuery(e.target.value); setActiveResult(0); setSearchOpen(true); }}
+                onKeyDown={e => {
+                  if (e.key === "Escape") setSearchOpen(false);
+                  if (e.key === "ArrowDown" && matches.length) { e.preventDefault(); setSearchOpen(true); setActiveResult(i => (i + 1) % matches.length); }
+                  if (e.key === "ArrowUp" && matches.length) { e.preventDefault(); setActiveResult(i => (i + matches.length - 1) % matches.length); }
+                  if (e.key === "Enter" && searchOpen && matches.length) { e.preventDefault(); add(matches[activeResult].id); }
+                }}/>
+              {query && <button className="search-clear" aria-label="검색어 지우기" onClick={() => setQuery("")}><Icon name="close" size={15}/></button>}
+              {searchOpen && query.trim() && <div className="search-results" id="search-results" role="listbox" aria-label="상품 검색 결과">
+                {matches.length ? matches.map((p, index) => <button key={p.id} id={"result-" + index} role="option"
+                  aria-selected={index === activeResult} tabIndex={-1} onClick={() => add(p.id)}>
+                  <ProductArt name={p.name} category={p.category}/>
+                  <span><strong>{p.name}</strong><small>{p.maker} · {priceFor(p.id) === null ? "주변 가격 없음" : money(priceFor(p.id)!)}</small></span>
+                  <Icon name="plus" size={17}/>
+                </button>) : <p>검색 결과가 없습니다.</p>}
+              </div>}
+            </div>
+            <div className="list-caption"><span>{example ? "예시 장바구니" : "담은 상품"}</span>
+              {!!items.length && <button className="text-button" onClick={() => setDialog("clear")}>비우기</button>}</div>
+            {items.length ? <div className="cart-items">{items.map(item => {
+              const p = products.get(item.productId)!; const minimum = priceFor(p.id);
+              return <div className="cart-item" key={p.id}>
+                <ProductArt name={p.name} category={p.category}/>
+                <div className="cart-item-info"><strong>{p.name}</strong>
+                  <span className="item-meta">{p.maker}</span>
+                  <span className="item-price">{minimum === null ? "주변 가격 없음" : "최저 조사 " + money(minimum)}</span>
+                  <div className="quantity-row"><div className="stepper">
+                    <button aria-label={p.name + " 수량 줄이기"} disabled={item.quantity <= 1} onClick={() => changeQuantity(p.id, item.quantity - 1)}><Icon name="minus" size={14}/></button>
+                    <span>{item.quantity}</span>
+                    <button aria-label={p.name + " 수량 늘리기"} disabled={item.quantity >= 99} onClick={() => changeQuantity(p.id, item.quantity + 1)}><Icon name="plus" size={14}/></button>
+                  </div><button className="remove-button" aria-label={p.name + " 삭제"} onClick={() => remove(p.id)}><Icon name="trash" size={16}/></button></div>
+                  <details className="item-comparison"><summary>매장별 가격</summary>
+                    {stores.length ? <div>{stores.map(store => {
+                      const record = p.prices[store.id], price = usablePrice(p, store.id);
+                      return <div className="comparison-row" key={store.id}><span>{store.shortName}
+                        <small>{record ? dateLabel(record.date) : "조사 가격 없음"}</small></span>
+                        <strong>{price !== null ? money(price) : record ? "행사 조건 확인" : "미확인"}</strong></div>;
+                    })}</div> : <small>반경 안에 조사 매장이 없습니다.</small>}
+                  </details>
+                </div>
+              </div>;
+            })}</div> : <div className="empty-cart"><Icon name="basket" size={32}/><strong>담은 상품이 없어요</strong><p>검색창에서 상품을 찾아 담아 보세요.</p>
+              <button className="secondary-button" onClick={focusSearch}>상품 검색</button></div>}
+            <div className="cart-bottom">
+              <div className="list-caption"><span>빠른 검색</span></div>
+              <div className="quick-search">{["우유", "햇반", "라면"].map(q => <button key={q} onClick={() => showCategory(q)}>{q}</button>)}</div>
+              <button className="save-button" disabled={!items.length} onClick={() => setDialog("saved")}><Icon name="bookmark" size={17}/> 목록 저장</button>
+            </div>
+          </div>
+        </section>
+        <section className={"panel map-panel " + (tab === "map" ? "mobile-active" : "")} aria-labelledby="map-title">
+          <div className="panel-heading"><div className="panel-title"><Icon name="map" size={22}/><h2 id="map-title">주변 매장</h2></div>
+            <span className="count-pill">{stores.length}곳</span></div>
+          <StoreMap origin={origin} stores={stores} selected={selectedStore?.id ?? null} plan={plan} onSelect={chooseStore}/>
+          <div className="store-list">
+            <div className="store-list-heading"><strong>매장 목록</strong><span>직선거리 기준</span></div>
+            {stores.length ? stores.map((store, index) => {
+              const count = items.filter(i => { const p = products.get(i.productId); return p && usablePrice(p, store.id) !== null; }).length;
+              return <div key={store.id} className={"store-entry " + (selected === store.id ? "expanded" : "")}>
+                <button className="store-row" onClick={() => openStore(store)} aria-expanded={selected === store.id}>
+                  <span className="store-index">{index + 1}</span>
+                  <span className="store-text"><strong>{store.name}</strong><small>{store.address}</small></span>
+                  <span className="store-distance">{distanceKm(origin, store).toFixed(1)} km</span>
+                  <Icon name="chevron" size={16}/>
+                </button>
+                {selected === store.id && <div className="store-detail">
+                  <span>담은 상품 중 조사 가격 {count}개</span>
+                  <a href={"https://www.google.com/maps/dir/?api=1&destination=" + store.lat + "," + store.lng + "&travelmode=" + (settings.mode === "car" ? "driving" : "walking")}
+                    target="_blank" rel="noreferrer">외부 길찾기 <Icon name="external" size={14}/></a>
+                </div>}
+              </div>;
+            }) : <div className="map-empty"><p>선택한 반경에 연결된 조사 매장이 없습니다.</p>
+              <button className="secondary-button" onClick={() => setDialog("location")}>기준 위치 변경</button></div>}
+          </div>
+        </section>
+        <section className={"panel plan-panel " + (tab === "plan" ? "mobile-active" : "")} aria-labelledby="plan-title">
+          <div className="panel-heading"><div className="panel-title"><Icon name="route" size={22}/><h2 id="plan-title">구매 계획</h2></div></div>
+          <div className="plan-body">
+            <div className="strategy-switch" aria-label="구매 방식">
+              {([["recommend", "추천"], ["single", "한 곳"], ["split", "나눠 사기"]] as const).map(([value, label]) =>
+                <button key={value} className={strategy === value ? "active" : ""} aria-pressed={strategy === value}
+                  onClick={() => setStrategy(value)}>{label}</button>)}
+            </div>
+            {plan && planAmount !== null ? <>
+              <div className="total-block">
+                <div className="total-label">{fullCost ? "이동비 포함 예상 총액" : "상품값 합계"}</div>
+                <div className="total-amount">{money(planAmount)}</div>
+                <div className="total-rule"/>
+                <div className="total-line"><span>상품값</span><strong>{money(plan.goodsCost)}</strong></div>
+                <div className="total-line"><span>이동비</span><strong>{plan.travelCost === null ? "미반영" : money(plan.travelCost)}</strong></div>
+              </div>
+              <div className="plan-caption"><strong>방문 순서</strong><span>{plan.storeIds.length}곳</span></div>
+              <div className="visit-list">{plan.visitOrder.map((id, index) => {
+                const store = catalog.stores.find(s => s.id === id)!;
+                const assigned = plan.assignments.filter(a => a.storeId === id);
+                return <div className="visit" key={id}><span className="visit-number">{index + 1}</span>
+                  <div><button onClick={() => { setSelected(id); setTab("map"); }}>{store.name}</button>
+                    <small>{assigned.length}개 상품 · {money(assigned.reduce((n, a) => n + a.unitPrice * a.quantity, 0))}</small>
+                    <ul>{assigned.map(a => <li key={a.productId}>{products.get(a.productId)?.name} <span>× {a.quantity} · {money(a.unitPrice * a.quantity)}</span></li>)}</ul>
+                  </div></div>;
+              })}</div>
+              {plan.routeMeters !== null && <div className="route-fact"><Icon name="route" size={17}/>
+                <span>왕복 도로망 추정 {km(plan.routeMeters)}</span></div>}
+              {savings !== null && savings > 0 && <div className="saving-note"><Icon name="check" size={17}/> 한 곳 방문보다 {money(savings)} 절약</div>}
+              {!fullCost && <p className="field-help">전체 후보의 이동비를 확인하지 못해 상품값 기준으로 비교합니다.</p>}
+              {routeState === "loading" && <p className="field-help" role="status">도로망을 계산하고 있습니다.</p>}
+            </> : <div className="plan-empty"><Icon name="route" size={30}/>
+              <strong>{!items.length ? "상품을 먼저 담아 주세요" : strategy === "split" ? "나눠 살 조합이 없습니다" : "완전한 구매 계획이 없습니다"}</strong>
+              <p>{!items.length ? "담은 상품의 조사 가격으로 구매 계획을 계산합니다." :
+                strategy === "split" ? "현재 가격에서 나눠 살 상품 조합을 찾지 못했습니다." :
+                "주변 매장의 가격이 빠진 상품을 확인해 주세요."}</p>
+              {missing.length > 0 && <ul>{missing.map(p => <li key={p.id}>{p.name}</li>)}</ul>}
+            </div>}
+            <div className="plan-disclaimer"><Icon name="info" size={17}/><p>조사 가격은 현재 판매가와 다를 수 있습니다. 도로망 추정에는 주차비·통행료와 실시간 교통이 포함되지 않습니다.</p></div>
+            <button className="text-button source-link" onClick={() => setDialog("sources")}>가격·위치 출처 보기 <Icon name="arrow" size={15}/></button>
+          </div>
+        </section>
+      </div>
+      <footer className="page-footer"><span>알짜 · 알뜰하게, 짜임새 있게.</span><span>가격 출처 한국소비자원 참가격</span>
+        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap 기여자</a></footer>
+    </main>
+    <nav className="mobile-nav" aria-label="장보기 화면 전환">
+      {([["cart", "basket", "장바구니"], ["map", "map", "주변 매장"], ["plan", "route", "구매 계획"]] as const).map(([value, icon, label]) =>
+        <button key={value} className={tab === value ? "active" : ""} aria-current={tab === value ? "page" : undefined}
+          onClick={() => { setTab(value); window.scrollTo({ top: 0, behavior: "smooth" }); }}><Icon name={icon} size={21}/>{label}</button>)}
+    </nav>
+    {notice && <div className="toast" role="status">{notice}</div>}
+    {dialog === "location" && <LocationModal stores={catalog.stores} onClose={() => setDialog(null)} onSelect={selectOrigin}/>}
+    {dialog === "settings" && <SettingsModal settings={settings} fuel={fuel} onClose={() => setDialog(null)} onSave={s => { setSettings(s); setNotice("이동 설정을 저장했습니다."); }}/>}
+    {dialog === "saved" && <SavedModal items={items} lists={lists} onChange={setLists} onClose={() => setDialog(null)}
+      onLoad={value => { setItems(value.map(i => ({ ...i }))); setExample(false); setNotice("저장 목록을 불러왔습니다."); setTab("cart"); }}/>}
+    {dialog === "clear" && <Modal title="장바구니 비우기" onClose={() => setDialog(null)}>
+      <p className="modal-description">담은 상품을 모두 뺄까요? 저장 목록은 유지됩니다.</p>
+      <div className="modal-actions"><button className="secondary-button" onClick={() => setDialog(null)}>취소</button>
+        <button className="primary-button" onClick={() => { setItems([]); setExample(false); setDialog(null); setNotice("장바구니를 비웠습니다."); }}>비우기</button></div>
+    </Modal>}
+    {dialog === "sources" && <Modal title="가격·위치 출처" onClose={() => setDialog(null)}>
+      <p className="modal-description">이 화면은 조사 가격을 사용합니다. 매장 재고와 현재 판매 가격은 확인되지 않았습니다.</p>
+      <div className="source-details">
+        <p><strong>상품 가격</strong><a href={catalog.source.url} target="_blank" rel="noreferrer">{catalog.source.name} 공개 CSV <Icon name="external" size={15}/></a>
+          <small>조사일 {dateLabel(catalog.observedDate)} · 파일 확인 {dateLabel(catalog.generatedAt)}</small></p>
+        <p><strong>상품 연결</strong><span>상품명과 제조사가 같은 항목을 연결했습니다. 바코드와 행사 조건은 별도 확인이 필요합니다. 행사 표시 가격은 합계에서 제외합니다.</span></p>
+        {catalog.stores.map(s => <p key={s.id}><strong>{s.name}</strong><a href={s.locationSource} target="_blank" rel="noreferrer">{s.locationSourceName} <Icon name="external" size={15}/></a>
+          <small>{s.address} · 자료 기준 {s.locationAsOf}</small></p>)}
+        <p><strong>도로망과 유가</strong><a href="https://download.geofabrik.de/asia/south-korea.html" target="_blank" rel="noreferrer">OpenStreetMap · Geofabrik <Icon name="external" size={15}/></a>
+          <small>시흥 일부 도로망의 최단거리 추정입니다. 회전 제한·교통 상황·주차비·통행료는 반영하지 않습니다.</small>
+          {fuel && <a href={fuel.source} target="_blank" rel="noreferrer">오피넷 경기 평균 유가 <Icon name="external" size={15}/></a>}</p>
+      </div>
+    </Modal>}
+  </>;
+}
