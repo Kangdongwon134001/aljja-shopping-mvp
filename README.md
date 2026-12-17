@@ -2,6 +2,8 @@
 
 장바구니에 담은 상품의 **조사 가격과 왕복 이동비**를 비교해 한 매장 또는 여러 매장을 방문하는 계획을 보여 주는 시흥 지역 MVP입니다. React와 TypeScript로 만든 정적 웹 앱이며 상시 운영 서버가 없습니다.
 
+**실행 링크** [알짜 장보기](https://kangdongwon134001.github.io/aljja-shopping-mvp/)
+
 ## 지금 확인할 수 있는 것
 
 - 참가격 공개 CSV에서 연결한 상품 361종, 시흥 매장 후보 2곳을 사용합니다. 상품명과 제조사가 같은 두 매장 공통 상품은 111종입니다.
@@ -49,6 +51,8 @@ npm run e2e
 2. 저장소의 Settings → Pages → Build and deployment → Source에서 **GitHub Actions**를 선택합니다.
 3. Actions의 Publish Aljja를 실행하거나 main에 push합니다. 배포 주소는 해당 실행의 Deploy 단계에서 확인합니다.
 4. 유가 자동 갱신을 원하면 Settings → Secrets and variables → Actions에 **OPINET_API_KEY**를 추가합니다. 키를 코드나 공개 파일에 넣지 마세요.
+
+위 실행 링크의 저장소에는 유가 갱신용 Secret을 설정했습니다. 새 저장소로 복제할 때는 별도로 설정하세요.
 
 워크플로는 매일 한국 시각 05:17에 공개 가격을 갱신합니다. 가격 갱신이 실패한 예약 실행은 배포하지 않아 기존 사이트를 유지합니다. push·수동 실행에서 갱신에 실패하면 저장소의 조사 스냅샷으로 배포하므로 Actions 로그와 화면의 조사일을 확인하세요. 오피넷 키가 없으면 저장된 유가를 유지합니다.
 
