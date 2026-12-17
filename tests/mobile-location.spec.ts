@@ -76,7 +76,8 @@ test("desktop does not request location until the user asks", async ({ page }) =
     } });
   });
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "장보기 계획" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "알짜", exact: true })).toBeVisible();
+  await expect(page.locator(".page-brand").getByText("알고 하는 진짜들의 모임")).toBeVisible();
   expect(await page.evaluate(() => (window as unknown as { gpsCalls: number }).gpsCalls)).toBe(0);
   await page.getByRole("button", { name: "위치 변경" }).click();
   await page.getByRole("button", { name: "현재 위치 사용" }).click();

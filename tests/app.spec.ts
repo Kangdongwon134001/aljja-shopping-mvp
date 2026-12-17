@@ -2,7 +2,8 @@ import { expect, test } from "@playwright/test";
 
 test("sample basket, road estimate and source attribution", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "장보기 계획" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "알짜", exact: true })).toBeVisible();
+  await expect(page.locator(".page-brand").getByText("알고 하는 진짜들의 모임")).toBeVisible();
   await expect(page.getByText("예시 장바구니")).toBeVisible();
   await expect(page.getByText(/왕복 도로망 추정/)).toBeVisible({ timeout: 20_000 });
   await page.getByRole("button", { name: /가격 조사/ }).click();

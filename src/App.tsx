@@ -243,7 +243,13 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
     </header>
     <main className={"shell " + (mobileControlsOpen ? "show-mobile-controls" : "")}>
       <div className="page-heading">
-        <div><h1>장보기 계획</h1><p>상품값과 이동비를 비교하고, 출퇴근길에 들를 매장을 골라 보세요.</p></div>
+        <div>
+          <div className="page-brand">
+            <BrandMark/>
+            <div><h1>알짜</h1><p className="brand-tagline">알고 하는 진짜들의 모임</p></div>
+          </div>
+          <p className="page-description">상품값과 이동비를 비교해 장보기 경로를 골라 보세요.</p>
+        </div>
         <button className="source-button" onClick={() => setDialog("sources")}><Icon name="clock" size={17}/>
           <span>가격 조사 {dateLabel(catalog.observedDate)}</span><Icon name="info" size={16}/></button>
       </div>
@@ -451,7 +457,7 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
           </div>
         </section>
       </div>
-      <footer className="page-footer"><span>알짜 · 알뜰하게, 짜임새 있게.</span><span>가격 출처 한국소비자원 참가격</span>
+      <footer className="page-footer"><span>알짜 · 알고 하는 진짜들의 모임</span><span>가격 출처 한국소비자원 참가격</span>
         <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap 기여자</a></footer>
     </main>
     <nav className="mobile-nav" aria-label="장보기 화면 전환">
