@@ -41,6 +41,7 @@ jobs:
           OPINET_API_KEY: ${{ secrets.OPINET_API_KEY }}
         run: python scripts/refresh_fuel.py
       - run: python scripts/validate_data.py
+      - run: python -m unittest discover -s scripts -p "test_*.py"
       - run: npm run check
       - run: npm test
       - run: npm run build

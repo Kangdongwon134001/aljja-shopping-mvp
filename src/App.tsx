@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { CartItem, Catalog, Plan, RouteMatrix, SavedList, Store, TravelSettings } from "./types";
-import { calculatePlans, distanceKm, km, missingProducts, money, nearbyStores, usablePrice } from "./domain";
+import type { CartItem, Catalog, PlaceCatalog, Plan, RouteMatrix, SavedList, Store, TravelSettings } from "./types";
+import { calculatePlans, distanceKm, km, missingProducts, money, nearbyPlaces, nearbyStores, usablePrice, withRoutePath } from "./domain";
 import { readState, starterItems, writeState } from "./storage";
 import { createProductSearch } from "./search";
 import { BrandMark, Icon, ProductArt } from "./components/Icons";
@@ -13,6 +13,7 @@ import { StoreMap } from "./components/StoreMap";
 type Dialog = "location" | "settings" | "saved" | "sources" | "clear" | null;
 type Strategy = "recommend" | "single" | "split";
 type MobileTab = "cart" | "map" | "plan";
+type StoreFilter = "all" | "priced" | "locations";
 const asset = (name: string) => new URL("data/" + name, new URL(import.meta.env.BASE_URL, window.location.href)).href;
 const dateLabel = (date: string) => date.slice(0, 10).replaceAll("-", ".");
 const shortDate = (date: string) => date.slice(5, 10).replace("-", ".");
@@ -64,14 +65,38 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
   const [matrix, setMatrix] = useState<RouteMatrix | null>(null);
   const [routeState, setRouteState] = useState<"loading" | "ready" | "unavailable">("loading");
   const [notice, setNotice] = useState("");
+  const [placeCatalog, setPlaceCatalog] = useState<PlaceCatalog | null>(null);
+  const [placeError, setPlaceError] = useState(false);
+  const [placeRetry, setPlaceRetry] = useState(0);
+  const [storeFilter, setStoreFilter] = useState<StoreFilter>("all");
+  const [includeConvenience, setIncludeConvenience] = useState(false);
+  const [placeLimit, setPlaceLimit] = useState(25);
   const searchRef = useRef<HTMLInputElement>(null);
   const searchBox = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (fuel) setSettings(current => current.fuelSource === "regional" && current.fuelPrice !== fuel.priceKRWPerLiter
       ? { ...current, fuelPrice: fuel.priceKRWPerLiter } : current);
   }, [fuel]);
+  useEffect(() => {
+    const controller = new AbortController();
+    setPlaceError(false);
+    fetch(asset("places.json"), { signal: controller.signal }).then(response => {
+      if (!response.ok) throw new Error();
+      return response.json() as Promise<PlaceCatalog>;
+    }).then(data => {
+      if (data.schemaVersion !== 1 || !Array.isArray(data.places)) throw new Error();
+      setPlaceCatalog(data);
+    }).catch(() => { if (!controller.signal.aborted) setPlaceError(true); });
+    return () => controller.abort();
+  }, [placeRetry]);
   const stores = useMemo(() => nearbyStores(catalog.stores, origin, radius)
     .sort((a, b) => distanceKm(origin, a) - distanceKm(origin, b)), [catalog, origin, radius]);
+  const places = useMemo(() => nearbyPlaces(
+    (placeCatalog?.places ?? []).filter(p => includeConvenience || p.category !== "편의점"), origin, radius
+  ), [placeCatalog, includeConvenience, origin, radius]);
+  const visiblePlaces = useMemo(() => storeFilter === "priced" ? [] : places.slice(0, placeLimit),
+    [places, placeLimit, storeFilter]);
+  const visibleStores = useMemo(() => storeFilter === "locations" ? [] : stores, [stores, storeFilter]);
   const products = useMemo(() => new Map(catalog.products.map(p => [p.id, p])), [catalog]);
   const search = useMemo(() => createProductSearch(catalog.products), [catalog]);
   const matches = useMemo(() => search(query), [query, search]);
@@ -112,8 +137,8 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
   const single = ranked.filter(p => p.storeIds.length === 1)[0] ?? null;
   const split = ranked.filter(p => p.storeIds.length > 1)[0] ?? null;
   const plan = strategy === "single" ? single : strategy === "split" ? split : ranked[0] ?? null;
+  const mapPlan = useMemo(() => withRoutePath(plan, matrix), [plan, matrix]);
   const missing = useMemo(() => missingProducts(items, catalog, stores), [items, catalog, stores]);
-  const selectedStore = stores.find(s => s.id === selected);
   function add(id: string) {
     setItems(current => {
       const found = current.find(i => i.productId === id);
@@ -130,7 +155,7 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
     setItems(current => current.filter(i => i.productId !== id)); setExample(false); setNotice("상품을 뺐습니다.");
   }
   function chooseStore(id: string) { setSelected(current => current === id ? null : id); }
-  function selectOrigin(value: Origin) { setOrigin(value); setSelected(null); setNotice("기준 위치를 변경했습니다."); }
+  function selectOrigin(value: Origin) { setOrigin(value); setSelected(null); setPlaceLimit(25); setNotice("기준 위치를 변경했습니다."); }
   function focusSearch() { setTab("cart"); searchRef.current?.focus(); setSearchOpen(true); }
   function showCategory(value: string) { setQuery(value); setActiveResult(0); setSearchOpen(true); searchRef.current?.focus(); }
   function priceFor(id: string) {
@@ -241,16 +266,31 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
         </section>
         <section className={"panel map-panel " + (tab === "map" ? "mobile-active" : "")} aria-labelledby="map-title">
           <div className="panel-heading"><div className="panel-title"><Icon name="map" size={22}/><h2 id="map-title">주변 매장</h2></div>
-            <span className="count-pill">{stores.length}곳</span></div>
-          <StoreMap origin={origin} stores={stores} selected={selectedStore?.id ?? null} plan={plan} onSelect={chooseStore}/>
+            <span className="count-pill">가격 비교 {stores.length}곳</span></div>
+          <div className="store-filters" aria-label="매장 표시 범위">
+            {([["all", "전체"], ["priced", "가격 비교"], ["locations", "위치만"]] as const).map(([value, label]) =>
+              <button key={value} aria-pressed={storeFilter === value} className={storeFilter === value ? "active" : ""}
+                onClick={() => { setStoreFilter(value); setSelected(null); setPlaceLimit(25); }}>{label}</button>)}
+          </div>
+          <div className="map-legend"><span><i className="legend-priced"/> 가격 비교</span>
+            <span><i className="legend-location"/> 위치만 확인</span></div>
+          <StoreMap origin={origin} stores={visibleStores} places={visiblePlaces} selected={selected}
+            plan={storeFilter === "locations" ? null : mapPlan} onSelect={chooseStore}/>
           <div className="store-list">
             <div className="store-list-heading"><strong>매장 목록</strong><span>직선거리 기준</span></div>
-            {stores.length ? stores.map((store, index) => {
+            {storeFilter !== "priced" && <div className="place-options">
+              <span>위치만 확인 {placeCatalog ? places.length.toLocaleString("ko-KR") + "곳" : "불러오는 중"}
+                {placeCatalog && places.length > placeLimit ? " · 가까운 " + placeLimit + "곳 표시" : ""}</span>
+              <label><input type="checkbox" checked={includeConvenience} onChange={e => {
+                setIncludeConvenience(e.target.checked); setPlaceLimit(25); setSelected(null);
+              }}/> 편의점 포함</label>
+            </div>}
+            {storeFilter !== "locations" && stores.map((store, index) => {
               const count = items.filter(i => { const p = products.get(i.productId); return p && usablePrice(p, store.id) !== null; }).length;
               return <div key={store.id} className={"store-entry " + (selected === store.id ? "expanded" : "")}>
                 <button className="store-row" onClick={() => openStore(store)} aria-expanded={selected === store.id}>
                   <span className="store-index">{index + 1}</span>
-                  <span className="store-text"><strong>{store.name}</strong><small>{store.address}</small></span>
+                  <span className="store-text"><strong>{store.name}</strong><small>가격 비교 · {store.address}</small></span>
                   <span className="store-distance">{distanceKm(origin, store).toFixed(1)} km</span>
                   <Icon name="chevron" size={16}/>
                 </button>
@@ -258,10 +298,30 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
                   <span>담은 상품 중 조사 가격 {count}개</span>
                   <a href={"https://www.google.com/maps/dir/?api=1&destination=" + store.lat + "," + store.lng + "&travelmode=" + (settings.mode === "car" ? "driving" : "walking")}
                     target="_blank" rel="noreferrer">외부 길찾기 <Icon name="external" size={14}/></a>
+                  {store.locationNote && <small className="store-note">{store.locationNote}</small>}
                 </div>}
               </div>;
-            }) : <div className="map-empty"><p>선택한 반경에 연결된 조사 매장이 없습니다.</p>
-              <button className="secondary-button" onClick={() => setDialog("location")}>기준 위치 변경</button></div>}
+            })}
+            {visiblePlaces.map(place => <div key={place.id} className={"store-entry " + (selected === place.id ? "expanded" : "")}>
+              <button className="store-row" onClick={() => chooseStore(place.id)} aria-expanded={selected === place.id}>
+                <span className="place-index"><Icon name="pin" size={17}/></span>
+                <span className="store-text"><strong>{place.name}</strong><small>위치만 확인 · {place.address}</small></span>
+                <span className="store-distance">{place.distance.toFixed(1)} km</span><Icon name="chevron" size={16}/>
+              </button>
+              {selected === place.id && <div className="store-detail"><span>상품 가격·재고 미확인</span>
+                <a href={"https://www.google.com/maps/dir/?api=1&destination=" + place.lat + "," + place.lng
+                  + "&travelmode=" + (settings.mode === "car" ? "driving" : "walking")}
+                  target="_blank" rel="noreferrer">외부 길찾기 <Icon name="external" size={14}/></a></div>}
+            </div>)}
+            {storeFilter !== "priced" && places.length > placeLimit && <button className="more-places secondary-button"
+              onClick={() => setPlaceLimit(n => n + 25)}>가까운 매장 더 보기</button>}
+            {storeFilter !== "priced" && placeError && <div className="map-empty"><p>위치 자료를 불러오지 못했습니다.</p>
+              <button className="secondary-button" onClick={() => setPlaceRetry(n => n + 1)}>다시 시도</button></div>}
+            {((storeFilter === "priced" && !stores.length) ||
+              (storeFilter === "locations" && placeCatalog && !places.length) ||
+              (storeFilter === "all" && placeCatalog && !stores.length && !places.length)) &&
+              <div className="map-empty"><p>선택한 범위에 확인된 매장이 없습니다. 위치 자료는 시흥과 인접 지역 일부를 포함합니다.</p>
+                <button className="secondary-button" onClick={() => setDialog("location")}>기준 위치 변경</button></div>}
           </div>
         </section>
         <section className={"panel plan-panel " + (tab === "plan" ? "mobile-active" : "")} aria-labelledby="plan-title">
@@ -285,7 +345,7 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
                 const store = catalog.stores.find(s => s.id === id)!;
                 const assigned = plan.assignments.filter(a => a.storeId === id);
                 return <div className="visit" key={id}><span className="visit-number">{index + 1}</span>
-                  <div><button onClick={() => { setSelected(id); setTab("map"); }}>{store.name}</button>
+                  <div><button onClick={() => { setStoreFilter("priced"); setSelected(id); setTab("map"); }}>{store.name}</button>
                     <small>{assigned.length}개 상품 · {money(assigned.reduce((n, a) => n + a.unitPrice * a.quantity, 0))}</small>
                     <ul>{assigned.map(a => <li key={a.productId}>{products.get(a.productId)?.name} <span>× {a.quantity} · {money(a.unitPrice * a.quantity)}</span></li>)}</ul>
                   </div></div>;
@@ -331,8 +391,12 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
         <p><strong>상품 가격</strong><a href={catalog.source.url} target="_blank" rel="noreferrer">{catalog.source.name} 공개 CSV <Icon name="external" size={15}/></a>
           <small>조사일 {dateLabel(catalog.observedDate)} · 파일 확인 {dateLabel(catalog.generatedAt)}</small></p>
         <p><strong>상품 연결</strong><span>상품명과 제조사가 같은 항목을 연결했습니다. 바코드와 행사 조건은 별도 확인이 필요합니다. 행사 표시 가격은 합계에서 제외합니다.</span></p>
+        {!!catalog.unavailableStoreIds?.length && <p><strong>가격 미확인 매장</strong>
+          <span>이번 조사에서 가격이 없는 {catalog.unavailableStoreIds.length}곳은 비교 목록에서 제외했습니다.</span></p>}
         {catalog.stores.map(s => <p key={s.id}><strong>{s.name}</strong><a href={s.locationSource} target="_blank" rel="noreferrer">{s.locationSourceName} <Icon name="external" size={15}/></a>
-          <small>{s.address} · 자료 기준 {s.locationAsOf}</small></p>)}
+          <small>{s.address} · 자료 기준 {s.locationAsOf}</small>{s.locationNote && <small>{s.locationNote}</small>}</p>)}
+        {placeCatalog && <p><strong>주변 위치 자료</strong><a href={placeCatalog.source} target="_blank" rel="noreferrer">소상공인시장진흥공단 상가정보 <Icon name="external" size={15}/></a>
+          <small>{placeCatalog.sourceMonth} 기준 · 시흥 및 인접 지역 일부. 위치만 확인된 매장은 가격 비교에 포함하지 않습니다.</small></p>}
         <p><strong>도로망과 유가</strong><a href="https://download.geofabrik.de/asia/south-korea.html" target="_blank" rel="noreferrer">OpenStreetMap · Geofabrik <Icon name="external" size={15}/></a>
           <small>시흥 일부 도로망의 최단거리 추정입니다. 회전 제한·교통 상황·주차비·통행료는 반영하지 않습니다.</small>
           {fuel && <a href={fuel.source} target="_blank" rel="noreferrer">오피넷 경기 평균 유가 <Icon name="external" size={15}/></a>}</p>

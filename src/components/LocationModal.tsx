@@ -52,7 +52,7 @@ export function LocationModal({ stores, onClose, onSelect }: {
         <Icon name="pin" size={18}/><span>{r.display_name}</span>
       </button>)}</div>}
     <div className="modal-divider"/>
-    <h3 className="small-title">시흥 기준 위치</h3>
+    <h3 className="small-title">조사 매장 위치로 시작</h3>
     <div className="preset-list">{stores.map(store => <button key={store.id}
       onClick={() => choose({ lat: store.lat, lng: store.lng, label: store.shortName + " 매장 위치" })}>
         <Icon name="pin" size={18}/><span>{store.address}<small>{store.shortName} 매장 위치</small></span><Icon name="chevron" size={16}/>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculatePlans, missingProducts, nearbyStores, usablePrice, validateItems } from "./domain";
+import { calculatePlans, missingProducts, nearbyPlaces, nearbyStores, usablePrice, validateItems, withRoutePath } from "./domain";
 import type { Catalog, Product, RouteMatrix, Store, TravelSettings } from "./types";
 
 const stores = [{ id: "a", lat: 37.4, lng: 126.8 }, { id: "b", lat: 37.41, lng: 126.8 }] as Store[];
@@ -52,6 +52,20 @@ describe("purchase planning", () => {
   it("filters stores by the requested radius", () => {
     expect(nearbyStores(stores, stores[0], 1).map(s => s.id)).toEqual(["a"]);
     expect(nearbyStores(stores, stores[0], 2)).toHaveLength(2);
+  });
+  it("plans with more than eight candidate stores", () => {
+    const extra = Array.from({ length: 10 }, (_, i) => ({ ...stores[0], id: "extra-" + i }));
+    expect(calculatePlans(items, catalog, [...stores, ...extra], routes, car)[0].totalCost).toBe(600);
+  });
+  it("builds only the selected route path", () => {
+    const plan = calculatePlans(items, catalog, stores, routes, car)[0];
+    expect(plan.routePath).toEqual([]);
+    expect(withRoutePath(plan, routes)?.routePath.length).toBeGreaterThan(0);
+  });
+  it("sorts location-only places within the requested radius", () => {
+    const places = stores.map(s => ({ ...s, name: s.id, address: "", category: "슈퍼마켓" }));
+    expect(nearbyPlaces(places, stores[0], 2).map(p => p.id)).toEqual(["a", "b"]);
+    expect(nearbyPlaces(places, stores[0], 1).map(p => p.id)).toEqual(["a"]);
   });
 });
 

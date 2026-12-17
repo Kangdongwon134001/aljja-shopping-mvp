@@ -10,7 +10,7 @@ from pathlib import Path
 import osmium
 
 ROOT = Path(__file__).resolve().parents[1]
-BOUNDS = (37.35, 126.78, 37.46, 126.88)  # south, west, north, east
+BOUNDS = (37.34, 126.68, 37.54, 126.94)  # south, west, north, east
 CAR = {"motorway", "motorway_link", "trunk", "trunk_link", "primary", "primary_link",
        "secondary", "secondary_link", "tertiary", "tertiary_link", "unclassified",
        "residential", "living_street", "service", "road"}

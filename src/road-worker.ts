@@ -42,27 +42,32 @@ function calculate(graph: Graph, request: Request): RouteMatrix {
   for (const [a, b, flags] of graph.edges) {
     const forward = request.mode === "car" ? 1 : 4, reverse = request.mode === "car" ? 2 : 8;
     if (!(flags & (forward | reverse))) continue;
-    const length = meters(nodes[a], nodes[b]); active[a] = active[b] = 1;
-    if (flags & forward) links[a].push({ to: b, distance: length });
-    if (flags & reverse) links[b].push({ to: a, distance: length });
+    const length = meters(nodes[a], nodes[b]);
+    if (flags & forward) { links[a].push({ to: b, distance: length }); active[a] |= 2; active[b] |= 1; }
+    if (flags & reverse) { links[b].push({ to: a, distance: length }); active[b] |= 2; active[a] |= 1; }
   }
   const snapped = request.points.map(point => {
     const coord: [number, number] = [point.lat, point.lng];
     let index = -1, offset = Infinity;
-    for (let i = 0; i < nodes.length; i++) if (active[i]) {
+    // A snapped stop needs both an incoming and outgoing edge for a round trip.
+    for (let i = 0; i < nodes.length; i++) if (active[i] === 3) {
       const d = meters(coord, nodes[i]); if (d < offset) { index = i; offset = d; }
     }
     return { ...point, coord, index, offset };
   });
   const matrix: RouteMatrix = {};
+  const targets = new Set(snapped.filter(p => p.index >= 0 && p.offset <= 300).map(p => p.index));
   for (const start of snapped) {
     if (start.index < 0 || start.offset > 300) continue;
     const dist = new Float64Array(nodes.length); dist.fill(Infinity); dist[start.index] = 0;
     const previous = new Int32Array(nodes.length); previous.fill(-1);
     const heap = new Heap(); heap.push([0, start.index]);
+    const remaining = new Set(targets);
     let item: [number, number] | undefined;
     while ((item = heap.pop())) {
       const [cost, at] = item; if (cost !== dist[at]) continue;
+      remaining.delete(at);
+      if (!remaining.size) break;
       for (const edge of links[at]) {
         const next = cost + edge.distance;
         if (next < dist[edge.to]) { dist[edge.to] = next; previous[edge.to] = at; heap.push([next, edge.to]); }

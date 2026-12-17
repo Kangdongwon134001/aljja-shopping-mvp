@@ -113,13 +113,18 @@ def build(raw):
         products.append({"id": identifier, "name": name, "maker": maker,
                          "category": category(name), "prices": prices})
     products.sort(key=lambda item: item["name"])
-    if len(products) < 30 or any(not any(s["id"] in p["prices"] for p in products) for s in stores):
+    priced_ids = {store_id for product in products for store_id in product["prices"]}
+    active_stores = [store for store in stores if store["id"] in priced_ids]
+    # A single missing branch should not prevent the other branches from updating.
+    # A large drop can indicate a changed or incomplete upstream file.
+    if len(products) < 30 or len(active_stores) < max(2, len(stores) // 2):
         raise ValueError("매장별 가격 자료가 부족해 갱신을 중지합니다.")
     return {
         "schemaVersion": 1, "source": {"name": "한국소비자원 참가격", "url": PAGE,
         "sha256": hashlib.sha256(raw).hexdigest()}, "observedDate": latest,
         "generatedAt": datetime.now(timezone.utc).isoformat(),
-        "stores": stores, "products": products,
+        "stores": active_stores, "products": products,
+        "unavailableStoreIds": [store["id"] for store in stores if store["id"] not in priced_ids],
     }
 
 

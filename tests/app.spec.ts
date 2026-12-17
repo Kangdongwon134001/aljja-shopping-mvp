@@ -75,3 +75,19 @@ test("mobile navigation exposes map and purchase plan", async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
+test("location-only stores stay separate from priced stores", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByText(/위치만 확인 [\d,]+곳/)).toBeVisible();
+  await page.getByRole("button", { name: "위치만", exact: true }).click();
+  await expect(page.getByText("가격 비교 ·", { exact: false })).toHaveCount(0);
+  await page.locator(".store-row").first().click();
+  await expect(page.getByText("상품 가격·재고 미확인")).toBeVisible();
+  const count = await page.locator(".store-row").count();
+  await page.getByRole("button", { name: "가까운 매장 더 보기" }).click();
+  expect(await page.locator(".store-row").count()).toBeGreaterThan(count);
+  await page.getByLabel("편의점 포함").check();
+  await page.getByRole("button", { name: "가격 비교", exact: true }).click();
+  await expect(page.getByText(/위치만 확인 [\d,]+곳/)).toHaveCount(0);
+  await expect(page.locator(".store-index").first()).toBeVisible();
+});
+

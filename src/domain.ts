@@ -1,5 +1,5 @@
 import distance from "@turf/distance";
-import type { CartItem, Catalog, Plan, Point, Product, RouteMatrix, Store, TravelSettings } from "./types";
+import type { CartItem, Catalog, Place, Plan, Point, Product, RouteMatrix, Store, TravelSettings } from "./types";
 
 export const money = (amount: number) => new Intl.NumberFormat("ko-KR").format(Math.round(amount)) + "원";
 export const km = (meters: number) => (meters / 1000).toFixed(1) + " km";
@@ -9,6 +9,10 @@ export function distanceKm(a: Point, b: Point) {
 }
 export function nearbyStores(stores: Store[], origin: Point, radius: number) {
   return stores.filter(store => distanceKm(origin, store) <= radius);
+}
+export function nearbyPlaces(places: Place[], origin: Point, radius: number) {
+  return places.map(place => ({ ...place, distance: distanceKm(origin, place) }))
+    .filter(place => place.distance <= radius).sort((a, b) => a.distance - b.distance);
 }
 export function usablePrice(product: Product, storeId: string): number | null {
   const record = product.prices[storeId];
@@ -31,26 +35,35 @@ function subsets(items: string[], max: number): string[][] {
 }
 function bestRoute(ids: string[], matrix: RouteMatrix | null) {
   if (!matrix) return null;
-  let best: { order: string[]; meters: number; path: [number, number][]; snap: number } | null = null;
+  let best: { order: string[]; meters: number; snap: number } | null = null;
   for (const order of permutations(ids)) {
     const stops = ["origin", ...order, "origin"];
     let meters = 0, snap = 0, valid = true;
-    const path: [number, number][] = [];
     for (let i = 0; i < stops.length - 1; i++) {
       const segment = matrix[segmentKey(stops[i], stops[i + 1])];
       if (!segment) { valid = false; break; }
       meters += segment.meters;
       snap = Math.max(snap, segment.snapMeters);
-      path.push(...(path.length ? segment.path.slice(1) : segment.path));
     }
-    if (valid && (!best || meters < best.meters)) best = { order, meters, path, snap };
+    if (valid && (!best || meters < best.meters)) best = { order, meters, snap };
   }
   return best;
+}
+export function withRoutePath(plan: Plan | null, matrix: RouteMatrix | null): Plan | null {
+  if (!plan || !matrix || plan.routeMeters === null) return plan;
+  const stops = ["origin", ...plan.visitOrder, "origin"];
+  const path: [number, number][] = [];
+  for (let i = 0; i < stops.length - 1; i++) {
+    const segment = matrix[segmentKey(stops[i], stops[i + 1])];
+    if (!segment) return plan;
+    path.push(...(path.length ? segment.path.slice(1) : segment.path));
+  }
+  return { ...plan, routePath: path };
 }
 export function calculatePlans(
   items: CartItem[], catalog: Catalog, stores: Store[], matrix: RouteMatrix | null, settings: TravelSettings,
 ): Plan[] {
-  if (!items.length || !stores.length || stores.length > 8) return [];
+  if (!items.length || !stores.length) return [];
   const products = new Map(catalog.products.map(p => [p.id, p]));
   if (items.some(item => !products.has(item.productId) || !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 99)) return [];
   const plans = new Map<string, Plan>();
@@ -79,7 +92,7 @@ export function calculatePlans(
       fuelValid ? Math.round(route.meters / 1000 / settings.efficiency * settings.fuelPrice) : null) : null;
     plans.set(id, { id, storeIds: ids, visitOrder: route?.order ?? ids, assignments, goodsCost,
       routeMeters: route?.meters ?? null, travelCost, totalCost: travelCost === null ? null : goodsCost + travelCost,
-      routePath: route?.path ?? [], snapMeters: route?.snap ?? 0 });
+      routePath: [], snapMeters: route?.snap ?? 0 });
   }
   return [...plans.values()].sort((a, b) =>
     (a.totalCost ?? a.goodsCost) - (b.totalCost ?? b.goodsCost) || a.storeIds.length - b.storeIds.length);

@@ -4,6 +4,8 @@
 
 참가격 공개 CSV → scripts/refresh_prices.py → public/data/catalog.json → 앱 검색·장바구니 → 구매 계획
 
+상가정보 ZIP → scripts/build_places.py → public/data/places.json → 위치만 확인된 주변 매장
+
 OpenStreetMap PBF → scripts/build_road_graph.py → public/data/roads.json → Web Worker → 매장 사이 왕복 거리
 
 오피넷 시도 평균 API → scripts/refresh_fuel.py → public/data/fuel.json → 이동비 설정
@@ -20,5 +22,5 @@ OpenStreetMap PBF → scripts/build_road_graph.py → public/data/roads.json →
 
 ## 계산 범위
 
-최대 8개 후보 중 최대 3개 매장 조합을 탐색한다. 각 조합에서 비교 가능한 최저가를 품목별로 배정하고 방문 순서를 비교한다. 출발지로 돌아오는 도로망 거리와 연비·유가로 이동비를 구한다. 경로가 빠진 후보가 있으면 전체 계획을 상품값 기준으로 비교하고 이동비를 미반영으로 표시한다. 할인 조건과 재고는 자동으로 보장하지 않는다.
+가격이 연결된 후보 중 최대 3개 매장 조합을 탐색한다. 각 조합에서 비교 가능한 최저가를 품목별로 배정하고 방문 순서를 비교한다. 위치만 확인된 매장은 지도와 목록에 표시하며 조합 탐색에서 제외한다. 출발지로 돌아오는 도로망 거리와 연비·유가로 이동비를 구한다. 경로가 빠진 후보가 있으면 전체 계획을 상품값 기준으로 비교하고 이동비를 미반영으로 표시한다. 할인 조건과 재고는 자동으로 보장하지 않는다.
 

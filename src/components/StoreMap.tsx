@@ -1,19 +1,20 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import type { Plan, Point, Store } from "../types";
+import type { Place, Plan, Point, Store } from "../types";
 import { Icon } from "./Icons";
 
-type Props = { origin: Point; stores: Store[]; selected: string | null; plan: Plan | null; onSelect: (id: string) => void };
-export function StoreMap({ origin, stores, selected, plan, onSelect }: Props) {
+type Props = { origin: Point; stores: Store[]; places: Place[]; selected: string | null; plan: Plan | null; onSelect: (id: string) => void };
+export function StoreMap({ origin, stores, places, selected, plan, onSelect }: Props) {
   const element = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const features = useRef<L.LayerGroup | null>(null);
+  const [zoom, setZoom] = useState(12);
   const handler = useRef(onSelect);
   handler.current = onSelect;
   const fit = () => {
     if (!map.current) return;
-    const bounds = L.latLngBounds([[origin.lat, origin.lng], ...stores.map(s => [s.lat, s.lng] as [number, number])]);
+    const bounds = L.latLngBounds([[origin.lat, origin.lng], ...[...stores, ...places].map(s => [s.lat, s.lng] as [number, number])]);
     map.current.fitBounds(bounds, { padding: [48, 48], maxZoom: 14, animate: false });
   };
   const fitRef = useRef(fit); fitRef.current = fit;
@@ -21,6 +22,7 @@ export function StoreMap({ origin, stores, selected, plan, onSelect }: Props) {
     if (!element.current) return;
     const instance = L.map(element.current, { zoomControl: false, scrollWheelZoom: false, attributionControl: true });
     map.current = instance;
+    instance.on("zoomend", () => setZoom(instance.getZoom()));
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> 기여자'
     }).addTo(instance);
@@ -51,20 +53,55 @@ export function StoreMap({ origin, stores, selected, plan, onSelect }: Props) {
     stores.forEach((store, index) => {
       const isSelected = store.id === selected;
       const marker = L.marker([store.lat, store.lng], {
-        title: store.name, keyboard: true,
+        title: store.name, keyboard: true, zIndexOffset: 1000,
         icon: L.divIcon({ className: "store-marker-wrap", html: '<span class="store-marker' +
           (isSelected ? " is-selected" : "") + '">' + (index + 1) + "</span>", iconSize: [32, 32], iconAnchor: [16, 16] })
       });
       marker.on("click", () => handler.current(store.id));
       marker.bindTooltip(store.name, { direction: "top", offset: [0, -13] }).addTo(layer);
     });
-  }, [origin, stores, selected, plan]);
-  useEffect(() => { fitRef.current(); }, [origin, stores]);
+    const groups = new Map<string, Place[]>();
+    for (const place of places) {
+      const pixel = map.current.project([place.lat, place.lng], zoom);
+      const key = place.id === selected ? place.id : Math.floor(pixel.x / 42) + ":" + Math.floor(pixel.y / 42);
+      const group = groups.get(key) ?? [];
+      group.push(place); groups.set(key, group);
+    }
+    for (const group of groups.values()) {
+      if (group.length > 1) {
+        const bounds = L.latLngBounds(group.map(p => [p.lat, p.lng] as [number, number]));
+        const cluster = L.marker(bounds.getCenter(), {
+          title: "위치만 확인 " + group.length + "곳", keyboard: true,
+          icon: L.divIcon({ className: "store-marker-wrap", html: '<span class="location-cluster">+' + group.length + '</span>',
+            iconSize: [32, 24], iconAnchor: [16, 12] }),
+        });
+        cluster.on("click", () => {
+          const instance = map.current;
+          if (!instance) return;
+          if (zoom >= 19) handler.current(group[0].id);
+          else instance.fitBounds(bounds, { padding: [35, 35], maxZoom: Math.min(19, zoom + 3) });
+        });
+        cluster.bindTooltip("확대하여 위치 확인").addTo(layer);
+        continue;
+      }
+      const place = group[0];
+      const marker = L.marker([place.lat, place.lng], {
+        title: place.name + " · 위치만 확인", keyboard: true,
+        icon: L.divIcon({ className: "store-marker-wrap", html: '<span class="location-marker' +
+          (place.id === selected ? " is-selected" : "") + '"></span>', iconSize: [18, 18], iconAnchor: [9, 9] }),
+      });
+      marker.on("click", () => handler.current(place.id));
+      const tooltip = document.createElement("span");
+      tooltip.textContent = place.name + " · 위치만 확인";
+      marker.bindTooltip(tooltip, { direction: "top", offset: [0, -7] }).addTo(layer);
+    }
+  }, [origin, stores, places, selected, plan, zoom]);
+  useEffect(() => { fitRef.current(); }, [origin, stores, places]);
   useEffect(() => {
     if (!selected || !map.current) return;
-    const store = stores.find(s => s.id === selected);
+    const store = [...stores, ...places].find(s => s.id === selected);
     if (store) map.current.panTo([store.lat, store.lng], { animate: true });
-  }, [selected, stores]);
+  }, [selected, stores, places]);
   return <div className="map-frame">
     <div className="map-canvas" ref={element} aria-label="주변 매장 지도"/>
     <button className="map-fit" onClick={fit} title="매장 전체 보기"><Icon name="locate" size={17}/> 전체 보기</button>

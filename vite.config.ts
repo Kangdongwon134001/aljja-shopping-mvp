@@ -12,7 +12,7 @@ function offlineApp(): Plugin {
     generateBundle(_options, bundle) {
       const publicFiles = [
         "icon.svg", "icon-192.png", "icon-512.png", "manifest.webmanifest",
-        "data/catalog.json", "data/fuel.json", "data/roads.json",
+        "data/catalog.json", "data/fuel.json", "data/roads.json", "data/places.json",
       ];
       const built = Object.keys(bundle).filter(name => /\.(js|css)$/.test(name));
       const hash = createHash("sha256");
