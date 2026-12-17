@@ -17,7 +17,7 @@ OpenStreetMap PBF → scripts/build_road_graph.py → public/data/roads.json →
 - src/location.ts와 src/useOriginLocation.ts는 기기 위치 요청과 실패 안내를 처리한다. 모바일은 시작 시 위치를 요청하고, 직접 고른 위치는 늦게 도착한 GPS 응답으로 덮어쓰지 않는다. GPS를 사용 중인 모바일이 5분 이상 지난 뒤 화면으로 돌아오면 위치를 갱신한다.
 - src/road-worker.ts는 도로 그래프에서 방향을 고려한 최단거리를 계산한다.
 - src/App.tsx는 위치, 장바구니, 매장 선택과 구매 계획을 연결한다.
-- src/components는 지도, 위치·이동 설정·저장 목록 대화상자를 제공한다.
+- src/components는 지도, 상품 선택, 위치·이동 설정·저장 목록 대화상자를 제공한다. ProductPicker는 검색과 분류, 수량 선택 상태를 장바구니와 연결한다.
 - src/storage.ts는 유효한 장바구니와 설정을 브라우저에 보관한다.
 - vite.config.ts는 정적 빌드와 오프라인 캐시용 서비스 워커를 만든다.
 

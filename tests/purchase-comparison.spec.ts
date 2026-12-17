@@ -19,9 +19,11 @@ async function setupComparison(page: Page, fuelPrice: number, efficiency: number
     }));
   }, { fuelPrice, efficiency });
   await page.goto("/");
-  const shelf = page.getByRole("region", { name: "상품 고르기" });
+  await page.getByRole("button", { name: "상품 고르기" }).click();
+  const shelf = page.getByRole("dialog", { name: "상품 고르기" });
   await shelf.getByRole("button", { name: "매일우유 오리지널(900ml) 장바구니에 담기" }).click();
   await shelf.getByRole("button", { name: "햇반(3개입) 장바구니에 담기" }).click();
+  await shelf.getByRole("button", { name: /선택 완료/ }).click();
 }
 
 test("keeps one store when travel makes splitting costlier", async ({ page }) => {

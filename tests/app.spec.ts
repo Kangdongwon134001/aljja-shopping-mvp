@@ -16,10 +16,13 @@ test("sample basket, road estimate and source attribution", async ({ page }) => 
 
 test("search, quantity, save, clear, restore and persistence", async ({ page }) => {
   await page.goto("/");
+  await page.getByRole("button", { name: "상품 고르기" }).click();
+  const picker = page.getByRole("dialog", { name: "상품 고르기" });
   const search = page.getByRole("combobox", { name: "상품명 검색" });
   await search.fill("너구리");
   await expect(page.getByRole("listbox", { name: "상품 검색 결과" }).getByRole("option").first()).toContainText("너구리");
   await search.press("Enter");
+  await picker.getByRole("button", { name: /선택 완료/ }).click();
   const increase = page.getByRole("button", { name: /너구리.*수량 늘리기/ });
   await expect(increase).toBeVisible();
   await increase.click();
@@ -71,7 +74,7 @@ test("mobile navigation exposes map and purchase plan", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "구매 계획" })).toBeVisible();
   await expect(page.getByText(/왕복 도로망 추정/)).toBeVisible({ timeout: 20_000 });
   await nav.getByRole("button", { name: "장바구니" }).click();
-  await expect(page.getByRole("combobox", { name: "상품명 검색" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "상품 고르기" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 

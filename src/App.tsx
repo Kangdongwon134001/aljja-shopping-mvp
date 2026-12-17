@@ -4,8 +4,7 @@ import { calculatePlans, comparePurchasePlans, distanceKm, km, missingProducts, 
 import { readState, starterItems, writeState } from "./storage";
 import { BrandMark, Icon } from "./components/Icons";
 import { ProductPhoto } from "./components/ProductPhoto";
-import { ProductShelf } from "./components/ProductShelf";
-import { PhotoCredits } from "./components/PhotoCredits";
+import { ProductPicker } from "./components/ProductPicker";
 import { productVisual } from "./product-visuals";
 import { LocationModal } from "./components/LocationModal";
 import { locationFailureMessage, type LocationStatus, type Origin } from "./location";
@@ -17,7 +16,7 @@ import { StoreMap } from "./components/StoreMap";
 import { StoreCheckModal } from "./components/StoreCheckModal";
 import { effectiveCatalog, hoursStatus, readChecks, upsertCheck, writeChecks, type StoreCheck } from "./local-checks";
 
-type Dialog = "location" | "destination" | "settings" | "saved" | "sources" | "clear" | "store-check" | "photo-credits" | null;
+type Dialog = "location" | "destination" | "settings" | "saved" | "sources" | "clear" | "store-check" | "products" | null;
 type Strategy = "recommend" | "single" | "split";
 type MobileTab = "cart" | "map" | "plan";
 type StoreFilter = "all" | "priced" | "locations";
@@ -213,14 +212,9 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
   function chooseStore(id: string) { setSelected(current => current === id ? null : id); }
   function selectOrigin(value: Origin) { chooseOrigin(value); setNotice("기준 위치를 변경했습니다."); }
   function openCheck(id: string, name: string) { setCheckTarget({ id, name }); setDialog("store-check"); }
-  function focusSearch() {
+  function openProducts() {
     setTab("cart");
-    document.getElementById("product-search")?.scrollIntoView({ behavior: "smooth", block: "center" });
-    document.getElementById("product-search")?.focus({ preventScroll: true });
-  }
-  function viewCart() {
-    setTab("cart");
-    document.getElementById("cart-title")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setDialog("products");
   }
   function priceFor(id: string) {
     const p = products.get(id)!;
@@ -299,13 +293,11 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
         <LocationFeedback status={locationStatus} origin={origin} onLocate={locate} onAddress={() => setDialog("location")}/>
       </div>
       <div className="workspace">
-        <ProductShelf products={catalog.products} items={items} priceFor={priceFor} onAdd={add} onQuantity={changeQuantity}
-          onRemove={remove} onViewCart={viewCart} onCredits={() => setDialog("photo-credits")} active={tab === "cart"}/>
         <section className={"panel cart-panel " + (tab === "cart" ? "mobile-active" : "")} aria-labelledby="cart-title">
           <div className="panel-heading"><div className="panel-title"><Icon name="basket" size={22}/><h2 id="cart-title">장바구니</h2></div>
             <span className="count-pill">{items.length}개</span></div>
           <div className="cart-body">
-            <button className="cart-pick-button" onClick={focusSearch}><Icon name="plus" size={17}/> 상품 더 고르기</button>
+            <button className="cart-pick-button" onClick={openProducts}><Icon name="plus" size={18}/> 상품 고르기</button>
             <div className="list-caption"><span>{example ? "예시 장바구니" : "담은 상품"}</span>
               {!!items.length && <button className="text-button" onClick={() => setDialog("clear")}>비우기</button>}</div>
             {items.length ? <div className="cart-items">{items.map(item => {
@@ -332,7 +324,7 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
                 </div>
               </div>;
             })}</div> : <div className="empty-cart"><Icon name="basket" size={32}/><strong>담은 상품이 없어요</strong><p>검색창에서 상품을 찾아 담아 보세요.</p>
-              <button className="secondary-button" onClick={focusSearch}>상품 검색</button></div>}
+              <button className="secondary-button" onClick={openProducts}>상품 검색</button></div>}
             <div className="cart-bottom">
               <button className="save-button" disabled={!items.length} onClick={() => setDialog("saved")}><Icon name="bookmark" size={17}/> 목록 저장</button>
             </div>
@@ -468,7 +460,8 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
           onClick={() => { setTab(value); window.scrollTo({ top: 0, behavior: "smooth" }); }}><Icon name={icon} size={21}/>{label}</button>)}
     </nav>
     {notice && <div className="toast" role="status">{notice}</div>}
-    {dialog === "photo-credits" && <PhotoCredits onClose={() => setDialog(null)}/>}
+    {dialog === "products" && <ProductPicker products={catalog.products} items={items} priceFor={priceFor}
+      onAdd={add} onQuantity={changeQuantity} onRemove={remove} onClose={() => setDialog(null)}/>}
     {dialog === "location" && <LocationModal stores={catalog.stores} onClose={() => setDialog(null)} onSelect={selectOrigin}/>}
     {dialog === "destination" && <LocationModal kind="destination" stores={catalog.stores} onClose={() => setDialog(null)}
       onSelect={value => { setDestination(value); setSelected(null); setPlaceLimit(25); setNotice("출퇴근 도착지를 설정했습니다."); }}/>}
