@@ -58,13 +58,16 @@ function LocationFeedback({ status, origin, onLocate, onAddress }: {
 function ComparisonNote({ comparison, loading }: { comparison: PurchaseComparison; loading: boolean }) {
   const { single, split, reason, splitSavings } = comparison;
   if (reason === "empty") return null;
+  const timeValued = (split?.stopCost ?? 0) > 0;
   const calculating = reason === "unknown" && loading;
   const title = calculating ? "이동비 계산 중이에요" : reason === "cheaper" ? "나눠 사면 더 저렴해요"
     : reason === "unknown" ? "이동비 확인이 필요해요"
     : reason === "no-single" ? "한 곳 구매 가격은 미확인이에요" : "한 곳 방문을 추천해요";
-  const detail = calculating ? "도로망을 확인한 뒤 한 곳 방문과 비교해요." : reason === "cheaper" ? `이동비 포함 ${money(splitSavings!)} 절약할 수 있어요.`
+  const detail = calculating ? "도로망을 확인한 뒤 한 곳 방문과 비교해요." : reason === "cheaper" ? (timeValued
+    ? `추가 방문 시간 환산 시 ${money(splitSavings!)} 유리해요.` : `이동비 포함 ${money(splitSavings!)} 절약할 수 있어요.`)
     : reason === "equal" ? "두 방식의 총비용이 같아 방문 횟수가 적은 쪽을 추천해요."
-    : reason === "costlier" ? `나눠 사면 이동비 포함 ${money(-splitSavings!)} 더 들어요.`
+    : reason === "costlier" ? (timeValued ? `나눠 사기의 시간 환산 포함 비용이 ${money(-splitSavings!)} 높아요.`
+      : `나눠 사면 이동비 포함 ${money(-splitSavings!)} 더 들어요.`)
     : reason === "unknown" ? "이동비가 확인되지 않아 나눠 사기의 절약 여부를 판단할 수 없어요."
     : reason === "no-single" ? "한 매장에서 모든 상품의 비교 가격을 확인하지 못했어요. 한 매장에서 판매하는지도 확인해 주세요. 여러 매장 조합은 직접 선택해 볼 수 있어요."
     : "현재 비교 가격으로는 나눠 살 조합이 없어요.";
@@ -88,10 +91,13 @@ function CostBreakdown({ comparison }: { comparison: PurchaseComparison }) {
       <tbody>
         <tr><th scope="row">상품값</th>{options.map(({ label, plan }) => <td key={label}>{money(plan.goodsCost)}</td>)}</tr>
         <tr><th scope="row">이동비</th>{options.map(({ label, plan }) => <td key={label}>{plan.travelCost === null ? "미확인" : money(plan.travelCost)}</td>)}</tr>
+        {options.some(({ plan }) => plan.stopCost > 0) && <tr><th scope="row">추가 방문 시간값</th>
+          {options.map(({ label, plan }) => <td key={label}>{money(plan.stopCost)}</td>)}</tr>}
         <tr><th scope="row">총액</th>{options.map(({ label, plan }) => <td key={label}>{plan.totalCost === null ? "계산 불가" : money(plan.totalCost)}</td>)}</tr>
       </tbody>
     </table>
-    <p>모든 상품의 가격 자료가 있는 조합만 표시해요. 이동비가 없으면 총액을 비교하지 않아요.</p>
+    <p>모든 상품의 가격 자료가 있는 조합만 표시해요. 이동비가 없으면 총액을 비교하지 않아요.
+      {options.some(({ plan }) => plan.stopCost > 0) && " 시간값은 실제 지출이 아닌 비교용 환산액이에요."}</p>
   </details>;
 }
 
@@ -100,13 +106,15 @@ function CostBars({ comparison }: { comparison: PurchaseComparison }) {
   if (!single || !split || single.totalCost === null || split.totalCost === null) return null;
   const max = Math.max(single.totalCost, split.totalCost, 1);
   return <section className="cost-bars" aria-label="구매 방식별 비용 비교">
-    <div className="cost-bars-title"><strong>비용 한눈에 보기</strong><span>상품값과 이동비</span></div>
+    <div className="cost-bars-title"><strong>비용 한눈에 보기</strong><span>{split.stopCost > 0 ? "시간 환산 포함" : "상품값과 이동비"}</span></div>
     {([["한 곳", single], ["나눠 사기", split]] as const).map(([label, plan]) => <div className="cost-bar-row" key={label}>
       <div><span>{label}</span><strong>{money(plan.totalCost!)}</strong></div>
-      <div className="cost-bar-track" aria-hidden="true"><i style={{ width: `${plan.goodsCost / max * 100}%` }}/>
-        <i style={{ width: `${(plan.travelCost ?? 0) / max * 100}%` }}/></div>
+      <div className="cost-bar-track" aria-hidden="true"><i className="bar-goods" style={{ width: `${plan.goodsCost / max * 100}%` }}/>
+        <i className="bar-travel" style={{ width: `${(plan.travelCost ?? 0) / max * 100}%` }}/>
+        <i className="bar-time" style={{ width: `${plan.stopCost / max * 100}%` }}/></div>
     </div>)}
-    <div className="cost-bar-legend"><span><i/>상품값</span><span><i/>이동비</span></div>
+    <div className="cost-bar-legend"><span className="legend-goods"><i/>상품값</span><span className="legend-travel"><i/>이동비</span>
+      {split.stopCost > 0 && <span className="legend-time"><i/>시간값</span>}</div>
   </section>;
 }
 
@@ -259,8 +267,9 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
     setStoreFilter("all"); setStoreQuery(branch.name); setPlaceLimit(25); setSelected(branch.id); navigate("map");
   }
   useEffect(() => { writeState({ items, lists, settings, initialized: true, example }); }, [items, lists, settings, example]);
+  const needsRoutes = items.length > 0 || tab === "map" || tab === "plan";
   useEffect(() => {
-    if (!stores.length) { setMatrix(null); setRouteState("unavailable"); return; }
+    if (!needsRoutes || !stores.length) { setMatrix(null); setRouteState("unavailable"); return; }
     setMatrix(null); setRouteState("loading");
     const worker = new Worker(new URL("./road-worker.ts", import.meta.url), { type: "module" });
     worker.onmessage = (event: MessageEvent<{ ok: boolean; matrix?: RouteMatrix }>) => {
@@ -275,7 +284,7 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
         ...(destination ? [{ id: "destination", lat: destination.lat, lng: destination.lng }] : []),
         ...stores.map(s => ({ id: s.id, lat: s.lat, lng: s.lng }))] });
     return () => worker.terminate();
-  }, [origin.lat, origin.lng, destination?.lat, destination?.lng, stores.map(s => s.id + ":" + s.lat + ":" + s.lng).join(";"), settings.mode]);
+  }, [needsRoutes, origin.lat, origin.lng, destination?.lat, destination?.lng, stores.map(s => s.id + ":" + s.lat + ":" + s.lng).join(";"), settings.mode]);
   useEffect(() => {
     if (!notice) return;
     const timer = window.setTimeout(() => setNotice(""), 2500);
@@ -515,12 +524,15 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
         {tab === "cart" && <aside className="decision-preview" aria-label="비교 요약">
           <div className="preview-heading"><Icon name="route" size={21}/><h2>비교 요약</h2></div>
           {comparison.recommended && items.length ? <>
-            <p className="preview-caption">{comparison.recommended.totalCost === null ? "조사 상품값" : "조사 가격·이동비 예상 총액"}</p>
+            <p className="preview-caption">{comparison.recommended.totalCost === null ? "조사 상품값" :
+              comparison.recommended.stopCost > 0 ? "시간 환산 포함 비교 비용" : "조사 가격·이동비 예상 총액"}</p>
             <strong className="preview-amount">{money(comparison.recommended.totalCost ?? comparison.recommended.goodsCost)}</strong>
             <div className="preview-rule"/>
             <div className="preview-line"><span>방문 후보</span><strong>{comparison.recommended.storeIds.length}곳</strong></div>
             <div className="preview-line"><span>이동비</span><strong>{comparison.recommended.travelCost === null ? "미확인" : money(comparison.recommended.travelCost)}</strong></div>
-            {comparison.reason === "cheaper" && <p className="preview-note">한 곳 방문보다 {money(comparison.splitSavings!)} 적게 들어요.</p>}
+            {comparison.reason === "cheaper" && <p className="preview-note">{comparison.recommended.stopCost > 0
+              ? `시간 환산 포함 한 곳 방문보다 ${money(comparison.splitSavings!)} 유리해요.`
+              : `한 곳 방문보다 ${money(comparison.splitSavings!)} 적게 들어요.`}</p>}
             {comparison.reason === "no-single" && <p className="preview-note">한 곳에서 전체 상품의 가격은 확인하지 못했어요.</p>}
           </> : <div className="preview-empty"><strong>{comparison.reason === "no-single" ? "한 곳 가격 확인이 필요해요" : items.length ? "비교할 가격이 부족해요" : "목록을 담으면 계산해요"}</strong>
             <p>{comparison.reason === "no-single" ? "여러 매장 조합은 결과 화면에서 직접 살펴볼 수 있어요." : items.length ? "주변 매장의 가격과 누락 품목을 확인해 주세요." : "한 곳 방문과 나눠 사기의 상품값과 이동비를 함께 살펴봐요."}</p></div>}
@@ -609,16 +621,21 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
             <div id="split-comparison"><ComparisonNote comparison={comparison} loading={routeState === "loading"}/></div>
             <CostBars comparison={comparison}/>
             <CostBreakdown comparison={comparison}/>
+            <p className="field-help">{(settings.hourlyTimeValue ?? 0) > 0
+              ? "추가 매장 방문 시간을 비용으로 환산해요." : "추가 매장 방문 시간은 현재 비용에 포함하지 않아요."}{" "}
+              <button className="text-button" onClick={() => setDialog("settings")}>시간값 설정</button></p>
             <label className="confirm-filter"><input type="checkbox" checked={onlyConfirmed}
               onChange={e => setOnlyConfirmed(e.target.checked)}/> 최근 확인된 재고만 비교</label>
             {onlyConfirmed && <p className="field-help">최근 15분 안에 확인된 재고만 계산합니다.</p>}
             {plan && planAmount !== null ? <>
               <div className="total-block">
-                <div className="total-label">{fullCost ? (destination ? "추가 이동비 포함 예상 총액" : "이동비 포함 예상 총액") : "상품값 합계"}</div>
+                <div className="total-label">{fullCost ? (plan.stopCost > 0 ? "시간 환산 포함 비교 비용"
+                  : destination ? "추가 이동비 포함 예상 총액" : "이동비 포함 예상 총액") : "상품값 합계"}</div>
                 <div className="total-amount">{money(planAmount)}</div>
                 <div className="total-rule"/>
                 <div className="total-line"><span>상품값</span><strong>{money(plan.goodsCost)}</strong></div>
                 <div className="total-line"><span>{destination ? "추가 이동비" : "이동비"}</span><strong>{plan.travelCost === null ? "미반영" : money(plan.travelCost)}</strong></div>
+                {plan.stopCost > 0 && <div className="total-line"><span>추가 방문 시간값</span><strong>{money(plan.stopCost)}</strong></div>}
               </div>
               {includeHistorical && surveyStatus === "historical" && <p className="field-help">지난 조사 가격을 포함한 추정이에요. 현재 판매가를 확인해 주세요.</p>}
               <div className="plan-caption"><strong>방문 순서</strong><span>{plan.storeIds.length}곳</span></div>
@@ -638,7 +655,8 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
                 <span>{destination ? "경유 도로망 추정 " + km(plan.routeMeters) : "왕복 도로망 추정 " + km(plan.routeMeters)}
                   {destination && plan.baselineMeters !== null && plan.extraMeters !== null &&
                     " · 평소 " + km(plan.baselineMeters) + " · 추가 " + km(plan.extraMeters)}</span></div>}
-              {savings !== null && savings > 0 && <div className="saving-note"><Icon name="check" size={17}/> 한 곳 방문보다 {money(savings)} 절약</div>}
+              {savings !== null && savings > 0 && <div className="saving-note"><Icon name="check" size={17}/>
+                {plan.stopCost > 0 ? `시간 환산 포함 ${money(savings)} 유리` : `한 곳 방문보다 ${money(savings)} 절약`}</div>}
               {!fullCost && <p className="field-help">이 계획의 이동비를 계산하지 못해 상품값만 표시합니다.</p>}
               {fullCost && plans.some(p => p.totalCost === null) && <p className="field-help">일부 후보는 이동비가 확인되지 않아 총비용 비교에서 제외했습니다.</p>}
               {routeState === "loading" && <p className="field-help" role="status">도로망을 계산하고 있습니다.</p>}
@@ -684,8 +702,8 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
         setCheckTarget({ id: finderStore.id, name: finderStore.name, productId: finderTarget.productId, returnToFinder: true });
         setDialog("store-check");
       } }}/>}
-    {dialog === "location" && <LocationModal stores={catalog.stores} onClose={() => setDialog(null)} onSelect={selectOrigin}/>}
-    {dialog === "destination" && <LocationModal kind="destination" stores={catalog.stores} onClose={() => setDialog(null)}
+    {dialog === "location" && <LocationModal stores={catalog.stores} places={placeCatalog?.places ?? []} onClose={() => setDialog(null)} onSelect={selectOrigin}/>}
+    {dialog === "destination" && <LocationModal kind="destination" stores={catalog.stores} places={placeCatalog?.places ?? []} onClose={() => setDialog(null)}
       onSelect={value => { setDestination(value); setSelected(null); setPlaceLimit(25); setNotice("출퇴근 도착지를 설정했습니다."); }}/>}
     {dialog === "store-check" && checkTarget && <StoreCheckModal key={checkTarget.id} name={checkTarget.name} items={items}
       products={products} initialProductId={checkTarget.productId} check={checks.find(c => c.storeId === checkTarget.id)}

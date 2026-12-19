@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "enabled": true,
+  "urlTemplate": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+  "attributionName": "OpenStreetMap 기여자",
+  "attributionUrl": "https://www.openstreetmap.org/copyright",
+  "maxZoom": 19
+}

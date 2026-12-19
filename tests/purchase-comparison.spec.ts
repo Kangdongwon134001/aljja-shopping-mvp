@@ -45,10 +45,26 @@ test("keeps one store when travel makes splitting costlier", async ({ page }) =>
 });
 
 test("offers splitting when the total is lower", async ({ page }) => {
-  await setupComparison(page, 1, 1000);
+  await setupComparison(page, 1, 100);
   await expect(page.locator(".comparison-note")).toContainText("나눠 사면 더 저렴해요", { timeout: 20000 });
   await page.getByRole("button", { name: "나눠 사기", exact: true }).click();
   await expect(page.locator(".visit")).toHaveCount(2);
+});
+
+test("optional stop time can change the recommendation and is explained", async ({ page }) => {
+  await setupComparison(page, 1, 100);
+  await expect(page.locator(".comparison-note")).toContainText("나눠 사면 더 저렴해요", { timeout: 20000 });
+  await page.getByRole("button", { name: "시간값 설정" }).click();
+  const settings = page.getByRole("dialog", { name: "이동 설정" });
+  await settings.getByLabel("추가 매장 방문 시간 환산").check();
+  await settings.getByLabel("시간당 환산 금액").fill("60000");
+  await settings.getByRole("button", { name: "설정 저장" }).click();
+  await expect(page.locator(".comparison-note")).toContainText("시간 환산 포함 비용이");
+  await expect(page.getByRole("button", { name: "나눠 사기", exact: true })).toBeDisabled();
+  await page.getByText("비용 비교 내역", { exact: true }).click();
+  await expect(page.locator(".cost-breakdown").getByRole("row", { name: /추가 방문 시간값/ })).toBeVisible();
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("aljja-shopping-v1") || "{}"));
+  expect(saved.settings).toMatchObject({ stopMinutes: 5, hourlyTimeValue: 60000 });
 });
 
 test("does not claim savings when routes are missing", async ({ page }) => {

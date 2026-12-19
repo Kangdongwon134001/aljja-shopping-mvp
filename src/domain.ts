@@ -1,5 +1,6 @@
 import distance from "@turf/distance";
 import type { CartItem, Catalog, Place, Plan, Point, Product, RouteMatrix, Store, TravelSettings } from "./types";
+import { extraStopCost } from "./stop-cost";
 
 export const money = (amount: number) => new Intl.NumberFormat("ko-KR").format(Math.round(amount)) + "원";
 export const km = (meters: number) => (meters / 1000).toFixed(1) + " km";
@@ -137,8 +138,9 @@ export function calculatePlans(
       Number.isFinite(settings.fuelPrice) && Number.isFinite(settings.efficiency);
     const travelCost = extraMeters !== null ? (settings.mode === "foot" ? 0 :
       fuelValid ? Math.round(extraMeters / 1000 / settings.efficiency * settings.fuelPrice) : null) : null;
-    plans.set(id, { id, storeIds: ids, visitOrder: route?.order ?? ids, assignments, goodsCost,
-      routeMeters: route?.meters ?? null, travelCost, totalCost: travelCost === null ? null : goodsCost + travelCost,
+    const stopCost = extraStopCost(ids.length, settings);
+    plans.set(id, { id, storeIds: ids, visitOrder: route?.order ?? ids, assignments, goodsCost, stopCost,
+      routeMeters: route?.meters ?? null, travelCost, totalCost: travelCost === null ? null : goodsCost + travelCost + stopCost,
       routePath: [], snapMeters: route?.snap ?? 0, tripEnd, baselineMeters: baseline, extraMeters });
   }
   return [...plans.values()].sort(comparePlanCost);

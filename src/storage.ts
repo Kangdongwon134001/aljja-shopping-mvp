@@ -1,5 +1,6 @@
 import { validateItems } from "./domain";
 import type { Catalog, CartItem, SavedList, TravelSettings } from "./types";
+import { DEFAULT_STOP_MINUTES, MAX_HOURLY_VALUE, MAX_STOP_MINUTES } from "./stop-cost";
 const KEY = "aljja-shopping-v1";
 export type Stored = { items: CartItem[]; lists: SavedList[]; settings: TravelSettings; initialized: boolean; example: boolean };
 export function readState(catalog: Catalog): Stored | null {
@@ -14,8 +15,12 @@ export function readState(catalog: Catalog): Stored | null {
     return { initialized: true, example: state.example === true, items: validateItems(state.items, catalog), lists,
       settings: { mode: state.settings?.mode === "foot" ? "foot" : "car",
         fuelSource: state.settings?.fuelSource === "regional" ? "regional" : "custom",
-        fuelPrice: Number.isFinite(state.settings?.fuelPrice) && state.settings.fuelPrice > 0 ? state.settings.fuelPrice : 0,
-        efficiency: Number.isFinite(state.settings?.efficiency) && state.settings.efficiency > 0 ? state.settings.efficiency : 12 } };
+        fuelPrice: Number.isFinite(state.settings?.fuelPrice) && state.settings.fuelPrice > 0 && state.settings.fuelPrice <= 10000 ? state.settings.fuelPrice : 0,
+        efficiency: Number.isFinite(state.settings?.efficiency) && state.settings.efficiency >= 0.1 && state.settings.efficiency <= 100 ? state.settings.efficiency : 12,
+        stopMinutes: Number.isFinite(state.settings?.stopMinutes) && state.settings.stopMinutes >= 0 && state.settings.stopMinutes <= MAX_STOP_MINUTES
+          ? state.settings.stopMinutes : DEFAULT_STOP_MINUTES,
+        hourlyTimeValue: Number.isFinite(state.settings?.hourlyTimeValue) && state.settings.hourlyTimeValue >= 0 && state.settings.hourlyTimeValue <= MAX_HOURLY_VALUE
+          ? state.settings.hourlyTimeValue : 0 } };
   } catch { return null; }
 }
 export function writeState(state: Stored) {

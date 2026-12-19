@@ -170,6 +170,7 @@ svg { flex-shrink: 0; }
 .map-panel .panel-heading { border-bottom: 0; }
 .map-frame { position: relative; height: clamp(300px, 29vw, 426px); background: var(--leaf); isolation: isolate; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .map-canvas { width: 100%; height: 100%; z-index: 0; background: var(--leaf); font-family: var(--font); }
+.map-tile-notice { position: absolute; z-index: 400; top: 12px; left: 12px; max-width: calc(100% - 64px); padding: 6px 9px; border-radius: 8px; background: var(--paper); color: var(--forest); font-size: 12px; }
 .leaflet-tile { filter: saturate(.76); }
 .leaflet-control-attribution { font-size: 10px !important; background: var(--paper) !important; }
 .leaflet-control-zoom { border: 1px solid var(--line-strong) !important; box-shadow: none !important; border-radius: 9px !important; overflow: hidden; }

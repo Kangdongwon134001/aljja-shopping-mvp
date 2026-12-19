@@ -13,11 +13,19 @@ export const stockFresh = (at: number, now: number) => Number.isFinite(at) && at
 
 export function hoursStatus(hours: HoursCheck | null | undefined, now: number): "open" | "closed" | "unknown" {
   if (!hours || !fresh(hours.checkedAt, now)) return "unknown";
-  if (hours.allDay) return "open";
+  const seoulDay = (time: number) => Math.floor((time + 9 * 60 * 60 * 1000) / DAY);
+  const dayOffset = seoulDay(now) - seoulDay(hours.checkedAt);
+  if (hours.allDay) return dayOffset === 0 ? "open" : "unknown";
   if (!validTime(hours.opens) || !validTime(hours.closes) || hours.opens === hours.closes) return "unknown";
-  const date = new Date(now), time = date.getHours() * 60 + date.getMinutes();
+  // Store hours in this catalog are Korean local times, regardless of the
+  // viewer's device timezone.
+  const date = new Date(now + 9 * 60 * 60 * 1000);
+  const time = date.getUTCHours() * 60 + date.getUTCMinutes();
   const minutes = (s: string) => Number(s.slice(0, 2)) * 60 + Number(s.slice(3));
   const start = minutes(hours.opens), end = minutes(hours.closes);
+  // A previous day's confirmation only covers the overnight interval it
+  // explicitly crosses. Holiday and next-day opening hours may differ.
+  if (dayOffset !== 0 && !(dayOffset === 1 && start > end && time < end)) return "unknown";
   return (start < end ? time >= start && time < end : time >= start || time < end) ? "open" : "closed";
 }
 

@@ -19,7 +19,7 @@ const routes: RouteMatrix = {
 const car: TravelSettings = { mode: "car", fuelPrice: 1000, efficiency: 10, fuelSource: "custom" };
 const option = (ids: string[], totalCost: number | null): Plan => ({
   id: ids.join("+"), storeIds: ids, visitOrder: ids, assignments: [], goodsCost: totalCost ?? 100,
-  routeMeters: null, travelCost: null, totalCost, routePath: [], snapMeters: 0,
+  routeMeters: null, travelCost: null, stopCost: 0, totalCost, routePath: [], snapMeters: 0,
   tripEnd: "origin", baselineMeters: 0, extraMeters: null,
 });
 
@@ -56,6 +56,12 @@ describe("purchase planning", () => {
   it("can prefer one store when fuel is expensive", () => {
     const plans = calculatePlans(items, catalog, stores, routes, { ...car, fuelPrice: 5000 });
     expect(plans[0].id).toBe("a");
+  });
+  it("includes optional extra stop time and changes the recommendation", () => {
+    const plans = calculatePlans(items, catalog, stores, routes, { ...car, stopMinutes: 5, hourlyTimeValue: 10000 });
+    expect(plans[0].id).toBe("a");
+    expect(plans.find(p => p.id === "a+b")).toMatchObject({ goodsCost: 200, travelCost: 400, stopCost: 833, totalCost: 1433 });
+    expect(comparePurchasePlans(plans).reason).toBe("costlier");
   });
   it("applies quantities and excludes travel cost for walking", () => {
     const plans = calculatePlans([{ productId: "milk", quantity: 3 }], catalog, stores, routes, { ...car, mode: "foot" });

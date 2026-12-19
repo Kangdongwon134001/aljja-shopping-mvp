@@ -9,17 +9,16 @@ export function StoreCheckModal({ name, items, products, check, initialProductId
   onRemove: () => void; onClose: () => void;
 }) {
   const [productId, setProductId] = useState(items.some(i => i.productId === initialProductId) ? initialProductId! : items[0]?.productId ?? "");
-  const initial = check?.items[productId];
-  const [price, setPrice] = useState(initial?.price?.toString() ?? "");
-  const [availability, setAvailability] = useState<Availability>(initial?.availability ?? "unknown");
+  const previous = check?.items[productId];
+  const [price, setPrice] = useState("");
+  const [availability, setAvailability] = useState<Availability>("unknown");
   const [checkHours, setCheckHours] = useState(false);
   const [allDay, setAllDay] = useState(check?.hours?.allDay ?? false);
   const [opens, setOpens] = useState(check?.hours?.opens ?? "");
   const [closes, setCloses] = useState(check?.hours?.closes ?? "");
   const [message, setMessage] = useState("");
   function select(id: string) {
-    const old = check?.items[id];
-    setProductId(id); setPrice(old?.price?.toString() ?? ""); setAvailability(old?.availability ?? "unknown"); setMessage("");
+    setProductId(id); setPrice(""); setAvailability("unknown"); setMessage("");
   }
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -35,7 +34,8 @@ export function StoreCheckModal({ name, items, products, check, initialProductId
     if (!onSave(productId, { price: availability === "out" ? null : amount, availability, checkedAt: now }, hours)) {
       setMessage("저장 가능한 매장 20곳을 넘었습니다. 기존 확인 기록을 지워 주세요."); return;
     }
-    setCheckHours(false); setMessage("직접 확인한 정보를 이 기기에 저장했습니다.");
+    setPrice(""); setAvailability("unknown"); setCheckHours(false);
+    setMessage("직접 확인한 정보를 이 기기에 저장했습니다.");
   }
   return <Modal title="매장 정보 직접 확인" onClose={onClose}>
     <p className="modal-description"><strong>{name}</strong><br/>방문 또는 전화로 방금 확인한 정보만 입력해 주세요. 이 기기에서 가격은 최대 24시간, 재고 확인은 15분 동안 반영해요.<br/>
@@ -45,6 +45,10 @@ export function StoreCheckModal({ name, items, products, check, initialProductId
       <select id="checked-product" value={productId} onChange={e => select(e.target.value)}>
         {items.map(item => <option value={item.productId} key={item.productId}>{products.get(item.productId)?.name}</option>)}
       </select>
+      {previous && <p className="field-help">이전 기록 · {new Date(previous.checkedAt).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" })}
+        {" · "}{previous.price === null ? "가격 미확인" : previous.price.toLocaleString("ko-KR") + "원"}
+        {" · "}{previous.availability === "available" ? "재고 있음" : previous.availability === "out" ? "품절" : "재고 미확인"}<br/>
+        다시 확인한 값만 아래에 입력해 주세요.</p>}
       <label htmlFor="checked-stock">재고 상태</label>
       <select id="checked-stock" value={availability} onChange={e => { setAvailability(e.target.value as Availability); setMessage(""); }}>
         <option value="unknown">재고 미확인</option><option value="available">재고 있음 확인</option><option value="out">품절 확인</option>

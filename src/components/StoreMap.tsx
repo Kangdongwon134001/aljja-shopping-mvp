@@ -3,6 +3,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { Place, Plan, Point, Store } from "../types";
 import { Icon } from "./Icons";
+import { parseMapTiles } from "../map-tiles";
 
 type Props = { origin: Point; destination: Point | null; stores: Store[]; places: Place[]; selected: string | null; plan: Plan | null; onSelect: (id: string) => void };
 export function StoreMap({ origin, destination, stores, places, selected, plan, onSelect }: Props) {
@@ -10,6 +11,7 @@ export function StoreMap({ origin, destination, stores, places, selected, plan, 
   const map = useRef<L.Map | null>(null);
   const features = useRef<L.LayerGroup | null>(null);
   const [zoom, setZoom] = useState(12);
+  const [tilesUnavailable, setTilesUnavailable] = useState(false);
   const handler = useRef(onSelect);
   handler.current = onSelect;
   const fit = () => {
@@ -24,9 +26,23 @@ export function StoreMap({ origin, destination, stores, places, selected, plan, 
     const instance = L.map(element.current, { zoomControl: false, scrollWheelZoom: false, attributionControl: true });
     map.current = instance;
     instance.on("zoomend", () => setZoom(instance.getZoom()));
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> 기여자'
-    }).addTo(instance);
+    const controller = new AbortController();
+    const configUrl = new URL("data/map-tiles.json", new URL(import.meta.env.BASE_URL, window.location.href));
+    fetch(configUrl, { signal: controller.signal }).then(response => {
+      if (!response.ok) throw new Error();
+      return response.json() as Promise<unknown>;
+    }).then(parseMapTiles).then(config => {
+      if (controller.signal.aborted) return;
+      if (!config) { setTilesUnavailable(true); return; }
+      const credit = document.createElement("a");
+      credit.href = config.attributionUrl; credit.target = "_blank"; credit.rel = "noreferrer";
+      credit.textContent = config.attributionName;
+      let loaded = false;
+      const layer = L.tileLayer(config.urlTemplate, { maxZoom: config.maxZoom, attribution: "© " + credit.outerHTML });
+      layer.on("tileload", () => { loaded = true; setTilesUnavailable(false); });
+      layer.on("tileerror", () => { if (!loaded) setTilesUnavailable(true); });
+      layer.addTo(instance);
+    }).catch(() => { if (!controller.signal.aborted) setTilesUnavailable(true); });
     L.control.zoom({ position: "topright", zoomInTitle: "확대", zoomOutTitle: "축소" }).addTo(instance);
     features.current = L.layerGroup().addTo(instance);
     fitRef.current();
@@ -38,7 +54,7 @@ export function StoreMap({ origin, destination, stores, places, selected, plan, 
       wasHidden = hidden;
     });
     observer.observe(element.current);
-    return () => { observer.disconnect(); instance.remove(); map.current = null; features.current = null; };
+    return () => { controller.abort(); observer.disconnect(); instance.remove(); map.current = null; features.current = null; };
   }, []);
   useEffect(() => {
     const layer = features.current;
@@ -63,7 +79,9 @@ export function StoreMap({ origin, destination, stores, places, selected, plan, 
           (isSelected ? " is-selected" : "") + '">' + (index + 1) + "</span>", iconSize: [32, 32], iconAnchor: [16, 16] })
       });
       marker.on("click", () => handler.current(store.id));
-      marker.bindTooltip(store.name, { direction: "top", offset: [0, -13] }).addTo(layer);
+      const tooltip = document.createElement("span");
+      tooltip.textContent = store.name;
+      marker.bindTooltip(tooltip, { direction: "top", offset: [0, -13] }).addTo(layer);
     });
     const groups = new Map<string, Place[]>();
     for (const place of places) {
@@ -109,6 +127,7 @@ export function StoreMap({ origin, destination, stores, places, selected, plan, 
   }, [selected, stores, places]);
   return <div className="map-frame">
     <div className="map-canvas" ref={element} aria-label="주변 매장 지도"/>
+    {tilesUnavailable && <span className="map-tile-notice" role="status">배경 지도를 불러오지 못했어요. 매장 위치는 계속 볼 수 있어요.</span>}
     <button className="map-fit" onClick={fit} title="매장 전체 보기"><Icon name="locate" size={17}/> 전체 보기</button>
   </div>;
 }

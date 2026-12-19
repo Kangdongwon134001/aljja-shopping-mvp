@@ -47,8 +47,9 @@
 .cost-bar-row { margin-top: 12px; font-size: 14px; }
 .cost-bar-row strong { font-variant-numeric: tabular-nums; color: var(--forest-deep); }
 .cost-bar-track { display: flex; overflow: hidden; height: 10px; margin-top: 6px; border-radius: 6px; background: var(--line); }
-.cost-bar-track i:first-child, .cost-bar-legend span:first-child i { background: var(--forest); }
-.cost-bar-track i:last-child, .cost-bar-legend span:last-child i { background: var(--brand-gold); }
+.cost-bar-track .bar-goods, .cost-bar-legend .legend-goods i { background: var(--forest); }
+.cost-bar-track .bar-travel, .cost-bar-legend .legend-travel i { background: var(--brand-gold); }
+.cost-bar-track .bar-time, .cost-bar-legend .legend-time i { background: #6483a6; }
 .cost-bar-legend { justify-content: flex-start; margin-top: 10px; }
 .cost-bar-legend span { display: inline-flex; align-items: center; gap: 5px; }
 .cost-bar-legend i { width: 9px; height: 9px; border-radius: 3px; }

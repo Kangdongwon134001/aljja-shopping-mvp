@@ -142,6 +142,13 @@ test("locally confirmed price and stock are saved and can be filtered", async ({
   await page.getByRole("button", { name: "가격 기록", exact: true }).click();
   await page.locator(".store-row").first().click();
   await page.getByRole("button", { name: "가격·재고 직접 확인" }).click();
-  await expect(page.getByRole("dialog").getByLabel("확인한 판매가")).toHaveValue("1234");
+  const reopened = page.getByRole("dialog", { name: "매장 정보 직접 확인" });
+  await expect(reopened.getByText(/이전 기록.*1,234원/)).toBeVisible();
+  await expect(reopened.getByLabel("확인한 판매가")).toHaveValue("");
+  await expect(reopened.getByLabel("재고 상태")).toHaveValue("unknown");
+  await reopened.getByLabel("확인한 판매가").fill("1300");
+  await reopened.getByRole("button", { name: "확인 정보 저장" }).click();
+  const updated = await page.evaluate(() => JSON.parse(localStorage.getItem("aljja-local-checks-v1") || "[]"));
+  expect(Object.values(updated[0].items)[0]).toMatchObject({ price: 1300, availability: "unknown" });
 });
 

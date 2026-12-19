@@ -3,7 +3,7 @@ import { effectiveCatalog, fresh, hoursStatus, stockFresh, upsertCheck, type Sto
 import { usablePrice } from "./domain";
 import type { Catalog, Place } from "./types";
 
-const now = new Date(2026, 11, 17, 22, 0).getTime();
+const now = Date.parse("2026-12-17T22:00:00+09:00");
 const store = { id: "survey", name: "조사점", shortName: "조사점", sourceName: "조사점", address: "주소",
   lat: 37.4, lng: 126.8, locationSource: "https://example.com", locationSourceName: "자료", locationAsOf: "2026-01" };
 const catalog: Catalog = { schemaVersion: 1, source: { name: "조사", url: "https://example.com", sha256: "" },
@@ -49,8 +49,15 @@ describe("local checks", () => {
   it("handles overnight hours and treats old hours as unknown", () => {
     const hours = { opens: "20:00", closes: "02:00", allDay: false, checkedAt: now };
     expect(hoursStatus(hours, now)).toBe("open");
-    expect(hoursStatus(hours, now + 5 * 60 * 60 * 1000)).toBe("closed");
+    expect(hoursStatus(hours, now + 3 * 60 * 60 * 1000)).toBe("open");
+    expect(hoursStatus(hours, now + 5 * 60 * 60 * 1000)).toBe("unknown");
     expect(hoursStatus(hours, now + 24 * 60 * 60 * 1000)).toBe("unknown");
+  });
+  it("uses Korean store hours even when the device timezone differs", () => {
+    const hours = { opens: "09:00", closes: "18:00", allDay: false,
+      checkedAt: Date.parse("2026-12-20T00:30:00Z") };
+    expect(hoursStatus(hours, Date.parse("2026-12-20T00:30:00Z"))).toBe("open");
+    expect(hoursStatus(hours, Date.parse("2026-12-20T09:00:00Z"))).toBe("closed");
   });
   it("updates an existing store without discarding other products", () => {
     const result = upsertCheck([check], "local", "rice", { price: 2000, availability: "unknown", checkedAt: now }, null);

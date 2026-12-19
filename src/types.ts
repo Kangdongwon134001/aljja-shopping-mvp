@@ -24,9 +24,10 @@ export type Assignment = { productId: string; storeId: string; quantity: number;
   source?: "local" | "partner"; sourceName?: string; stockObservedAt?: string; availability?: "available" | "unknown" };
 export type Plan = {
   id: string; storeIds: string[]; visitOrder: string[]; assignments: Assignment[];
-  goodsCost: number; routeMeters: number | null; travelCost: number | null; totalCost: number | null;
+  goodsCost: number; routeMeters: number | null; travelCost: number | null; stopCost: number; totalCost: number | null;
   routePath: [number, number][]; snapMeters: number; tripEnd: "origin" | "destination";
   baselineMeters: number | null; extraMeters: number | null;
 };
-export type TravelSettings = { mode: TravelMode; fuelPrice: number; efficiency: number; fuelSource: "regional" | "custom" };
+export type TravelSettings = { mode: TravelMode; fuelPrice: number; efficiency: number; fuelSource: "regional" | "custom";
+  stopMinutes?: number; hourlyTimeValue?: number };
 export type SavedList = { id: string; name: string; items: CartItem[]; savedAt: string };

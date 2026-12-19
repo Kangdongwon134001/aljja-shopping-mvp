@@ -12,11 +12,14 @@ function offlineApp(): Plugin {
     generateBundle(_options, bundle) {
       const publicFiles = [
         "icon.svg", "icon-192.png", "icon-512.png", "manifest.webmanifest",
-        "data/catalog.json", "data/fuel.json", "data/roads.json", "data/places.json", "data/map-overview.json",
+        "data/catalog.json", "data/fuel.json", "data/roads.json", "data/places.json", "data/map-overview.json", "data/geocoding.json", "data/map-tiles.json",
         ...readdirSync(resolve("public/photos")).filter(file => file.endsWith(".webp")).sort().map(file => "photos/" + file),
         ...readdirSync(resolve("public/generated-packaging")).filter(file => file.endsWith(".webp")).sort().map(file => "generated-packaging/" + file),
       ];
-      const built = Object.keys(bundle).filter(name => /\.(js|css)$/.test(name));
+      const built = Object.keys(bundle).filter(name => /\.(js|css|woff2?)$/.test(name));
+      const core = ["./", "index.html", "icon.svg", "icon-192.png", "icon-512.png", "manifest.webmanifest",
+        "data/catalog.json", "data/fuel.json", "data/geocoding.json", "data/map-tiles.json", ...built.filter(name => /\.(js|css)$/.test(name))];
+      const offline = [...new Set([...publicFiles, ...built])].filter(name => !core.includes(name));
       const hash = createHash("sha256");
       for (const file of publicFiles) hash.update(readFileSync(resolve("public", file)));
       for (const file of built) hash.update(file);
@@ -25,9 +28,25 @@ function offlineApp(): Plugin {
         "const VERSION = " + JSON.stringify(version) + ";",
         "const PREFIX = 'aljja-' + self.registration.scope + '-';",
         "const CACHE = PREFIX + VERSION;",
-        "const FILES = " + JSON.stringify(["./", "index.html", ...publicFiles, ...built]) + ";",
-        "self.addEventListener('install', event => { event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES.map(file => new URL(file, self.registration.scope).href))).then(() => self.skipWaiting())); });",
+        "const CORE = " + JSON.stringify(core) + ";",
+        "const OFFLINE = " + JSON.stringify(offline) + ";",
+        "self.addEventListener('install', event => { event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE.map(file => new URL(file, self.registration.scope).href))).then(() => self.skipWaiting())); });",
         "self.addEventListener('activate', event => { event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith(PREFIX) && key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim())); });",
+        "self.addEventListener('message', event => {",
+        "  if (event.data?.type !== 'SAVE_OFFLINE' || !event.ports[0]) return;",
+        "  const port = event.ports[0];",
+        "  event.waitUntil((async () => {",
+        "    const cache = await caches.open(CACHE); let done = 0, failed = 0;",
+        "    for (let i = 0; i < OFFLINE.length; i += 4) {",
+        "      await Promise.all(OFFLINE.slice(i, i + 4).map(async file => {",
+        "        try { const url = new URL(file, self.registration.scope).href; const response = await fetch(url, { cache: 'reload' });",
+        "          if (!response.ok) throw new Error(); await cache.put(url, response); } catch { failed++; } finally { done++; }",
+        "      }));",
+        "      port.postMessage({ type: 'PROGRESS', done, total: OFFLINE.length, failed });",
+        "    }",
+        "    port.postMessage({ type: 'COMPLETE', done, total: OFFLINE.length, failed });",
+        "  })().catch(() => port.postMessage({ type: 'FAILED' })));",
+        "});",
         "self.addEventListener('fetch', event => {",
         "  const request = event.request, url = new URL(request.url);",
         "  if (request.method !== 'GET' || request.cache === 'no-store' || url.origin !== self.location.origin || !url.href.startsWith(self.registration.scope)) return;",
