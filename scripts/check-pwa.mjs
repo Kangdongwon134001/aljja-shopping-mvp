@@ -7,7 +7,7 @@ const root = resolve("dist");
 const prefix = "/aljja-shopping-mvp/";
 const mime = { ".html": "text/html; charset=utf-8", ".js": "text/javascript",
   ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml",
-  ".png": "image/png", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json" };
+  ".png": "image/png", ".webp": "image/webp", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json" };
 const server = createServer(async (req, res) => {
   try {
     const path = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
@@ -32,12 +32,21 @@ try {
   await context.setOffline(true);
   await page.reload({ waitUntil: "domcontentloaded" });
   await page.getByRole("heading", { name: "장보기 계획" }).waitFor();
+  await page.getByRole("button", { name: "상품 고르기" }).click();
   const search = page.getByRole("combobox", { name: "상품명 검색" });
   await search.fill("너구리");
   await page.getByRole("listbox", { name: "상품 검색 결과" }).getByRole("option").first().waitFor();
   await search.press("Enter");
+  const picker = page.getByRole("dialog", { name: "상품 고르기" });
+  const image = picker.locator(".photo-generated img").first();
+  await image.scrollIntoViewIfNeeded();
+  await image.evaluate(element => element.decode());
+  await picker.getByRole("button", { name: /선택 완료/ }).click();
+  const historical = page.getByLabel("지난 조사 가격 포함");
+  if (await historical.isVisible()) await historical.check();
+  await page.getByRole("button", { name: "비교 결과 보기" }).click();
   await page.getByText(/왕복 도로망 추정/).waitFor();
-  console.log("Pages subpath, service worker, offline search and road calculation: passed");
+  console.log("Pages subpath, service worker, offline search, packaging and road calculation: passed");
   await context.close();
 } finally {
   await browser.close();

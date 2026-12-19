@@ -1,0 +1,45 @@
+.alternatives-modal { width: min(600px, calc(100% - 28px)); }
+.alternative-select, .alternative-target { display: flex; flex-direction: column; gap: 6px; margin: 12px 0; font-weight: 700; }
+.alternative-select select { min-height: 44px; width: 100%; border: 1px solid var(--line-strong); border-radius: 9px;
+  padding: 8px 10px; background: var(--paper-soft); color: var(--ink); }
+.alternative-current, .alternative-search-range { padding: 12px 14px; border-radius: 10px; background: var(--paper-soft); }
+.alternative-current { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; border: 1px solid var(--line); }
+.alternative-current span, .alternative-search-range, .alternative-section > p, .alternative-disclaimer { color: var(--muted); font-size: 13px; }
+.alternative-current button, .alternative-trigger, .store-cart-finder button { min-height: 36px; padding: 0; border: 0;
+  background: transparent; color: var(--forest); font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.alternative-trigger { display: inline-flex; align-items: center; gap: 4px; }
+.alternative-search-range { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+.alternative-search-range svg { flex: 0 0 auto; color: var(--forest); }
+.alternative-search-range span, .alternative-search-range strong { display: block; }
+.alternative-search-range strong { margin-top: 3px; color: var(--forest-deep); font-size: 14px; }
+.alternative-history { display: flex; align-items: center; gap: 7px; margin: 8px 0; min-height: 36px; color: var(--forest); font-size: 13px; font-weight: 650; }
+.alternative-history input { width: 17px; height: 17px; accent-color: var(--forest); }
+.alternative-section { margin-top: 18px; }
+.alternative-section h3 { margin: 0 0 5px; font-size: 17px; color: var(--ink); }
+.alternative-section > p { margin: 0 0 8px; line-height: 1.5; }
+.alternative-row { padding: 12px 0; border-top: 1px solid var(--line); }
+.alternative-product { display: flex; align-items: center; gap: 10px; }
+.alternative-product > div { min-width: 0; }
+.alternative-product strong, .alternative-product span { display: block; overflow-wrap: anywhere; }
+.alternative-product span, .alternative-facts small { color: var(--muted); font-size: 12px; }
+.alternative-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 8px; }
+.alternative-facts > span { border-radius: 6px; padding: 4px 7px; font-size: 12px; font-weight: 700; }
+.stock-confirmed { background: var(--leaf); color: var(--forest-deep); }
+.stock-unknown { background: var(--paper-soft); color: var(--muted); }
+.alternative-facts strong { font-variant-numeric: tabular-nums; color: var(--forest-deep); }
+.alternative-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.alternative-actions button, .alternative-actions a, .alternative-empty a { display: inline-flex; align-items: center; justify-content: center;
+  gap: 5px; min-height: 38px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 8px;
+  background: var(--paper); color: var(--forest); font-size: 13px; font-weight: 700; text-decoration: none; }
+.alternative-actions .alternative-primary { background: var(--forest); color: var(--receipt-ink); border-color: var(--forest); }
+.alternative-actions button:hover, .alternative-actions a:hover { border-color: var(--forest); }
+.alternative-empty { padding: 12px; margin-top: 10px; border-radius: 9px; background: var(--paper-soft); color: var(--muted); font-size: 14px; line-height: 1.55; }
+.alternative-disclaimer { margin-top: 10px; line-height: 1.5; }
+.alternative-note { margin: 6px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.store-cart-finder { flex-basis: 100%; min-width: 0; margin: 5px 0; padding-top: 8px; border-top: 1px solid var(--line); }
+.store-cart-finder > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--line); }
+.store-cart-finder small { display: block; color: var(--muted); }
+@media (max-width: 760px) {
+  .alternatives-modal { max-height: 88dvh; padding: 16px; }
+  .alternative-actions button, .alternative-actions a, .alternative-trigger, .store-cart-finder button { min-height: 44px; }
+}

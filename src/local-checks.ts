@@ -6,8 +6,10 @@ export type HoursCheck = { opens: string; closes: string; allDay: boolean; check
 export type StoreCheck = { storeId: string; items: Record<string, ItemCheck>; hours: HoursCheck | null };
 const KEY = "aljja-local-checks-v1";
 const DAY = 24 * 60 * 60 * 1000;
+export const STOCK_WINDOW_MS = 15 * 60 * 1000;
 const validTime = (time: string) => /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time);
 export const fresh = (at: number, now: number) => Number.isFinite(at) && at <= now && now - at < DAY;
+export const stockFresh = (at: number, now: number) => Number.isFinite(at) && at <= now && now - at < STOCK_WINDOW_MS;
 
 export function hoursStatus(hours: HoursCheck | null | undefined, now: number): "open" | "closed" | "unknown" {
   if (!hours || !fresh(hours.checkedAt, now)) return "unknown";
@@ -72,15 +74,20 @@ export function effectiveCatalog(catalog: Catalog, places: Place[], placeSource:
     for (const store of stores) {
       const check = byStore.get(store.id), item = check?.items[product.id];
       const current = item && fresh(item.checkedAt, now) ? item : null;
+      const availability = current && stockFresh(current.checkedAt, now) ? current.availability : "unknown";
       const closed = hoursStatus(check?.hours, now) === "closed";
-      if (current?.availability === "out" || closed || (onlyConfirmed && current?.availability !== "available")) {
+      const partnerAvailable = prices[store.id]?.source === "partner" && prices[store.id]?.availability === "available";
+      const partnerOut = prices[store.id]?.availability === "out";
+      if (availability === "out" || closed || (partnerOut && availability !== "available") ||
+        (onlyConfirmed && availability !== "available" && !partnerAvailable)) {
         if (prices[store.id]) prices[store.id] = { ...prices[store.id], comparable: false };
         continue;
       }
-      if (current?.price !== null && current?.price !== undefined && current.price > 0) {
+      if (current?.price !== null && current?.price !== undefined && current.price > 0 &&
+        (!onlyConfirmed || availability === "available")) {
         prices[store.id] = { price: current.price, date: new Date(current.checkedAt).toISOString(), sale: "", onePlusOne: "",
-          comparable: true, source: "local", availability: current.availability === "available" ? "available" : "unknown" };
-      } else if (onlyConfirmed && prices[store.id]) {
+          comparable: true, source: "local", availability: availability === "available" ? "available" : "unknown" };
+      } else if (onlyConfirmed && !partnerAvailable && prices[store.id]) {
         prices[store.id] = { ...prices[store.id], comparable: false };
       }
     }

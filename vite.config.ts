@@ -12,8 +12,9 @@ function offlineApp(): Plugin {
     generateBundle(_options, bundle) {
       const publicFiles = [
         "icon.svg", "icon-192.png", "icon-512.png", "manifest.webmanifest",
-        "data/catalog.json", "data/fuel.json", "data/roads.json", "data/places.json",
+        "data/catalog.json", "data/fuel.json", "data/roads.json", "data/places.json", "data/map-overview.json",
         ...readdirSync(resolve("public/photos")).filter(file => file.endsWith(".webp")).sort().map(file => "photos/" + file),
+        ...readdirSync(resolve("public/generated-packaging")).filter(file => file.endsWith(".webp")).sort().map(file => "generated-packaging/" + file),
       ];
       const built = Object.keys(bundle).filter(name => /\.(js|css)$/.test(name));
       const hash = createHash("sha256");
@@ -29,7 +30,7 @@ function offlineApp(): Plugin {
         "self.addEventListener('activate', event => { event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith(PREFIX) && key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim())); });",
         "self.addEventListener('fetch', event => {",
         "  const request = event.request, url = new URL(request.url);",
-        "  if (request.method !== 'GET' || url.origin !== self.location.origin || !url.href.startsWith(self.registration.scope)) return;",
+        "  if (request.method !== 'GET' || request.cache === 'no-store' || url.origin !== self.location.origin || !url.href.startsWith(self.registration.scope)) return;",
         "  if (request.mode === 'navigate') { event.respondWith(fetch(request).catch(() => caches.match(new URL('index.html', self.registration.scope).href))); return; }",
         "  event.respondWith(caches.open(CACHE).then(async cache => {",
         "    if (url.pathname.includes('/assets/')) { const hit = await cache.match(request); if (hit) return hit; }",
@@ -43,8 +44,13 @@ function offlineApp(): Plugin {
   };
 }
 
+const partnerPort = Number(process.env.ALJJA_PARTNER_PORT);
 export default defineConfig({
   base: "./",
   plugins: [react(), offlineApp()],
+  ...(Number.isInteger(partnerPort) && partnerPort > 0 && partnerPort <= 65535 ? {
+    server: { proxy: { "/partner-feed": { target: `http://127.0.0.1:${partnerPort}`,
+      rewrite: path => path.replace(/^\/partner-feed/, "/api/partner") } } },
+  } : {}),
   test: { include: ["src/**/*.test.ts"] },
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { effectiveCatalog, fresh, hoursStatus, upsertCheck, type StoreCheck } from "./local-checks";
+import { effectiveCatalog, fresh, hoursStatus, stockFresh, upsertCheck, type StoreCheck } from "./local-checks";
 import { usablePrice } from "./domain";
 import type { Catalog, Place } from "./types";
 
@@ -36,6 +36,15 @@ describe("local checks", () => {
     const strict = effectiveCatalog(catalog, [place], "", "", [check], now, true);
     expect(usablePrice(strict.products[0], "survey")).toBeNull();
     expect(usablePrice(strict.products[0], "local")).toBe(900);
+  });
+
+  it("expires stock confirmation before the locally checked price", () => {
+    const later = now + 15 * 60 * 1000;
+    expect(stockFresh(now, later)).toBe(false);
+    const normal = effectiveCatalog(catalog, [place], "", "", [check], later, false);
+    expect(normal.products[0].prices.local).toMatchObject({ price: 900, availability: "unknown" });
+    const strict = effectiveCatalog(catalog, [place], "", "", [check], later, true);
+    expect(usablePrice(strict.products[0], "local")).toBeNull();
   });
   it("handles overnight hours and treats old hours as unknown", () => {
     const hours = { opens: "20:00", closes: "02:00", allDay: false, checkedAt: now };

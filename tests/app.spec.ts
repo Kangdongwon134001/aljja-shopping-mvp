@@ -2,9 +2,11 @@ import { expect, test } from "@playwright/test";
 
 test("sample basket, road estimate and source attribution", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "알짜", exact: true })).toBeVisible();
-  await expect(page.locator(".page-brand").getByText("알고 하는 진짜들의 모임")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "장보기 계획", exact: true })).toBeVisible();
+  await expect(page.getByText("알고 하는 진짜들의 모임").first()).toBeVisible();
+  await page.getByRole("button", { name: "예시 목록으로 체험" }).click();
   await expect(page.getByText("예시 장바구니")).toBeVisible();
+  await page.getByRole("button", { name: "비교 결과 보기" }).click();
   await expect(page.getByText(/왕복 도로망 추정/)).toBeVisible({ timeout: 20_000 });
   await page.getByRole("button", { name: /가격 조사/ }).click();
   const dialog = page.getByRole("dialog", { name: "가격·위치 출처" });
@@ -59,20 +61,23 @@ test("travel settings, radius and denied location", async ({ page }) => {
   const settings = page.getByRole("dialog", { name: "이동 설정" });
   await settings.getByRole("button", { name: "도보" }).click();
   await settings.getByRole("button", { name: "설정 저장" }).click();
+  await page.getByRole("button", { name: "경로 설정" }).click();
   await expect(page.getByRole("button", { name: /이동수단 도보/ })).toBeVisible();
   await page.getByLabel("검색 반경").selectOption("1");
-  await expect(page.getByText("1곳", { exact: true }).first()).toBeVisible();
+  await page.getByRole("navigation", { name: "주요 메뉴" }).getByRole("button", { name: "주변 매장" }).click();
+  await expect(page.getByText("가격 기록 1곳", { exact: true })).toBeVisible();
 });
 
 test("mobile navigation exposes map and purchase plan", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
+  await page.getByRole("button", { name: "예시 목록으로 체험" }).click();
   const nav = page.getByRole("navigation", { name: "장보기 화면 전환" });
   await nav.getByRole("button", { name: "주변 매장" }).click();
   await expect(page.getByRole("heading", { name: "주변 매장" })).toBeVisible();
   await expect(page.getByLabel("주변 매장 지도")).toBeVisible();
-  await nav.getByRole("button", { name: "구매 계획" }).click();
-  await expect(page.getByRole("heading", { name: "구매 계획" })).toBeVisible();
+  await nav.getByRole("button", { name: "비교 결과" }).click();
+  await expect(page.getByRole("heading", { name: "비교 결과", exact: true }).first()).toBeVisible();
   await expect(page.getByText(/왕복 도로망 추정/)).toBeVisible({ timeout: 20_000 });
   await nav.getByRole("button", { name: "장바구니" }).click();
   await expect(page.getByRole("button", { name: "상품 고르기" })).toBeVisible();
@@ -81,27 +86,31 @@ test("mobile navigation exposes map and purchase plan", async ({ page }) => {
 
 test("location-only stores stay separate from priced stores", async ({ page }) => {
   await page.goto("/");
+  await page.getByRole("navigation", { name: "주요 메뉴" }).getByRole("button", { name: "주변 매장" }).click();
   await expect(page.getByText(/위치만 확인 [\d,]+곳/)).toBeVisible();
   await page.getByRole("button", { name: "위치만", exact: true }).click();
-  await expect(page.getByText("가격 비교 ·", { exact: false })).toHaveCount(0);
+  await expect(page.getByText("가격 기록 ·", { exact: false })).toHaveCount(0);
   await page.locator(".store-row").first().click();
   await expect(page.getByText("상품 가격·재고 미확인")).toBeVisible();
   const count = await page.locator(".store-row").count();
   await page.getByRole("button", { name: "가까운 매장 더 보기" }).click();
   expect(await page.locator(".store-row").count()).toBeGreaterThan(count);
   await page.getByLabel("편의점 포함").check();
-  await page.getByRole("button", { name: "가격 비교", exact: true }).click();
+  await page.getByRole("button", { name: "가격 기록", exact: true }).click();
   await expect(page.getByText(/위치만 확인 [\d,]+곳/)).toHaveCount(0);
   await expect(page.locator(".store-index").first()).toBeVisible();
 });
 
 test("commute compares a detour and can return to round trip", async ({ page }) => {
   await page.goto("/");
+  await page.getByRole("button", { name: "예시 목록으로 체험" }).click();
+  await page.getByRole("button", { name: "경로 설정" }).click();
   await page.getByRole("button", { name: "출퇴근 경유" }).click();
   const destination = page.getByRole("dialog", { name: "도착지 설정" });
   await expect(destination).toBeVisible();
   await destination.locator(".preset-list button").first().click();
   await expect(page.getByRole("button", { name: "도착지 변경" })).toBeVisible();
+  await page.getByRole("button", { name: "비교 결과 보기" }).click();
   await expect(page.getByText(/경유 도로망 추정/)).toBeVisible({ timeout: 20_000 });
   await expect(page.locator(".route-fact")).toContainText(/평소 .*추가/);
   await page.getByRole("button", { name: "왕복 장보기" }).click();
@@ -110,7 +119,9 @@ test("commute compares a detour and can return to round trip", async ({ page }) 
 
 test("locally confirmed price and stock are saved and can be filtered", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "가격 비교", exact: true }).click();
+  await page.getByRole("button", { name: "예시 목록으로 체험" }).click();
+  await page.getByRole("navigation", { name: "주요 메뉴" }).getByRole("button", { name: "주변 매장" }).click();
+  await page.getByRole("button", { name: "가격 기록", exact: true }).click();
   await page.locator(".store-row").first().click();
   await page.getByRole("button", { name: "가격·재고 직접 확인" }).click();
   const dialog = page.getByRole("dialog", { name: "매장 정보 직접 확인" });
@@ -121,12 +132,14 @@ test("locally confirmed price and stock are saved and can be filtered", async ({
   await dialog.getByRole("button", { name: "확인 정보 저장" }).click();
   await expect(dialog.getByRole("status")).toContainText("저장했습니다");
   await dialog.getByRole("button", { name: "닫기" }).click();
-  await page.getByLabel("직접 재고 확인한 상품만 비교").check();
-  await expect(page.getByText(/최근 24시간 안에 직접 확인한 상품만/)).toBeVisible();
+  await page.getByRole("navigation", { name: "주요 메뉴" }).getByRole("button", { name: "비교 결과" }).click();
+  await page.getByLabel("최근 확인된 재고만 비교").check();
+  await expect(page.getByText(/최근 15분 안에 확인된 재고만/)).toBeVisible();
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("aljja-local-checks-v1") || "[]"));
   expect(Object.values(saved[0].items)[0]).toMatchObject({ price: 1234, availability: "available" });
   await page.reload();
-  await page.getByRole("button", { name: "가격 비교", exact: true }).click();
+  await page.getByRole("navigation", { name: "주요 메뉴" }).getByRole("button", { name: "주변 매장" }).click();
+  await page.getByRole("button", { name: "가격 기록", exact: true }).click();
   await page.locator(".store-row").first().click();
   await page.getByRole("button", { name: "가격·재고 직접 확인" }).click();
   await expect(page.getByRole("dialog").getByLabel("확인한 판매가")).toHaveValue("1234");

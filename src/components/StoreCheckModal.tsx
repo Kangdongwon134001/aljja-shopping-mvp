@@ -3,12 +3,12 @@ import type { CartItem, Product } from "../types";
 import type { Availability, HoursCheck, ItemCheck, StoreCheck } from "../local-checks";
 import { Modal } from "./Modal";
 
-export function StoreCheckModal({ name, items, products, check, onSave, onRemove, onClose }: {
-  name: string; items: CartItem[]; products: Map<string, Product>; check?: StoreCheck;
+export function StoreCheckModal({ name, items, products, check, initialProductId, onSave, onRemove, onClose }: {
+  name: string; items: CartItem[]; products: Map<string, Product>; check?: StoreCheck; initialProductId?: string;
   onSave: (productId: string, item: ItemCheck, hours: HoursCheck | null) => boolean;
   onRemove: () => void; onClose: () => void;
 }) {
-  const [productId, setProductId] = useState(items[0]?.productId ?? "");
+  const [productId, setProductId] = useState(items.some(i => i.productId === initialProductId) ? initialProductId! : items[0]?.productId ?? "");
   const initial = check?.items[productId];
   const [price, setPrice] = useState(initial?.price?.toString() ?? "");
   const [availability, setAvailability] = useState<Availability>(initial?.availability ?? "unknown");
@@ -38,7 +38,8 @@ export function StoreCheckModal({ name, items, products, check, onSave, onRemove
     setCheckHours(false); setMessage("직접 확인한 정보를 이 기기에 저장했습니다.");
   }
   return <Modal title="매장 정보 직접 확인" onClose={onClose}>
-    <p className="modal-description"><strong>{name}</strong><br/>방문 또는 전화로 확인한 정보만 입력해 주세요. 기록은 이 기기에 최대 24시간 적용됩니다.</p>
+    <p className="modal-description"><strong>{name}</strong><br/>방문 또는 전화로 방금 확인한 정보만 입력해 주세요. 이 기기에서 가격은 최대 24시간, 재고 확인은 15분 동안 반영해요.<br/>
+      회원가·묶음가는 현재 비교에 반영할 수 없어요. 조건 없는 단품 가격을 입력해 주세요.</p>
     {!items.length ? <p className="inline-status">장바구니에 상품을 먼저 담아 주세요.</p> : <form className="settings-form" onSubmit={submit}>
       <label htmlFor="checked-product">확인한 상품</label>
       <select id="checked-product" value={productId} onChange={e => select(e.target.value)}>

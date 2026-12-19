@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 
 type IconName = "basket" | "pin" | "locate" | "search" | "plus" | "minus" | "close" | "settings" |
   "bookmark" | "layers" | "route" | "store" | "car" | "walk" | "chevron" | "external" | "info" |
-  "check" | "refresh" | "trash" | "clock" | "arrow" | "list" | "map" | "wallet";
+  "check" | "refresh" | "trash" | "clock" | "arrow" | "list" | "map" | "wallet" | "heart";
 const paths: Record<IconName, React.ReactNode> = {
   basket: <><path d="M3 10h18l-2 10H5z"/><path d="m7 10 5-7 5 7M9 14v3m6-3v3"/></>,
   pin: <><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></>,
@@ -12,6 +12,7 @@ const paths: Record<IconName, React.ReactNode> = {
   close: <path d="m6 6 12 12M18 6 6 18"/>,
   settings: <><path d="m9 3-.7 2.3-2 .9L4 5.4 2.3 8.3 4 10v2l-1.7 1.7L4 16.6l2.3-.8 2 .9L9 19h3l.7-2.3 2-.9 2.3.8 1.7-2.9L17 12v-2l1.7-1.7L17 5.4l-2.3.8-2-.9L12 3z" transform="translate(1 1)"/><circle cx="11.5" cy="12" r="3"/></>,
   bookmark: <path d="M6 3h12v18l-6-4-6 4z"/>,
+  heart: <path d="M20.8 8.5c0 4.2-4.4 7.7-8.8 11.2-4.4-3.5-8.8-7-8.8-11.2a4.7 4.7 0 0 1 8.8-2.3 4.7 4.7 0 0 1 8.8 2.3z"/>,
   layers: <><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></>,
   route: <><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18h5a4 4 0 0 0 0-8h-3a4 4 0 0 1 0-8h4"/></>,
   store: <><path d="M3 9 5 3h14l2 6M4 10v10h16V10M3 9c0 3 4 4 5 1 1 3 5 3 6 0 1 3 5 3 7-1M9 20v-6h5v6"/></>,

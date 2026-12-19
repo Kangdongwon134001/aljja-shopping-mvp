@@ -43,7 +43,7 @@ describe("purchase planning", () => {
   });
   it("allows multiple stores when no single store covers the basket", () => {
     expect(comparePurchasePlans([option(["a", "b"], 900)])).toMatchObject({
-      reason: "no-single", allowSplit: true, recommended: { id: "a+b" },
+      reason: "no-single", allowSplit: true, recommended: null,
     });
     expect(comparePurchasePlans([])).toMatchObject({ reason: "empty", recommended: null, allowSplit: false });
   });

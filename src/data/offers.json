@@ -1,0 +1,14 @@
+{
+  "source": {
+    "name": "이마트 에브리데이 공식 전단",
+    "url": "https://emile.emarteveryday.co.kr/exhibition/ExhibitionView?uid=bKjFpmF2vyaVSccZdlrK",
+    "checked": "2026-12-18"
+  },
+  "offers": [
+    { "id": "pork", "name": "탄탄포크 삼겹살·목심 구이 600g", "price": 10980, "condition": "2팩 구매 시 합계 15,980원. 교차구매 가능, 한정 수량", "from": "2026-12-17", "through": "2026-12-23", "evidenceName": "탄탄포크 삼겹살/목심 구이", "evidenceAmounts": [10980, 15980] },
+    { "id": "eggs", "name": "동물복지 유정란 25구", "price": 8480, "condition": "대란·국내산, 한정 수량", "from": "2026-12-17", "through": "2026-12-23", "evidenceName": "동물복지 유정란 25구", "evidenceAmounts": [8480] },
+    { "id": "blueberry", "name": "생 블루베리 400g", "price": 9980, "condition": "칠레산, 한정 수량", "from": "2026-12-17", "through": "2026-12-20", "evidenceName": "생 블루베리", "evidenceAmounts": [9980] },
+    { "id": "cabbage", "name": "양배추 3입", "price": 3480, "condition": "국내산·망 단위", "from": "2026-12-17", "through": "2026-12-20", "evidenceName": "양배추 (3입/망", "evidenceAmounts": [3480] },
+    { "id": "salmon", "name": "항공직송 연어회 필렛 250g", "price": 10980, "condition": "노르웨이산, 한정 수량", "from": "2026-12-17", "through": "2026-12-20", "evidenceName": "항공직송 연어회 필렛", "evidenceAmounts": [10980] }
+  ]
+}

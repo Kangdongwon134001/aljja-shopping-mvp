@@ -350,6 +350,9 @@ body:has(dialog[open]) { overflow: hidden; }
 .photo-card { width: 100%; height: 138px; }
 .photo-card.photo-package img, .photo-thumb.photo-package img { object-fit: contain; }
 .photo-card.photo-package img { padding: 7px; }
+.photo-generated { background: #e5e2dd; }
+.photo-generated img { object-fit: contain; }
+.photo-ai-thumb { left: 2px; bottom: 2px; padding: 1px 3px; border-radius: 3px; font-size: 8px; }
 .photo-cutout { background: #edf0e7; }
 .photo-card.photo-cutout img, .photo-thumb.photo-cutout img { object-fit: contain; }
 .photo-card.photo-cutout img { padding: 11px 15px; filter: drop-shadow(0 3px 4px #24362b30); }

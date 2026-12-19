@@ -12,7 +12,7 @@ test("an uncovered GPS location explains the area and can return to the example"
   await expect(page.getByRole("status").filter({ hasText: /가격을 연결한 매장이 없어요/ })).toBeVisible();
   await page.getByRole("button", { name: "예시 위치로 보기" }).click();
   await expect(page.locator(".coverage-note")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: /경로·위치 설정/ })).toContainText("예시 위치");
+  await expect(page.getByRole("button", { name: "위치 변경" })).toContainText("예시 위치");
 });
 
 test("mobile requests a device fix once and uses it as the origin", async ({ page }) => {
@@ -30,7 +30,7 @@ test("mobile requests a device fix once and uses it as the origin", async ({ pag
   });
   await page.goto("/");
   await expect(page.getByRole("status").filter({ hasText: "기기 위치를 기준으로 주변 매장을 찾아요." })).toBeVisible();
-  await expect(page.getByRole("button", { name: /경로·위치 설정/ })).toContainText("현재 위치");
+  await expect(page.getByRole("button", { name: "위치 변경" })).toContainText("현재 위치");
   expect(await page.evaluate(() => (window as unknown as { gpsCalls: number }).gpsCalls)).toBe(1);
   expect(await page.evaluate(() => (window as unknown as { gpsAccuracy: boolean }).gpsAccuracy)).toBe(true);
   expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain("37.441234");
@@ -68,7 +68,6 @@ test("a late GPS response does not replace a manually selected origin", async ({
   });
   await page.goto("/");
   await expect(page.getByRole("status").filter({ hasText: /기기 위치를 찾고 있어요/ })).toBeVisible();
-  await page.getByRole("button", { name: /경로·위치 설정/ }).click();
   await page.getByRole("button", { name: "위치 변경" }).click();
   const dialog = page.getByRole("dialog", { name: "기준 위치 설정" });
   const preset = dialog.locator(".preset-list button").first();
@@ -91,8 +90,8 @@ test("desktop does not request location until the user asks", async ({ page }) =
     } });
   });
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "알짜", exact: true })).toBeVisible();
-  await expect(page.locator(".page-brand").getByText("알고 하는 진짜들의 모임")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "장보기 계획", exact: true })).toBeVisible();
+  await expect(page.getByText("알고 하는 진짜들의 모임").first()).toBeVisible();
   expect(await page.evaluate(() => (window as unknown as { gpsCalls: number }).gpsCalls)).toBe(0);
   await page.getByRole("button", { name: "위치 변경" }).click();
   await page.getByRole("button", { name: "현재 위치 사용" }).click();

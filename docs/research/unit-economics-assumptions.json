@@ -1,0 +1,19 @@
+{
+  "kind": "illustrative_assumptions_not_actual_revenue",
+  "monthly_active_users": 10000,
+  "pageviews_per_user": 3,
+  "ad_page_rpm_krw": 500,
+  "affiliate_click_rate_per_user": 0.05,
+  "affiliate_purchase_rate_per_click": 0.03,
+  "eligible_order_value_krw": 30000,
+  "net_commission_rate": 0.02,
+  "paying_stores": 0,
+  "monthly_fee_per_store_krw": 20000,
+  "visits_per_month": 24,
+  "hours_per_visit_low": 1.5,
+  "hours_per_visit_high": 2.3333333333,
+  "travel_cost_per_visit_krw": 3000,
+  "hourly_time_value_krw": 10000,
+  "attempts_per_visit": 20,
+  "assumed_valid_rate": 0.8
+}

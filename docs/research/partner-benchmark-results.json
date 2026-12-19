@@ -1,0 +1,17 @@
+{
+  "kind": "synthetic_local_only",
+  "python": "3.10.11",
+  "stores": 50,
+  "products": 100,
+  "pairs": 5000,
+  "inserted": 5000,
+  "replayed": 5000,
+  "import_ms": 200.4,
+  "replay_ms": 88.7,
+  "read_workers": 4,
+  "read_samples": 12,
+  "read_p50_ms": 740.4,
+  "read_p95_ms": 825.7,
+  "sqlite_bytes": 1159168,
+  "expiry_checks": "pass"
+}

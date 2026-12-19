@@ -74,14 +74,14 @@ export type PurchaseComparison = {
   allowSplit: boolean;
 };
 
-// Additional stops are worthwhile only when the full cost is lower. If no
-// single store covers the basket, a multi-store plan is the only feasible one.
+// Recommend additional stops only when both complete totals can be compared.
+// An unverified single-store price does not establish that a split is needed.
 export function comparePurchasePlans(plans: Plan[]): PurchaseComparison {
   const ranked = [...plans].sort(comparePlanCost);
   const single = ranked.find(p => p.storeIds.length === 1) ?? null;
   const split = ranked.find(p => p.storeIds.length > 1) ?? null;
   if (!single && !split) return { single, split, recommended: null, reason: "empty", splitSavings: null, allowSplit: false };
-  if (!single) return { single, split, recommended: split, reason: "no-single", splitSavings: null, allowSplit: true };
+  if (!single) return { single, split, recommended: null, reason: "no-single", splitSavings: null, allowSplit: true };
   if (!split) return { single, split, recommended: single, reason: "no-split", splitSavings: null, allowSplit: false };
   if (single.totalCost === null || split.totalCost === null) {
     return { single, split, recommended: single, reason: "unknown", splitSavings: null, allowSplit: false };
@@ -122,7 +122,8 @@ export function calculatePlans(
       if (chosen === null || price === null) { complete = false; break; }
       const record = product.prices[chosen];
       assignments.push({ productId: item.productId, storeId: chosen, quantity: item.quantity, unitPrice: price,
-        ...(record.source === "local" ? { source: record.source, availability: record.availability } : {}) });
+        ...(record.source ? { source: record.source, availability: record.availability === "available" ? "available" : "unknown",
+          sourceName: record.sourceName, stockObservedAt: record.stockObservedAt } : {}) });
       goodsCost += price * item.quantity;
     }
     if (!complete) continue;

@@ -1,14 +1,18 @@
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 
-async function setupComparison(page: Page, fuelPrice: number, efficiency: number, noRoute = false) {
+async function setupComparison(page: Page, fuelPrice: number, efficiency: number, noRoute = false, noSingle = false) {
   const catalog = JSON.parse(readFileSync("public/data/catalog.json", "utf8"));
+  const today = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  catalog.observedDate = today;
   catalog.stores = catalog.stores.filter((s: { id: string }) => ["gs-eungye", "emart-bucheon"].includes(s.id));
   catalog.products = catalog.products.filter((p: { name: string }) =>
     ["매일우유 오리지널(900ml)", "햇반(3개입)"].includes(p.name));
-  const record = (price: number) => ({ price, comparable: true, date: "2026-11-20", sale: "", onePlusOne: "" });
+  const record = (price: number) => ({ price, comparable: true, date: today, sale: "", onePlusOne: "" });
   catalog.products.forEach((p: { prices: object }, index: number) => {
-    p.prices = { "gs-eungye": record(1000), "emart-bucheon": record(index === 0 ? 900 : 2000) };
+    p.prices = noSingle
+      ? (index === 0 ? { "gs-eungye": record(1000) } : { "emart-bucheon": record(1000) })
+      : { "gs-eungye": record(1000), "emart-bucheon": record(index === 0 ? 900 : 2000) };
   });
   await page.route("**/data/catalog.json", route => route.fulfill({ json: catalog }));
   if (noRoute) await page.route("**/data/roads.json", route => route.fulfill({ status: 503 }));
@@ -22,8 +26,10 @@ async function setupComparison(page: Page, fuelPrice: number, efficiency: number
   await page.getByRole("button", { name: "상품 고르기" }).click();
   const shelf = page.getByRole("dialog", { name: "상품 고르기" });
   await shelf.getByRole("button", { name: "매일우유 오리지널(900ml) 장바구니에 담기" }).click();
+  await shelf.getByRole("button", { name: "다음 유형" }).click();
   await shelf.getByRole("button", { name: "햇반(3개입) 장바구니에 담기" }).click();
   await shelf.getByRole("button", { name: /선택 완료/ }).click();
+  await page.getByRole("button", { name: "비교 결과 보기" }).click();
 }
 
 test("keeps one store when travel makes splitting costlier", async ({ page }) => {
@@ -51,4 +57,15 @@ test("does not claim savings when routes are missing", async ({ page }) => {
   await page.getByText("비용 비교 내역", { exact: true }).click();
   await expect(page.locator(".cost-breakdown").getByText("계산 불가").first()).toBeVisible();
   await expect(page.getByRole("button", { name: "나눠 사기", exact: true })).toBeDisabled();
+});
+
+test("describes missing single-store prices without claiming multiple visits are necessary", async ({ page }) => {
+  await setupComparison(page, 1000, 10, false, true);
+  const note = page.locator(".comparison-note");
+  await expect(note).toContainText("한 곳 구매 가격은 미확인이에요", { timeout: 20000 });
+  await expect(note).toContainText("한 매장에서 판매하는지도 확인");
+  await expect(note).not.toContainText("여러 매장을 방문해야");
+  await expect(page.locator(".visit")).toHaveCount(0);
+  await page.getByRole("button", { name: "나눠 사기 조합 보기" }).click();
+  await expect(page.locator(".visit")).toHaveCount(2);
 });

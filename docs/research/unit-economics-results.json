@@ -1,0 +1,22 @@
+{
+  "kind": "illustrative_not_forecast",
+  "monthly_ad_krw": 15000,
+  "expected_eligible_orders": 15.0,
+  "monthly_affiliate_krw": 9000,
+  "monthly_store_fees_krw": 0,
+  "monthly_revenue_krw": 24000,
+  "monthly_travel_cash_krw": 72000,
+  "monthly_cost_including_time_krw_low_high": [
+    432000,
+    632000
+  ],
+  "assumed_valid_observations": 384.0,
+  "cost_per_valid_observation_krw_low_high": [
+    1125,
+    1646
+  ],
+  "monthly_balance_before_other_costs_krw_low_high": [
+    -608000,
+    -408000
+  ]
+}
