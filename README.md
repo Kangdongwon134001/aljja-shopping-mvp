@@ -75,4 +75,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-generated-pack
 
 [제품 완성도 재검토](docs/research/product-completeness-review.md)에 추천 조건, 데이터 신뢰도, 비용 가정, 지도 정책과 다음 검증 기준을 정리했다.
 
+[손익 개선 조사](docs/research/positive-margin-review.md)에 점포 유료 기능의 조건부 손익, 공개 요금 자료, 민감도와 검증 순서를 정리했다. [계산 코드](docs/research/profitability_model.py)는 Python으로 실행할 수 있다.
+
 [유사 서비스 심층 비교](docs/research/competitor-review.md)에 실제 웹 화면 확인 결과와 알짜의 검증 과제를 정리했다. [131개 공개 설명 비교표](docs/research/competitor-catalog.md)는 기능별로 분류했으며 판매자 표기와 법인 수를 구분한다.
