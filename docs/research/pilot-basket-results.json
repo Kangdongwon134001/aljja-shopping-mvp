@@ -28,12 +28,22 @@
           "two_vs_one": {
             "positive_count": 2730,
             "median_all_krw": 40.0,
-            "median_positive_krw": 500.0
+            "median_positive_krw": 500.0,
+            "above_assumed_cost_krw": {
+              "500": 1334,
+              "985": 620,
+              "2000": 155
+            }
           },
           "three_vs_two": {
             "positive_count": 0,
             "median_all_krw": 0.0,
-            "median_positive_krw": null
+            "median_positive_krw": null,
+            "above_assumed_cost_krw": {
+              "500": 0,
+              "985": 0,
+              "2000": 0
+            }
           }
         },
         {
@@ -42,12 +52,22 @@
           "two_vs_one": {
             "positive_count": 4014,
             "median_all_krw": 710.0,
-            "median_positive_krw": 980.0
+            "median_positive_krw": 980.0,
+            "above_assumed_cost_krw": {
+              "500": 2958,
+              "985": 2004,
+              "2000": 681
+            }
           },
           "three_vs_two": {
             "positive_count": 0,
             "median_all_krw": 0.0,
-            "median_positive_krw": null
+            "median_positive_krw": null,
+            "above_assumed_cost_krw": {
+              "500": 0,
+              "985": 0,
+              "2000": 0
+            }
           }
         },
         {
@@ -56,12 +76,22 @@
           "two_vs_one": {
             "positive_count": 4820,
             "median_all_krw": 2470.0,
-            "median_positive_krw": 2520.0
+            "median_positive_krw": 2520.0,
+            "above_assumed_cost_krw": {
+              "500": 4595,
+              "985": 4261,
+              "2000": 3015
+            }
           },
           "three_vs_two": {
             "positive_count": 0,
             "median_all_krw": 0.0,
-            "median_positive_krw": null
+            "median_positive_krw": null,
+            "above_assumed_cost_krw": {
+              "500": 0,
+              "985": 0,
+              "2000": 0
+            }
           }
         },
         {
@@ -70,12 +100,22 @@
           "two_vs_one": {
             "positive_count": 4992,
             "median_all_krw": 6610.0,
-            "median_positive_krw": 6620.0
+            "median_positive_krw": 6620.0,
+            "above_assumed_cost_krw": {
+              "500": 4981,
+              "985": 4964,
+              "2000": 4849
+            }
           },
           "three_vs_two": {
             "positive_count": 0,
             "median_all_krw": 0.0,
-            "median_positive_krw": null
+            "median_positive_krw": null,
+            "above_assumed_cost_krw": {
+              "500": 0,
+              "985": 0,
+              "2000": 0
+            }
           }
         }
       ]
@@ -104,12 +144,22 @@
           "two_vs_one": {
             "positive_count": 2806,
             "median_all_krw": 30.0,
-            "median_positive_krw": 500.0
+            "median_positive_krw": 500.0,
+            "above_assumed_cost_krw": {
+              "500": 1286,
+              "985": 558,
+              "2000": 148
+            }
           },
           "three_vs_two": {
             "positive_count": 0,
             "median_all_krw": 0.0,
-            "median_positive_krw": null
+            "median_positive_krw": null,
+            "above_assumed_cost_krw": {
+              "500": 0,
+              "985": 0,
+              "2000": 0
+            }
           }
         },
         {
@@ -118,12 +168,22 @@
           "two_vs_one": {
             "positive_count": 4057,
             "median_all_krw": 610.0,
-            "median_positive_krw": 880
+            "median_positive_krw": 880,
+            "above_assumed_cost_krw": {
+              "500": 2883,
+              "985": 1810,
+              "2000": 631
+            }
           },
           "three_vs_two": {
             "positive_count": 0,
             "median_all_krw": 0.0,
-            "median_positive_krw": null
+            "median_positive_krw": null,
+            "above_assumed_cost_krw": {
+              "500": 0,
+              "985": 0,
+              "2000": 0
+            }
           }
         },
         {
@@ -132,12 +192,22 @@
           "two_vs_one": {
             "positive_count": 4825,
             "median_all_krw": 2150.0,
-            "median_positive_krw": 2250
+            "median_positive_krw": 2250,
+            "above_assumed_cost_krw": {
+              "500": 4539,
+              "985": 4139,
+              "2000": 2672
+            }
           },
           "three_vs_two": {
             "positive_count": 0,
             "median_all_krw": 0.0,
-            "median_positive_krw": null
+            "median_positive_krw": null,
+            "above_assumed_cost_krw": {
+              "500": 0,
+              "985": 0,
+              "2000": 0
+            }
           }
         },
         {
@@ -146,17 +216,28 @@
           "two_vs_one": {
             "positive_count": 4998,
             "median_all_krw": 6330.0,
-            "median_positive_krw": 6335.0
+            "median_positive_krw": 6335.0,
+            "above_assumed_cost_krw": {
+              "500": 4984,
+              "985": 4972,
+              "2000": 4811
+            }
           },
           "three_vs_two": {
             "positive_count": 0,
             "median_all_krw": 0.0,
-            "median_positive_krw": null
+            "median_positive_krw": null,
+            "above_assumed_cost_krw": {
+              "500": 0,
+              "985": 0,
+              "2000": 0
+            }
           }
         }
       ]
     }
   ],
+  "cost_thresholds": "985원은 추가 1km 유류비 약 151.44원과 5분 시간값 약 833.33원의 합을 반올림한 가정",
   "limitations": [
     "공통 상품 균등 추출이며 실제 구매 분포가 아님",
     "이동비·시간·재고·행사·회원 조건을 반영하지 않음",
