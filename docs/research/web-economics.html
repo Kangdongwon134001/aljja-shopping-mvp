@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>알짜 웹사업 손익 계산기</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f4ef;color:#192c26;font:15px/1.55 system-ui,sans-serif}
+main{max-width:1160px;margin:auto;padding:28px 18px 60px}h1,h2,h3,p{margin:0 0 12px}h1{font-size:clamp(26px,5vw,40px);letter-spacing:-.05em}
+header{margin-bottom:20px}.muted,small{color:#50625a}.layout{display:grid;grid-template-columns:minmax(300px, .9fr) minmax(340px,1.1fr);gap:16px;align-items:start}
+section,details{background:#fff;border:1px solid #d4ddd3;border-radius:14px;padding:16px;margin-bottom:12px}
+summary{font-weight:700;cursor:pointer}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}input,select,button{font:inherit;color:inherit}
+input,select{width:100%;padding:9px;border:1px solid #b8c8bc;border-radius:8px;background:#fff}
+button{cursor:pointer;background:#204d3b;color:white;border:0;padding:9px 13px;border-radius:8px}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:14px 0}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.card{background:#e6eee4;padding:12px;border-radius:10px;min-width:0}.card b{display:block;font-size:clamp(17px,2.5vw,26px);overflow-wrap:anywhere}
+.negative{color:#a13b27}.positive{color:#17613e}.row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #e1e7df;padding:7px 0}.row strong{text-align:right;white-space:nowrap}
+.total{font-weight:700;border-bottom:2px solid #9bad9d}.notice{background:#fff5d7;border:1px solid #e1c77c;padding:12px;border-radius:10px;margin:12px 0}
+@media(max-width:760px){.layout{display:flex;flex-direction:column}.layout>div{width:100%}main{padding:16px 10px}.fields{gap:8px}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>알짜 웹사업 손익 계산기</h1><p class="muted">웹 운영만 가정한 월별 손익과 초기 비용을 조정해 보세요. 모든 수요·전환·작업시간은 검증 전 가정입니다.</p></header>
+<div class="toolbar"><label>시나리오<select id="preset">
+<option value="base">기준 웹 광고·제휴</option><option value="none">광고 승인·제휴 없음</option>
+<option value="stores">점포 유료 기능 80곳</option><option value="direct">점포 클릭 광고</option>
+<option value="premium">소비자 유료 기능</option><option value="market">직접 결제 중개</option>
+<option value="b2b">법인 보고서 계약 5곳</option><option value="high">낙관적 웹 성장</option>
+<option value="lean">소규모 운영</option></select></label><button id="reset" type="button">선택값 초기화</button>
+<button id="csv" type="button">결과 CSV 저장</button></div>
+<div class="layout"><div>
+<details open><summary>방문과 광고</summary><div class="fields" id="traffic"></div></details>
+<details open><summary>제휴 구매</summary><div class="fields" id="affiliate"></div></details>
+<details open><summary>수익 방식</summary><label>운영 방식<select id="mode">
+<option value="network">광고·제휴</option><option value="stores">점포 구독</option><option value="direct">점포 클릭 광고</option>
+<option value="premium">소비자 구독</option><option value="market">결제 중개</option><option value="b2b">법인 보고서</option></select></label>
+<div class="fields" id="monetization"></div></details>
+<details open><summary>운영과 유치 비용</summary><div class="fields" id="operations"></div></details>
+<details><summary>인프라와 지도 비용</summary><div class="fields" id="infra"></div></details>
+<details><summary>초기 투입</summary><div class="fields" id="startup"></div></details>
+</div><div>
+<section aria-live="polite"><h2>월 운영 결과</h2><div class="cards" id="cards"></div><div class="notice" id="warning"></div><div id="breaks"></div></section>
+<section><h2>매출</h2><div id="revenue"></div></section>
+<section><h2>비용</h2><div id="costs"></div></section>
+<section><h2>운영 지표</h2><div id="metrics"></div></section>
+<section><h2>초기 투자와 회수</h2><div id="startupResult"></div></section>
+<section><h2>계산 범위</h2><p class="muted">운영손익에는 대표자 노동의 기회비용이 포함됩니다. 노동 제외 잔액은 세금·현금 지급 시점·외상·차입·초기 투자를 반영하지 않은 참고값입니다. 부가세 공제가 가능한 사업자를 가정하며 실제 계약과 세무에 따라 달라집니다.</p>
+<p class="muted">페이지 RPM은 광고가 표시되는 페이지 1,000회당 수익입니다. 화면 내부 클릭을 광고 페이지 조회로 자동 환산하지 않습니다. 지도와 클라우드는 공개 요금에 가정 사용량을 적용합니다.</p></section>
+</div></div>
+</main>
+<script id="economics-model">
+const defaults = {
+  mode:"network", mau:10000, sessions:4, pages:3, eligible:.65, rpm:500, adApproved:1,
+  clickRate:.05, conversion:.03, order:30000, commission:.03,
+  churn:.03, paidShare:1, cac:1000, hours:60, hourly:15000, extraHours:10,
+  supportRate:.04, supportMinutes:1, admin:120000, monitoring:80000, data:200000,
+  stores:80, storePrice:33000, storeHours:.25, storeChurn:.05, salesHours:2.5,
+  directStores:20, directShare:.25, localShare:.5, ctr:.01, cpc:500, cap:50000,
+  premiumRate:.01, premiumPrice:3300, premiumHours:.05,
+  marketRate:.1, marketValue:35000, marketFee:.05, cancel:.08, orderHours:.05,
+  clients:5, clientFee:500000, clientHours:5, clientSetupHours:10,
+  fx:1400, requests:8, cpu:7, reads:50, writes:2, storage:2, domain:22000,
+  pgRate:.034, pgAnnual:100000, pgSetup:200000, vat:.10,
+  map:"none", routeCalls:4, origins:4, destinations:5, devHours:200
+};
+function tierPrice(n, free, tiers) {
+  let total=0, prior=free;
+  for(const [upper,rate] of tiers) {
+    total+=Math.max(0,Math.min(n,upper)-prior)*rate;
+    prior=upper;
+  }
+  return total;
+}
+function cloud(x,n) {
+  const requests=n*x.sessions*x.requests, cpu=requests*x.cpu;
+  const reads=requests*x.reads, writes=requests*x.writes;
+  const usd=5+Math.max(0,requests-10000000)*.30/1e6
+    +Math.max(0,cpu-30000000)*.02/1e6+Math.max(0,reads-25000000000)*.001/1e6
+    +Math.max(0,writes-50000000)/1e6+Math.max(0,x.storage-5)*.75;
+  return {requests,cpu,reads,writes,usd,won:usd*x.fx};
+}
+function maps(x,n) {
+  const calls=n*x.sessions*x.routeCalls;
+  if(x.map==="naver") return {units:calls,won:Math.max(0,calls-60000)*5};
+  if(x.map==="google") {
+    const units=n*x.sessions*x.origins*x.destinations;
+    const usd=tierPrice(units,10000,[[100000,.005],[500000,.004],[1000000,.003],[5000000,.0015],[Infinity,.00038]]);
+    return {units,won:usd*x.fx};
+  }
+  return {units:0,won:0};
+}
+function calculate(x,n=x.mau) {
+  const c=cloud(x,n), m=maps(x,n), vat=1+x.vat;
+  const eligible=n*x.sessions*x.pages*x.eligible;
+  const networkPages=eligible*(x.mode==="direct"?1-x.directShare:1);
+  const ads=x.adApproved?networkPages*x.rpm/1000:0;
+  const orders=x.mode==="market"?0:n*x.clickRate*x.conversion;
+  const affiliate=orders*x.order*x.commission;
+  let extraRevenue=0, payment=0, support=0, sales=0, pg=false, extraMetric=0;
+  if(x.mode==="stores") {
+    pg=x.stores>0; extraRevenue=x.stores*x.storePrice/vat;
+    payment=x.stores*x.storePrice*x.pgRate; support=x.stores*x.storeHours*x.hourly;
+    sales=x.stores*x.storeChurn*x.salesHours*x.hourly;
+  } else if(x.mode==="direct") {
+    pg=x.directStores>0;
+    const clicks=eligible*x.directShare*x.localShare*x.ctr;
+    extraRevenue=Math.min(clicks*x.cpc,x.directStores*x.cap); extraMetric=x.cpc>0?extraRevenue/x.cpc:0;
+    payment=extraRevenue*vat*x.pgRate; support=x.directStores*x.storeHours*x.hourly;
+    sales=x.directStores*x.storeChurn*x.salesHours*x.hourly;
+  } else if(x.mode==="premium") {
+    const count=n*x.premiumRate; pg=count>0;
+    extraRevenue=count*x.premiumPrice/vat; payment=count*x.premiumPrice*x.pgRate;
+    support=count*x.premiumHours*x.hourly; extraMetric=count;
+  } else if(x.mode==="market") {
+    const orders=n*x.marketRate; pg=orders>0;
+    extraRevenue=orders*(1-x.cancel)*x.marketValue*x.marketFee;
+    payment=orders*x.marketValue*x.pgRate; support=orders*x.orderHours*x.hourly; extraMetric=orders;
+  } else if(x.mode==="b2b") {
+    extraRevenue=x.clients*x.clientFee; support=x.clients*x.clientHours*x.hourly;
+  }
+  const opsHours=x.hours+Math.max(0,n-10000)/10000*x.extraHours;
+  const ops=opsHours*x.hourly, userSupport=n*x.supportRate*x.supportMinutes/60*x.hourly;
+  const acquisition=n*x.churn*x.paidShare*x.cac;
+  const costs={cloud:c.won,domain:x.domain/12,monitoring:x.monitoring,admin:x.admin,data:x.data,
+    maps:m.won,operations:ops,userSupport,acquisition,pgAnnual:pg?x.pgAnnual/12:0,payment,support,sales};
+  const revenues={ads,affiliate,extraRevenue};
+  const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
+  const revenue=sum(revenues), cost=sum(costs), labor=ops+userSupport+support+sales;
+  const upfront=x.devHours*x.hourly+n*x.paidShare*x.cac+
+    (x.mode==="stores"?x.stores*x.salesHours*x.hourly:x.mode==="direct"?x.directStores*x.salesHours*x.hourly:
+      x.mode==="b2b"?x.clients*x.clientSetupHours*x.hourly:0)+(pg?x.pgSetup:0);
+  return {revenue,cost,profit:revenue-cost,withoutOwnerLabor:revenue-cost+labor,labor,
+    revenues,costs,upfront,payback:revenue>cost?upfront/(revenue-cost):null,
+    eligible,networkPages,orders,extraMetric,opsHours,cloud:c,maps:m,acquisition};
+}
+function trafficBreakEven(x,limit=10000000) {
+  const points=[0,1,10000,limit], r=x.sessions*x.requests;
+  function add(v){if(Number.isFinite(v)&&v>0&&v<limit){points.push(Math.floor(v),Math.ceil(v));}}
+  if(r>0){add(10000000/r);add(30000000/(r*x.cpu));add(25000000000/(r*x.reads));add(50000000/(r*x.writes));}
+  if(x.map==="naver") add(60000/(x.sessions*x.routeCalls));
+  if(x.map==="google") for(const t of [10000,100000,500000,1000000,5000000]) add(t/(x.sessions*x.origins*x.destinations));
+  if(x.mode==="direct") add(x.directStores*x.cap/(x.sessions*x.pages*x.eligible*x.directShare*x.localShare*x.ctr*x.cpc));
+  const p=[...new Set(points)].sort((a,b)=>a-b);
+  if(calculate(x,0).profit>=0) return 0;
+  for(let i=1;i<p.length;i++){
+    if(calculate(x,p[i]).profit<0) continue;
+    let lo=p[i-1],hi=p[i];
+    while(hi-lo>1){const mid=Math.floor((lo+hi)/2);if(calculate(x,mid).profit>=0)hi=mid;else lo=mid;}
+    return hi;
+  }
+  return null;
+}
+function storeBreakEven(x) {
+  const base=calculate({...x,mode:"network"}).profit;
+  const contribution=x.storePrice/(1+x.vat)-x.storePrice*x.pgRate-x.storeHours*x.hourly-x.storeChurn*x.salesHours*x.hourly;
+  return base>=0?0:contribution>0?Math.ceil((-base+x.pgAnnual/12)/contribution):null;
+}
+globalThis.AljaEconomics={defaults,calculate,trafficBreakEven,storeBreakEven,cloud,maps};
+</script>
+<script>
+const E=globalThis.AljaEconomics;
+const presets={
+  base:{},none:{adApproved:0,clickRate:0},stores:{mode:"stores"},direct:{mode:"direct"},
+  premium:{mode:"premium"},market:{mode:"market"},b2b:{mode:"b2b"},
+  high:{sessions:6,pages:5,eligible:.8,rpm:1500,clickRate:.1,conversion:.04,order:35000,churn:.01},
+  lean:{mau:1000,hours:4,extraHours:10,admin:30000,monitoring:0,data:0,paidShare:0}
+};
+const specs={
+  traffic:[["mau","월 활성 이용자"],["sessions","1인 월 방문 횟수"],["pages","방문당 페이지 수"],["eligible","광고 대상 비율 %",1,100],
+    ["rpm","페이지 RPM 원"],["adApproved","광고 승인·노출 1 또는 0"]],
+  affiliate:[["clickRate","월 제휴 클릭 이용자 %",1,100],["conversion","클릭 후 인정 구매 %",1,100],["order","인정 객단가 원"],["commission","수수료 %",1,100]],
+  monetization:[["stores","유료 점포 수"],["storePrice","점포 월 결제액 원"],["storeHours","점포 월 지원시간"],["storeChurn","점포 월 이탈 %",1,100],
+    ["salesHours","점포 신규 영업시간"],["directStores","광고 점포 수"],["directShare","광고 지면 배정 %",1,100],["localShare","지역 일치 비율 %",1,100],
+    ["ctr","클릭률 %",1,100],["cpc","클릭당 원"],["cap","점포 월 예산 원"],["premiumRate","유료 이용자 %",1,100],
+    ["premiumPrice","소비자 월 결제액 원"],["premiumHours","유료 이용자 지원시간"],["marketRate","1인 월 결제 건수"],
+    ["marketValue","중개 객단가 원"],["marketFee","중개 수수료 %",1,100],["cancel","취소율 %",1,100],["orderHours","주문당 지원시간"],
+    ["clients","법인 고객 수"],["clientFee","법인 월 계약액 원"],["clientHours","법인 월 지원·영업시간"],["clientSetupHours","법인 초기 영업시간"]],
+  operations:[["hours","기본 운영시간"],["hourly","시간당 원"],["extraHours","1만 명 증가당 추가시간"],
+    ["supportRate","1인 월 문의율 %",1,100],["supportMinutes","문의당 분"],["churn","이용자 월 이탈 %",1,100],
+    ["paidShare","유료 유치 비율 %",1,100],["cac","유료 활성 이용자당 원"],["admin","관리비 월 원"],
+    ["monitoring","백업·도구 월 원"],["data","데이터 계약·조사 월 원"]],
+  infra:[["fx","달러 환산 원"],["requests","방문당 서버 요청"],["cpu","요청당 CPU ms"],["reads","요청당 DB 읽은 행"],
+    ["writes","요청당 DB 쓴 행"],["storage","DB GB"],["domain","도메인 연간 원"],["map","지도 API","map"],
+    ["routeCalls","방문당 네이버 요청"],["origins","구글 행렬 출발지"],["destinations","구글 행렬 목적지"],
+    ["pgRate","PG 수수료 %",1,100],["vat","부가세 %",1,100],["pgAnnual","PG 연관리비 원"],["pgSetup","PG 가입비 원"]],
+  startup:[["devHours","초기 개발시간"]]
+};
+let state={...E.defaults};
+for(const [group,fields] of Object.entries(specs)){
+  const parent=document.getElementById(group);
+  for(const [key,title,kind,scale] of fields){
+    const label=document.createElement("label");label.append(title);
+    const input=document.createElement(kind==="map"?"select":"input");
+    if(kind==="map"){for(const [v,t] of [["none","없음·로컬 도로망"],["naver","네이버 Directions 5"],["google","구글 행렬 Essentials"]]){
+      const o=document.createElement("option");o.value=v;o.textContent=t;input.append(o);
+    }}else{input.type="number";input.min="0";input.step="any";if(scale)input.max="100";if(key==="adApproved")input.max="1";}
+    input.dataset.key=key; input.addEventListener("input",()=>{
+      state[key]=kind==="map"?input.value:Math.max(0,Math.min(scale||((key==="adApproved")?1:1e15),Number(input.value)||0))/(scale||1);
+      render();
+    }); label.append(input);parent.append(label);
+  }
+}
+const money=n=>Math.round(n).toLocaleString("ko-KR")+"원";
+const number=n=>Math.round(n).toLocaleString("ko-KR");
+const labels={ads:"웹 광고",affiliate:"제휴",extraRevenue:"선택 수익",cloud:"클라우드",domain:"도메인 월 환산",
+  monitoring:"백업·도구",admin:"관리",data:"데이터",maps:"지도 API",operations:"기본·확장 운영 노동",
+  userSupport:"이용자 문의 노동",acquisition:"이용자 유치",pgAnnual:"PG 연관리비 월 환산",
+  payment:"PG 결제 수수료",support:"점포·구독·주문 지원 노동",sales:"이탈 점포 재유치 노동"};
+function rows(id,items){const el=document.getElementById(id);el.replaceChildren();for(const [k,v] of items){
+  const row=document.createElement("div");row.className="row";const a=document.createElement("span"),b=document.createElement("strong");
+  a.textContent=k;b.textContent=v;row.append(a,b);el.append(row);
+}}
+function sync(){document.querySelectorAll("[data-key]").forEach(el=>{const k=el.dataset.key;const scale=specs&&Object.values(specs).flat().find(f=>f[0]===k)?.[3]||1;
+  el.value=typeof state[k]==="number"?Number((state[k]*scale).toFixed(6)):state[k];});document.getElementById("mode").value=state.mode;}
+function showModeFields(){
+  const groups={network:[],stores:["stores","storePrice","storeHours","storeChurn","salesHours"],
+    direct:["directStores","directShare","localShare","ctr","cpc","cap","storeHours","storeChurn","salesHours"],
+    premium:["premiumRate","premiumPrice","premiumHours"],market:["marketRate","marketValue","marketFee","cancel","orderHours"],
+    b2b:["clients","clientFee","clientHours","clientSetupHours"]};
+  document.querySelectorAll("#monetization [data-key]").forEach(el=>{el.parentElement.hidden=!groups[state.mode].includes(el.dataset.key);
+    el.parentElement.style.display=el.parentElement.hidden?"none":"flex";});
+}
+function render(){
+  showModeFields();
+  const r=E.calculate(state), be=E.trafficBreakEven(state), stores=state.mode==="stores"?E.storeBreakEven(state):null;
+  const cards=document.getElementById("cards");cards.replaceChildren();
+  for(const [title,value,cls] of [["월 매출",money(r.revenue),""],["월 비용",money(r.cost),""],
+    ["월 운영손익",money(r.profit),r.profit>=0?"positive":"negative"],["대표 노동 제외",money(r.withoutOwnerLabor),r.withoutOwnerLabor>=0?"positive":"negative"]]){
+    const d=document.createElement("div");d.className="card";const s=document.createElement("span"),b=document.createElement("b");
+    s.textContent=title;b.textContent=value;b.className=cls;d.append(s,b);cards.append(d);
+  }
+  document.getElementById("warning").textContent=r.profit>=0?"입력 조건에서 월 운영손익이 양수입니다. 실제 계약과 이용자 자료로 확인하세요.":"현재 입력 조건에서 월 운영손익이 음수입니다. 비용과 유입 조건을 점검하세요.";
+  rows("breaks",[["최초 비음수 MAU",be===null?"1천만 명까지 없음":number(be)+"명"],
+    ...(state.mode==="stores"?[["필요 유료 점포",stores===null?"공헌액 부족":number(stores)+"곳"]]:[])]);
+  rows("revenue",Object.entries(r.revenues).map(([k,v])=>[labels[k],money(v)]));
+  rows("costs",Object.entries(r.costs).map(([k,v])=>[labels[k],money(v)]));
+  rows("metrics",[["광고 대상 페이지",number(r.eligible)+"회"],["네트워크 광고 대상",number(r.networkPages)+"회"],
+    ["인정 제휴 주문 기대",r.orders.toFixed(2)+"건"],["총 노동", (r.labor/(state.hourly||1)).toFixed(1)+"시간"],
+    ["클라우드",r.cloud.usd.toFixed(2)+" USD"],["서버 요청",number(r.cloud.requests)],["DB 읽기 행",number(r.cloud.reads)],
+    ["지도 과금 단위",number(r.maps.units)],["월 유치비",money(r.acquisition)]]);
+  rows("startupResult",[["초기 경제적 투입",money(r.upfront)],["단순 회수기간",r.payback===null?"회수 불가":r.payback.toFixed(1)+"개월"]]);
+}
+function load(){state={...E.defaults,...presets[document.getElementById("preset").value]};sync();render();}
+document.getElementById("preset").addEventListener("change",load);document.getElementById("reset").addEventListener("click",load);
+document.getElementById("mode").addEventListener("change",e=>{state.mode=e.target.value;render();});
+document.getElementById("csv").addEventListener("click",()=>{
+  const r=E.calculate(state), lines=[["항목","값"],...Object.entries(state),["월 매출",r.revenue],["월 비용",r.cost],
+    ["월 손익",r.profit],["초기 투입",r.upfront],...Object.entries(r.revenues),...Object.entries(r.costs)];
+  const csv="\ufeff"+lines.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\n");
+  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="aljja-web-economics.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+load();
+</script>
+</body>
+</html>

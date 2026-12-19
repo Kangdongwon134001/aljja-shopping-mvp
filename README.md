@@ -77,4 +77,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-generated-pack
 
 [손익 개선 조사](docs/research/positive-margin-review.md)에 점포 유료 기능의 조건부 손익, 공개 요금 자료, 민감도와 검증 순서를 정리했다. [계산 코드](docs/research/profitability_model.py)는 Python으로 실행할 수 있다.
 
+[웹 전용 사업성 조사](docs/research/web-business-review.md)는 웹 광고·제휴·점포 구독·결제 중개와 운영비를 비교한다. [웹 손익 계산기](docs/research/web-economics.html)에서 가정을 바꾸고 CSV로 저장할 수 있다. 실측값과 계약 전 가정은 조사 문서에서 구분한다.
+
 [유사 서비스 심층 비교](docs/research/competitor-review.md)에 실제 웹 화면 확인 결과와 알짜의 검증 과제를 정리했다. [131개 공개 설명 비교표](docs/research/competitor-catalog.md)는 기능별로 분류했으며 판매자 표기와 법인 수를 구분한다.
