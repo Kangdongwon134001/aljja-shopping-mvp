@@ -23,6 +23,8 @@
 5. 조사 대상의 링크 접근 상태를 별도로 확인한다. [링크 점검](global-source-link-check.csv)에서 104개 중 96개가 HTTP 200을 반환했다. 나머지 8개는 응답 거부, 오류 또는 연결 실패로 기록했다. HTTP 성공도 기능 작동을 보장하지 않는다.
 6. 공개 화면은 입력, 결과, 제약을 나눠 살핀다. 회원가입과 결제 없이 가능한 흐름만 시험한다. 현장 재고와 결제 가격의 일치 여부는 별도 검증 항목으로 남긴다.
 
+7. Android 전용 사례는 현지어 웹 검색으로 보완했다. [Android 조사](global-android-review.md)에 검색 묶음, 후보 96개, 검토 기록 18개와 비교 방법을 정리했다. 플랫폼 간 중복 가능성이 있어 기존 근거표 수와 합산하지 않는다.
+
 ## 비교표 작성 규칙
 
 | 항목 | 표기 |
@@ -49,6 +51,7 @@ python scripts/validate_global_evidence.py
 python scripts/check_global_source_links.py
 python scripts/check_store_followup.py
 python scripts/audit_global_store_versions.py
+python scripts/validate_android_research.py
 ```
 
 공개 화면 시험은 Playwright 브라우저가 설치된 환경에서 `node scripts/check_public_flows.mjs`로 반복할 수 있다. 로그인이나 결제는 수행하지 않는다. 결과는 로컬의 `.local/global-research/public-flows.json`에 남는다.
