@@ -1,0 +1,62 @@
+id	market	service	group	source_type	explicit_features	observed_claim	aljja_test	url
+KR01	KR	N 마트모아	D	STORE	P,B,S	현재 목록의 버전 기록에서 1.0.1의 장보기 분할 안내를 확인했다	기준일 이후 버전의 동선 기능은 별도로 검증한다	https://apps.apple.com/kr/app/n-%EB%A7%88%ED%8A%B8%EB%AA%A8%EC%95%84-%EB%8F%99%EB%84%A4-%EB%A7%88%ED%8A%B8-%EA%B0%80%EA%B2%A9-%EB%B9%84%EA%B5%90/id6838124060
+KR02	KR	마트고	D	STORE	P,B,S	식당용 식재료 가격과 매장 조합을 안내한다	가정용과 사업자용 사용 목적을 구분한다	https://apps.apple.com/kr/app/id6799670724
+KR03	KR	우물	D	OPERATOR	P,B,R	사전 예약 화면에서 식재료 목록의 매장별 합계와 경로를 소개한다	출시 상태와 실시간 표기 근거를 검증한다	https://www.woomul.site/
+KR04	KR	동네마트	C	OPERATOR	P,B,R,T	지역 행사와 목록 및 이동 동선을 소개한다	행사 유효 기간과 방문 동선을 대조한다	https://dongnemart.com/?m=open
+KR05	KR	프라이스티커	D	OPERATOR	P,B,T,U	참가격 조사값으로 판매점별 합계와 누락을 표시한다	누락 상품을 제외한 값이 최저로 보이지 않게 한다	https://priceticker.kr/basket
+KR06	KR	참가격	P	PUBLIC	P,B,T	격주 조사한 생필품 가격과 장바구니 비교를 제공한다	조사일과 실제 결제가 차이를 표시한다	https://m.price.go.kr/tprice/portal/pricenewsandtpriceintro/tpriceintro/getPriceIntro.do
+KR07	KR	알뜰하게 장볼지도	P	PUBLIC	P	농식품부가 위치 기반 인근 점포 신선 농축산물 가격 안내를 소개한다	신선식품 범위와 자료 갱신 방식을 구분한다	https://www.mafra.go.kr/bbs/home/797/579252/artclView.do
+KR08	KR	식봄	C	OPERATOR	P,M	식자재 사업자 거래에서 규격을 맞춘 가격 비교를 소개한다	사업자 구매와 소비자 장보기의 거래 조건을 구분한다	https://m.cjfreshway.com/newsroom/pr/view.do?pageNum=1&seq=3623
+US01	US	Grocery Routes	D	OPERATOR	P,B,S,R	한 곳부터 세 곳까지 목록 가격과 추가 방문 가치를 비교한다	추가 비용과 누락 상품 처리 규칙을 같은 입력으로 검증한다	https://www.groceryroutes.com/grocery-list-optimizer/
+US02	US	CartLens	D	OPERATOR	P,B,S,R,T	영수증과 추정 가격을 구분하고 이동비를 포함한 경로를 안내한다	영수증 표본과 추정값 구분을 화면에서 검증한다	https://www.cartlens.co/features/price-comparison
+US03	US	GoPantri	D	STORE	P,B,S,R	두 매장 가격과 추가 이동 비용을 고려한 장보기 계획을 설명한다	주차와 추가 시간 가정을 변경해 결과를 비교한다	https://apps.apple.com/us/app/gopantri/id6787462276
+US04	US,CA	Flipp	C	OPERATOR	P,B,T	지역 전단과 쿠폰을 목록에 담고 공유한다	행사 조건과 유효 기간을 장바구니에 연결한다	https://flipp.com/en-us/home
+GL01	GLOBAL	ShopSavvy	C	STORE	P,T,U,I	바코드 가격과 이력 및 제공되는 재고를 안내한다	재고 미제공과 품절을 구별한다	https://apps.apple.com/tw/app/id338828953
+CA01	CA	reebee	C	STORE	P,B,T	지역 전단 검색과 장보기 목록을 안내한다	전단 가격과 상시 판매가를 구분한다	https://play.google.com/store/apps/details?id=com.reebee.reebee
+GB01	GB	Trolley	D	OPERATOR	P,B,T,U	목록의 저렴한 슈퍼마켓과 가격 변화 알림을 안내한다	가격 이력과 구매 시점 차이를 점검한다	https://www.trolley.co.uk/about
+GB02	GB	CompareTheTrolley	D	OPERATOR	P,B	목록 전체의 슈퍼마켓 합계를 비교한다고 안내한다	완전한 장바구니만 비교하는지 확인한다	https://www.comparethetrolley.co.uk/
+FR01	FR	Qui est le moins cher	C	OPERATOR	P,M	E.Leclerc가 지역 내 자사와 경쟁 점포의 가격 비교 및 조사 방법을 공개한다	운영 주체와 비교 표본 선정 기준을 명시한다	https://www.quiestlemoinscher.leclerc/
+FR02	FR	KOSTO	D	STORE	P,B	앱 등록 설명에서 여러 체인의 같은 장바구니 비교를 안내한다	상품과 지점별 조사일의 제공 여부를 확인한다	https://apps.apple.com/fr/app/kosto-liste-de-courses-menu/id6813034116
+FR03	FR	PanierPrix	D	OPERATOR	P,B,T,M	매장 조사일과 위치 유무에 따른 가격 범위를 안내한다	위치 미입력과 지점 자료 부족을 구분한다	https://panierprix.fr/
+FR04	FR	Souasou	C	OPERATOR	P,R	온라인 가격과 이동비 비교를 소개한다	배송·온라인과 실제 방문 경로 비용을 구분한다	https://souasou.fr/
+DE01	DE	marktguru	C	OPERATOR	P,B,T	지역 전단과 목록 및 일부 가격의 수집일을 안내한다	최근 가격의 허용 기간을 실험한다	https://info.marktguru.de/faq
+DE02	DE	kaufDA	C	OPERATOR	P,B,T	지역 전단과 공유 장보기 목록 및 지점 정보를 안내한다	지점 선택과 목록 공유의 필요성을 검증한다	https://www.kaufda.de/Mobile
+IT01	IT	DoveConviene	C	OPERATOR	P,T	주변 매장 전단과 행사 정보를 안내한다	행사 가격의 지역 조건을 확인한다	https://www.doveconviene.it/app
+IT02	IT	Prezzi in Vista	C	OPERATOR	P,T,M	전단의 현재가와 이전 가격 비교를 안내한다	할인 기준가와 조사일을 함께 표시한다	https://www.prezzinvista.it/app/
+ES01	ES	OCU 비교 도구	D	OPERATOR	P,B,T	온라인 장바구니 합계와 배송비를 비교하는 도구를 소개한다	온라인 배송비와 오프라인 이동비를 구분한다	https://www.ocu.org/consumo-familia/supermercados/consejos/como-usar-el-comparador-de-cesta-online
+NL01	NL	De Supermarkt Vergelijker	D	OPERATOR	P,B	목록을 추가해 저렴한 슈퍼마켓을 찾는다고 안내한다	목록 합계의 누락 규칙을 확인한다	https://www.desupermarktvergelijker.nl/
+NL02	NL	Btrkoop	D	OPERATOR	P,B	자신의 장보기 목록을 슈퍼마켓별로 비교한다고 안내한다	상품 규격별 가격 환산을 검증한다	https://beterkoop.nl/prijsvergelijking
+NL03	NL	Allesupers	D	OPERATOR	P,B,S,M	동일·유사 상품 선택과 두 매장 분할을 안내한다	동일 상품과 대체 상품의 결과를 분리한다	https://allesupers.nl/
+NL04	NL	Supertje	D	OPERATOR	P,B,S,M	목록에 대한 매장 조합과 단위가격 비교를 안내한다	포장 단위와 실제 구매 수량을 함께 계산한다	https://supertje.nl/
+NL05	NL	Mandje	D	OPERATOR	P,B,T,U	목록 가격 비교와 이력 및 알림을 안내한다	가격 이력의 지점 범위를 표시한다	https://mijnmandje.nl/
+SE01	SE	Matpriskollen	C	OPERATOR	P,B,T	지역 행사 검색과 상품 추적 및 목록을 안내한다	행사 관측과 상시 가격을 분리한다	https://matpriskollen.se/allmanna-villkor-matpriskollen
+SE02	SE	Matspar	D	OPERATOR	P,B,F	온라인 장보기 목록에 배송비를 합산해 비교한다	배송비와 방문비를 혼합하지 않는다	https://www.matspar.se/faq
+NO01	NO	handle.no	C	OPERATOR	P,B	식료품 체인 가격과 행사 및 목록을 안내한다	체인 평균과 개별 지점 가격을 구분한다	https://handle.no/
+DK01	DK	eTilbudsavis	C	REGULATOR	P,B,T	경쟁당국 문서가 디지털 전단과 장보기 계획 서비스를 언급한다	문서 시점과 현재 서비스 상태를 별도로 확인한다	https://kfst.dk/media/b3rnkvun/20200630-fk-distributions-vilk%C3%A5r-om-koblingssalg_feb2021-final-a.pdf
+JP01	JP	トクバイ	C	OPERATOR	P,T	지역 점포 특매와 전단 정보를 안내한다	전단 유효 기간과 매장별 적용 범위를 확인한다	https://tokubai.co.jp/
+JP02	JP	クラシルチラシ	C	OPERATOR	P,T	전국 점포의 전단과 세일 정보를 안내한다	행사 카드와 출처를 연결한다	https://chirashi.kurashiru.com/
+HK01	HK	Online Price Watch	P	PUBLIC	P,T,M	소비자위원회가 소매 상품 가격과 할인을 비교하는 도구를 제공한다	규격과 프로모션 조건을 구분한다	https://www.consumer.org.hk/en/price-comparison-tools
+TW01	TW	物價資訊看板平台	P	PUBLIC	P,T	전자영수증 기반 소매 가격의 지역별 표본을 안내한다	표본 가격의 범위와 지점 대표성을 표시한다	https://price.ndc.gov.tw/q/zh_tw/consult
+TW02	TW	Flait	D	OPERATOR	P,B,S,R	장바구니 분할과 경로를 소개하며 체인 비교는 지역별 출시 중이라고 안내한다	지역별 실제 지원 범위를 확인한다	https://flait.ai/zh-tw/features/shop/
+IL01	IL	Chipo	D	STORE	P,B,I,M	지점별 목록 합계와 제공되는 상품 가용성을 안내한다	가용성 데이터의 미확인 상태를 검증한다	https://play.google.com/store/apps/details?id=il.co.chipo.app
+IN01	IN	Smartprix Grocery	D	OPERATOR	P,B,I	퀵커머스 위치별 상품과 장바구니 비교를 소개한다	배송형 총액과 방문형 총액을 구분한다	https://www.smartprix.com/grocery
+IN02	IN	Rozmo	C	OPERATOR	P,M	여러 퀵커머스에서 동일 제품과 포장 규격을 비교한다고 안내한다	규격 매칭 실패 사례를 수집한다	https://rozmo.in/grocery-price-compare/
+IN03	IN	PriceBasket	C	OPERATOR	P,T	여러 온라인 장보기 판매처의 가격 비교를 소개한다	가격 갱신 시각과 위치 조건을 검증한다	https://pricebasket.in/
+SG01	SG	Price Kaki	P	PUBLIC	P,T	싱가포르 소비자협회가 생활필수품과 식음 가격 비교 앱을 운영한다고 안내한다	품목 범위와 공공 운영 형태를 확인한다	https://www.case.org.sg/media_centre/case-launches-price-kaki-nationwide-to-empower-consumers-to-make-informed-purchasing-decisions/
+MY01	MY	PriceCatcher	P	PUBLIC	P,T,R	말레이시아 정부가 위치별 가격과 매장 길찾기를 안내한다	길찾기와 구매 총비용 최적화를 구분한다	https://pricecatcher.kpdn.gov.my/portal
+ID01	ID	PIHPS	P	PUBLIC	P,T	인도네시아 중앙은행이 주요 식품 가격 표본을 지역별로 제공한다	지역 평균과 개별 점포 판매가를 분리한다	https://www.bi.go.id/Hargapangan/Website
+SA01	SA	Fustog	D	STORE	P,B,T	사우디 매장별 목록 총액과 가격 알림을 안내한다	알림 시점과 가격 근거를 점검한다	https://apps.apple.com/sa/app/id1525993685
+SA02	SA	Muwazin	C	OPERATOR	P	사우디 여러 체인의 동일 상품 가격을 비교한다고 안내한다	동일 상품 기준을 검증한다	https://muwazin.me/en/
+AE01	AE	D4D Online	C	OPERATOR	P,T	중동 지역의 슈퍼마켓 판촉 전단을 제공한다	지역별 행사 조건을 기록한다	https://d4d.app/
+AU01	AU	Frugl	D	STORE	P,B,U	앱 등록 설명과 경쟁당국 자료에 슈퍼마켓별 목록 가격과 단위가격이 소개된다	현재 스토어 제공 여부와 규격별 합계 비교를 확인한다	https://apps.apple.com/au/app/frugl-grocery-price-comparison/id1496295329
+AU02	AU	WiseList	D	OPERATOR	P,B,S,M	한 매장 구매와 분할 구매 목록 비교를 안내한다	분할로 인한 절약이 없을 때 한 곳을 선택한다	https://www.wiselist.app/grocery-shopping/
+AU03	AU	Half Price Grocery	C	STORE	P,T	주간 반값 행사와 가격 비교를 안내한다	할인 표기와 비교 기준 가격을 분리한다	https://apps.apple.com/au/app/id6745823995
+AU04	AU	Save On Groceries	C	STORE	P,T,U	가격 추적과 할인 알림을 안내한다	알림을 가격 출처와 연결한다	https://apps.apple.com/au/app/id6504844289
+NZ01	NZ	Grocer	D	OPERATOR	P,B,T,U	상품 가격 검색과 목록 및 유료 이력 범위를 안내한다	무료 기능과 유료 기능의 경계를 비교한다	https://grocer.nz/pro
+NZ02	NZ	Grosave	D	OPERATOR	P,B,S,T,M	매장별 목록과 분할 및 대체 브랜드 선택을 안내한다	온라인 가격과 현장 판매가의 차이를 표시한다	https://grosave.co.nz/about
+NZ03	NZ	PricePulse NZ	D	OPERATOR	P,B	여러 온라인 슈퍼마켓의 장바구니 합계를 안내한다	온라인 장바구니와 오프라인 선택을 구분한다	https://www.pricepulse.co.nz/
+BR01	BR	Menor Preço Nota Paraná	P	PUBLIC	P,T,B	전자세금계산서 기반 주변 가격 검색과 목록을 안내한다	영수증 수집 시점과 표본 공백을 표시한다	https://www.notaparana.pr.gov.br/Pagina/Aplicativo-Menor-Preco
+MX01	MX	Quién es Quién en los Precios	P	PUBLIC	P,T	PROFECO가 생활필수품의 가격과 과거 자료를 제공한다	수집 방식과 비교 기간을 기록한다	https://qqp.profeco.gob.mx/
+CL01	CL	SERNAC Cotizador	P	PUBLIC	P,T,I	온라인 판매점 가격 비교와 별도 재고 확인을 안내한다	가격 갱신 주기와 재고 미확인을 분리한다	https://www.sernac.cl/app/cotizador-precios/cotizador_alimentos
+ZA01	ZA	Grocify	D	OPERATOR	P,B,T,M	여러 유통사의 상품과 장바구니 합계를 안내한다	지점 적용과 갱신 표시를 검증한다	https://web.grocifyapp.co.za/
+ZA02	ZA	Troli	D	OPERATOR	P,B	남아프리카 장보기 가격과 목록 비교를 소개한다	상품 일치율과 매장별 누락을 확인한다	https://www.troli.co.za/about

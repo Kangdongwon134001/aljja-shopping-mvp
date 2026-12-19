@@ -1,0 +1,13 @@
+{
+  "planned_queries": 147,
+  "storefronts_planned": 49,
+  "queries_recorded": 147,
+  "queries_ok": 147,
+  "queries_failed": 0,
+  "storefronts_ok": 49,
+  "unique_app_candidates": 666,
+  "discovered_before_date_filter": 967,
+  "excluded_by_version_date": 301,
+  "reference_date": "2026-12-06",
+  "returned_before_filter": 3881
+}

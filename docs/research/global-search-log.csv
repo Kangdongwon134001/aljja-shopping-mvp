@@ -1,0 +1,148 @@
+﻿storefront,query,status,returned,candidates,observed_utc,source_url
+us,grocery price comparison,ok,45,41,2026-12-19T21:34:18+00:00,https://itunes.apple.com/search?term=grocery+price+comparison&country=us&entity=software&limit=50
+us,grocery shopping list compare stores,ok,45,42,2026-12-19T21:34:22+00:00,https://itunes.apple.com/search?term=grocery+shopping+list+compare+stores&country=us&entity=software&limit=50
+us,supermarket weekly flyers,ok,48,44,2026-12-19T21:34:27+00:00,https://itunes.apple.com/search?term=supermarket+weekly+flyers&country=us&entity=software&limit=50
+gb,grocery price comparison,ok,46,37,2026-12-19T21:34:31+00:00,https://itunes.apple.com/search?term=grocery+price+comparison&country=gb&entity=software&limit=50
+gb,grocery shopping list compare stores,ok,46,42,2026-12-19T21:34:35+00:00,https://itunes.apple.com/search?term=grocery+shopping+list+compare+stores&country=gb&entity=software&limit=50
+gb,supermarket weekly flyers,ok,42,33,2026-12-19T21:34:40+00:00,https://itunes.apple.com/search?term=supermarket+weekly+flyers&country=gb&entity=software&limit=50
+ca,grocery price comparison,ok,48,46,2026-12-19T21:34:44+00:00,https://itunes.apple.com/search?term=grocery+price+comparison&country=ca&entity=software&limit=50
+ca,grocery shopping list compare stores,ok,45,41,2026-12-19T21:34:48+00:00,https://itunes.apple.com/search?term=grocery+shopping+list+compare+stores&country=ca&entity=software&limit=50
+ca,supermarket weekly flyers,ok,42,35,2026-12-19T21:34:53+00:00,https://itunes.apple.com/search?term=supermarket+weekly+flyers&country=ca&entity=software&limit=50
+au,grocery price comparison,ok,47,44,2026-12-19T21:34:57+00:00,https://itunes.apple.com/search?term=grocery+price+comparison&country=au&entity=software&limit=50
+au,grocery shopping list compare stores,ok,46,42,2026-12-19T21:35:02+00:00,https://itunes.apple.com/search?term=grocery+shopping+list+compare+stores&country=au&entity=software&limit=50
+au,supermarket weekly flyers,ok,43,38,2026-12-19T21:35:06+00:00,https://itunes.apple.com/search?term=supermarket+weekly+flyers&country=au&entity=software&limit=50
+nz,grocery price comparison,ok,47,43,2026-12-19T21:35:11+00:00,https://itunes.apple.com/search?term=grocery+price+comparison&country=nz&entity=software&limit=50
+nz,grocery shopping list compare stores,ok,46,44,2026-12-19T21:35:15+00:00,https://itunes.apple.com/search?term=grocery+shopping+list+compare+stores&country=nz&entity=software&limit=50
+nz,supermarket weekly flyers,ok,32,27,2026-12-19T21:35:19+00:00,https://itunes.apple.com/search?term=supermarket+weekly+flyers&country=nz&entity=software&limit=50
+ie,grocery price comparison,ok,38,29,2026-12-19T21:35:24+00:00,https://itunes.apple.com/search?term=grocery+price+comparison&country=ie&entity=software&limit=50
+ie,grocery shopping list compare stores,ok,45,43,2026-12-19T21:35:28+00:00,https://itunes.apple.com/search?term=grocery+shopping+list+compare+stores&country=ie&entity=software&limit=50
+ie,supermarket weekly flyers,ok,42,35,2026-12-19T21:35:32+00:00,https://itunes.apple.com/search?term=supermarket+weekly+flyers&country=ie&entity=software&limit=50
+in,grocery price comparison,ok,49,38,2026-12-19T21:35:37+00:00,https://itunes.apple.com/search?term=grocery+price+comparison&country=in&entity=software&limit=50
+in,grocery shopping list compare stores,ok,45,35,2026-12-19T21:35:41+00:00,https://itunes.apple.com/search?term=grocery+shopping+list+compare+stores&country=in&entity=software&limit=50
+in,supermarket weekly flyers,ok,6,6,2026-12-19T21:35:46+00:00,https://itunes.apple.com/search?term=supermarket+weekly+flyers&country=in&entity=software&limit=50
+za,grocery price comparison,ok,47,41,2026-12-19T21:35:49+00:00,https://itunes.apple.com/search?term=grocery+price+comparison&country=za&entity=software&limit=50
+za,grocery shopping list compare stores,ok,46,44,2026-12-19T21:35:54+00:00,https://itunes.apple.com/search?term=grocery+shopping+list+compare+stores&country=za&entity=software&limit=50
+za,supermarket weekly flyers,ok,37,31,2026-12-19T21:35:58+00:00,https://itunes.apple.com/search?term=supermarket+weekly+flyers&country=za&entity=software&limit=50
+ng,grocery price comparison,ok,47,29,2026-12-19T21:36:03+00:00,https://itunes.apple.com/search?term=grocery+price+comparison&country=ng&entity=software&limit=50
+ng,grocery shopping list compare stores,ok,41,31,2026-12-19T21:36:07+00:00,https://itunes.apple.com/search?term=grocery+shopping+list+compare+stores&country=ng&entity=software&limit=50
+ng,supermarket weekly flyers,ok,5,5,2026-12-19T21:36:11+00:00,https://itunes.apple.com/search?term=supermarket+weekly+flyers&country=ng&entity=software&limit=50
+ke,grocery price comparison,ok,46,29,2026-12-19T21:36:15+00:00,https://itunes.apple.com/search?term=grocery+price+comparison&country=ke&entity=software&limit=50
+ke,grocery shopping list compare stores,ok,40,31,2026-12-19T21:36:20+00:00,https://itunes.apple.com/search?term=grocery+shopping+list+compare+stores&country=ke&entity=software&limit=50
+ke,supermarket weekly flyers,ok,5,5,2026-12-19T21:36:24+00:00,https://itunes.apple.com/search?term=supermarket+weekly+flyers&country=ke&entity=software&limit=50
+ph,grocery price comparison,ok,48,37,2026-12-19T21:36:28+00:00,https://itunes.apple.com/search?term=grocery+price+comparison&country=ph&entity=software&limit=50
+ph,grocery shopping list compare stores,ok,42,33,2026-12-19T21:36:33+00:00,https://itunes.apple.com/search?term=grocery+shopping+list+compare+stores&country=ph&entity=software&limit=50
+ph,supermarket weekly flyers,ok,6,6,2026-12-19T21:36:37+00:00,https://itunes.apple.com/search?term=supermarket+weekly+flyers&country=ph&entity=software&limit=50
+sg,grocery price comparison,ok,46,30,2026-12-19T21:36:41+00:00,https://itunes.apple.com/search?term=grocery+price+comparison&country=sg&entity=software&limit=50
+sg,grocery shopping list compare stores,ok,41,31,2026-12-19T21:36:45+00:00,https://itunes.apple.com/search?term=grocery+shopping+list+compare+stores&country=sg&entity=software&limit=50
+sg,supermarket weekly flyers,ok,6,6,2026-12-19T21:36:50+00:00,https://itunes.apple.com/search?term=supermarket+weekly+flyers&country=sg&entity=software&limit=50
+kr,마트 장보기 가격 비교,ok,45,36,2026-12-19T21:36:53+00:00,https://itunes.apple.com/search?term=%EB%A7%88%ED%8A%B8+%EC%9E%A5%EB%B3%B4%EA%B8%B0+%EA%B0%80%EA%B2%A9+%EB%B9%84%EA%B5%90&country=kr&entity=software&limit=50
+kr,장바구니 매장 가격 비교,ok,3,1,2026-12-19T21:36:58+00:00,https://itunes.apple.com/search?term=%EC%9E%A5%EB%B0%94%EA%B5%AC%EB%8B%88+%EB%A7%A4%EC%9E%A5+%EA%B0%80%EA%B2%A9+%EB%B9%84%EA%B5%90&country=kr&entity=software&limit=50
+kr,마트 전단 할인,ok,12,10,2026-12-19T21:37:02+00:00,https://itunes.apple.com/search?term=%EB%A7%88%ED%8A%B8+%EC%A0%84%EB%8B%A8+%ED%95%A0%EC%9D%B8&country=kr&entity=software&limit=50
+jp,スーパー 価格 比較,ok,48,35,2026-12-19T21:37:06+00:00,https://itunes.apple.com/search?term=%E3%82%B9%E3%83%BC%E3%83%91%E3%83%BC+%E4%BE%A1%E6%A0%BC+%E6%AF%94%E8%BC%83&country=jp&entity=software&limit=50
+jp,買い物リスト 店舗 価格比較,ok,45,40,2026-12-19T21:37:11+00:00,https://itunes.apple.com/search?term=%E8%B2%B7%E3%81%84%E7%89%A9%E3%83%AA%E3%82%B9%E3%83%88+%E5%BA%97%E8%88%97+%E4%BE%A1%E6%A0%BC%E6%AF%94%E8%BC%83&country=jp&entity=software&limit=50
+jp,スーパー チラシ 特売,ok,36,28,2026-12-19T21:37:15+00:00,https://itunes.apple.com/search?term=%E3%82%B9%E3%83%BC%E3%83%91%E3%83%BC+%E3%83%81%E3%83%A9%E3%82%B7+%E7%89%B9%E5%A3%B2&country=jp&entity=software&limit=50
+cn,超市 商品 价格 比较,ok,27,16,2026-12-19T21:37:20+00:00,https://itunes.apple.com/search?term=%E8%B6%85%E5%B8%82+%E5%95%86%E5%93%81+%E4%BB%B7%E6%A0%BC+%E6%AF%94%E8%BE%83&country=cn&entity=software&limit=50
+cn,购物清单 超市 比价,ok,23,13,2026-12-19T21:37:24+00:00,https://itunes.apple.com/search?term=%E8%B4%AD%E7%89%A9%E6%B8%85%E5%8D%95+%E8%B6%85%E5%B8%82+%E6%AF%94%E4%BB%B7&country=cn&entity=software&limit=50
+cn,超市 促销 传单,ok,1,1,2026-12-19T21:37:28+00:00,https://itunes.apple.com/search?term=%E8%B6%85%E5%B8%82+%E4%BF%83%E9%94%80+%E4%BC%A0%E5%8D%95&country=cn&entity=software&limit=50
+tw,超市 格價 比較,ok,46,20,2026-12-19T21:37:32+00:00,https://itunes.apple.com/search?term=%E8%B6%85%E5%B8%82+%E6%A0%BC%E5%83%B9+%E6%AF%94%E8%BC%83&country=tw&entity=software&limit=50
+tw,購物清單 超市 價格,ok,42,19,2026-12-19T21:37:36+00:00,https://itunes.apple.com/search?term=%E8%B3%BC%E7%89%A9%E6%B8%85%E5%96%AE+%E8%B6%85%E5%B8%82+%E5%83%B9%E6%A0%BC&country=tw&entity=software&limit=50
+tw,超市 優惠 傳單,ok,1,1,2026-12-19T21:37:41+00:00,https://itunes.apple.com/search?term=%E8%B6%85%E5%B8%82+%E5%84%AA%E6%83%A0+%E5%82%B3%E5%96%AE&country=tw&entity=software&limit=50
+hk,超市 格價 比較,ok,45,24,2026-12-19T21:37:44+00:00,https://itunes.apple.com/search?term=%E8%B6%85%E5%B8%82+%E6%A0%BC%E5%83%B9+%E6%AF%94%E8%BC%83&country=hk&entity=software&limit=50
+hk,購物清單 超市 價格,ok,42,19,2026-12-19T21:37:49+00:00,https://itunes.apple.com/search?term=%E8%B3%BC%E7%89%A9%E6%B8%85%E5%96%AE+%E8%B6%85%E5%B8%82+%E5%83%B9%E6%A0%BC&country=hk&entity=software&limit=50
+hk,超市 優惠 傳單,ok,1,1,2026-12-19T21:37:54+00:00,https://itunes.apple.com/search?term=%E8%B6%85%E5%B8%82+%E5%84%AA%E6%83%A0+%E5%82%B3%E5%96%AE&country=hk&entity=software&limit=50
+de,Supermarkt Preise vergleichen,ok,45,19,2026-12-19T21:37:57+00:00,https://itunes.apple.com/search?term=Supermarkt+Preise+vergleichen&country=de&entity=software&limit=50
+de,Einkaufsliste Preisvergleich,ok,47,19,2026-12-19T21:38:02+00:00,https://itunes.apple.com/search?term=Einkaufsliste+Preisvergleich&country=de&entity=software&limit=50
+de,Supermarkt Angebote Prospekte,ok,47,22,2026-12-19T21:38:06+00:00,https://itunes.apple.com/search?term=Supermarkt+Angebote+Prospekte&country=de&entity=software&limit=50
+at,Supermarkt Preise vergleichen,ok,42,22,2026-12-19T21:38:11+00:00,https://itunes.apple.com/search?term=Supermarkt+Preise+vergleichen&country=at&entity=software&limit=50
+at,Einkaufsliste Preisvergleich,ok,40,15,2026-12-19T21:38:15+00:00,https://itunes.apple.com/search?term=Einkaufsliste+Preisvergleich&country=at&entity=software&limit=50
+at,Supermarkt Angebote Prospekte,ok,37,16,2026-12-19T21:38:19+00:00,https://itunes.apple.com/search?term=Supermarkt+Angebote+Prospekte&country=at&entity=software&limit=50
+ch,Supermarkt Preise vergleichen,ok,43,19,2026-12-19T21:38:23+00:00,https://itunes.apple.com/search?term=Supermarkt+Preise+vergleichen&country=ch&entity=software&limit=50
+ch,Einkaufsliste Preisvergleich,ok,39,14,2026-12-19T21:38:28+00:00,https://itunes.apple.com/search?term=Einkaufsliste+Preisvergleich&country=ch&entity=software&limit=50
+ch,Supermarkt Angebote Prospekte,ok,31,14,2026-12-19T21:38:32+00:00,https://itunes.apple.com/search?term=Supermarkt+Angebote+Prospekte&country=ch&entity=software&limit=50
+fr,comparateur prix supermarché,ok,48,24,2026-12-19T21:38:36+00:00,https://itunes.apple.com/search?term=comparateur+prix+supermarch%C3%A9&country=fr&entity=software&limit=50
+fr,liste courses comparer magasins,ok,6,1,2026-12-19T21:38:41+00:00,https://itunes.apple.com/search?term=liste+courses+comparer+magasins&country=fr&entity=software&limit=50
+fr,catalogues promotions supermarché,ok,6,4,2026-12-19T21:38:44+00:00,https://itunes.apple.com/search?term=catalogues+promotions+supermarch%C3%A9&country=fr&entity=software&limit=50
+be,comparateur prix supermarché,ok,46,35,2026-12-19T21:38:48+00:00,https://itunes.apple.com/search?term=comparateur+prix+supermarch%C3%A9&country=be&entity=software&limit=50
+be,liste courses comparer magasins,ok,6,2,2026-12-19T21:38:52+00:00,https://itunes.apple.com/search?term=liste+courses+comparer+magasins&country=be&entity=software&limit=50
+be,catalogues promotions supermarché,ok,5,4,2026-12-19T21:38:56+00:00,https://itunes.apple.com/search?term=catalogues+promotions+supermarch%C3%A9&country=be&entity=software&limit=50
+es,comparar precios supermercados,ok,48,21,2026-12-19T21:39:00+00:00,https://itunes.apple.com/search?term=comparar+precios+supermercados&country=es&entity=software&limit=50
+es,lista compra comparar tiendas,ok,35,7,2026-12-19T21:39:04+00:00,https://itunes.apple.com/search?term=lista+compra+comparar+tiendas&country=es&entity=software&limit=50
+es,folletos ofertas supermercado,ok,15,13,2026-12-19T21:39:09+00:00,https://itunes.apple.com/search?term=folletos+ofertas+supermercado&country=es&entity=software&limit=50
+mx,comparar precios supermercados,ok,42,26,2026-12-19T21:39:13+00:00,https://itunes.apple.com/search?term=comparar+precios+supermercados&country=mx&entity=software&limit=50
+mx,lista compra comparar tiendas,ok,35,9,2026-12-19T21:39:17+00:00,https://itunes.apple.com/search?term=lista+compra+comparar+tiendas&country=mx&entity=software&limit=50
+mx,folletos ofertas supermercado,ok,5,4,2026-12-19T21:39:21+00:00,https://itunes.apple.com/search?term=folletos+ofertas+supermercado&country=mx&entity=software&limit=50
+ar,comparar precios supermercados,ok,43,29,2026-12-19T21:39:25+00:00,https://itunes.apple.com/search?term=comparar+precios+supermercados&country=ar&entity=software&limit=50
+ar,lista compra comparar tiendas,ok,32,9,2026-12-19T21:39:29+00:00,https://itunes.apple.com/search?term=lista+compra+comparar+tiendas&country=ar&entity=software&limit=50
+ar,folletos ofertas supermercado,ok,4,3,2026-12-19T21:39:33+00:00,https://itunes.apple.com/search?term=folletos+ofertas+supermercado&country=ar&entity=software&limit=50
+cl,comparar precios supermercados,ok,41,24,2026-12-19T21:39:37+00:00,https://itunes.apple.com/search?term=comparar+precios+supermercados&country=cl&entity=software&limit=50
+cl,lista compra comparar tiendas,ok,32,8,2026-12-19T21:39:42+00:00,https://itunes.apple.com/search?term=lista+compra+comparar+tiendas&country=cl&entity=software&limit=50
+cl,folletos ofertas supermercado,ok,5,4,2026-12-19T21:39:46+00:00,https://itunes.apple.com/search?term=folletos+ofertas+supermercado&country=cl&entity=software&limit=50
+co,comparar precios supermercados,ok,40,27,2026-12-19T21:39:50+00:00,https://itunes.apple.com/search?term=comparar+precios+supermercados&country=co&entity=software&limit=50
+co,lista compra comparar tiendas,ok,33,8,2026-12-19T21:39:54+00:00,https://itunes.apple.com/search?term=lista+compra+comparar+tiendas&country=co&entity=software&limit=50
+co,folletos ofertas supermercado,ok,6,5,2026-12-19T21:39:58+00:00,https://itunes.apple.com/search?term=folletos+ofertas+supermercado&country=co&entity=software&limit=50
+pe,comparar precios supermercados,ok,40,23,2026-12-19T21:40:02+00:00,https://itunes.apple.com/search?term=comparar+precios+supermercados&country=pe&entity=software&limit=50
+pe,lista compra comparar tiendas,ok,31,8,2026-12-19T21:40:06+00:00,https://itunes.apple.com/search?term=lista+compra+comparar+tiendas&country=pe&entity=software&limit=50
+pe,folletos ofertas supermercado,ok,4,3,2026-12-19T21:40:10+00:00,https://itunes.apple.com/search?term=folletos+ofertas+supermercado&country=pe&entity=software&limit=50
+br,comparar preços supermercado,ok,46,39,2026-12-19T21:40:14+00:00,https://itunes.apple.com/search?term=comparar+pre%C3%A7os+supermercado&country=br&entity=software&limit=50
+br,lista compras comparar mercados,ok,46,39,2026-12-19T21:40:19+00:00,https://itunes.apple.com/search?term=lista+compras+comparar+mercados&country=br&entity=software&limit=50
+br,ofertas folhetos supermercado,ok,8,7,2026-12-19T21:40:23+00:00,https://itunes.apple.com/search?term=ofertas+folhetos+supermercado&country=br&entity=software&limit=50
+pt,comparar preços supermercado,ok,37,30,2026-12-19T21:40:27+00:00,https://itunes.apple.com/search?term=comparar+pre%C3%A7os+supermercado&country=pt&entity=software&limit=50
+pt,lista compras comparar mercados,ok,24,18,2026-12-19T21:40:31+00:00,https://itunes.apple.com/search?term=lista+compras+comparar+mercados&country=pt&entity=software&limit=50
+pt,ofertas folhetos supermercado,ok,7,5,2026-12-19T21:40:35+00:00,https://itunes.apple.com/search?term=ofertas+folhetos+supermercado&country=pt&entity=software&limit=50
+it,confronta prezzi supermercati,ok,44,19,2026-12-19T21:40:39+00:00,https://itunes.apple.com/search?term=confronta+prezzi+supermercati&country=it&entity=software&limit=50
+it,lista spesa confronto negozi,ok,10,4,2026-12-19T21:40:43+00:00,https://itunes.apple.com/search?term=lista+spesa+confronto+negozi&country=it&entity=software&limit=50
+it,volantini offerte supermercato,ok,42,16,2026-12-19T21:40:47+00:00,https://itunes.apple.com/search?term=volantini+offerte+supermercato&country=it&entity=software&limit=50
+nl,supermarkt prijzen vergelijken,ok,20,16,2026-12-19T21:40:52+00:00,https://itunes.apple.com/search?term=supermarkt+prijzen+vergelijken&country=nl&entity=software&limit=50
+nl,boodschappenlijst prijs vergelijken,ok,12,6,2026-12-19T21:40:56+00:00,https://itunes.apple.com/search?term=boodschappenlijst+prijs+vergelijken&country=nl&entity=software&limit=50
+nl,supermarkt aanbiedingen folders,ok,37,29,2026-12-19T21:40:59+00:00,https://itunes.apple.com/search?term=supermarkt+aanbiedingen+folders&country=nl&entity=software&limit=50
+se,jämför matpriser,ok,17,5,2026-12-19T21:41:04+00:00,https://itunes.apple.com/search?term=j%C3%A4mf%C3%B6r+matpriser&country=se&entity=software&limit=50
+se,inköpslista jämför butiker,ok,3,3,2026-12-19T21:41:08+00:00,https://itunes.apple.com/search?term=ink%C3%B6pslista+j%C3%A4mf%C3%B6r+butiker&country=se&entity=software&limit=50
+se,matbutik reklam erbjudanden,ok,4,1,2026-12-19T21:41:11+00:00,https://itunes.apple.com/search?term=matbutik+reklam+erbjudanden&country=se&entity=software&limit=50
+no,sammenligne matpriser,ok,3,3,2026-12-19T21:41:15+00:00,https://itunes.apple.com/search?term=sammenligne+matpriser&country=no&entity=software&limit=50
+no,handleliste sammenligne butikker,ok,1,1,2026-12-19T21:41:19+00:00,https://itunes.apple.com/search?term=handleliste+sammenligne+butikker&country=no&entity=software&limit=50
+no,mat tilbud kundeavis,ok,14,7,2026-12-19T21:41:22+00:00,https://itunes.apple.com/search?term=mat+tilbud+kundeavis&country=no&entity=software&limit=50
+dk,sammenlign dagligvarepriser,ok,0,0,2026-12-19T21:41:26+00:00,https://itunes.apple.com/search?term=sammenlign+dagligvarepriser&country=dk&entity=software&limit=50
+dk,indkøbsliste sammenlign butikker,ok,1,1,2026-12-19T21:41:30+00:00,https://itunes.apple.com/search?term=indk%C3%B8bsliste+sammenlign+butikker&country=dk&entity=software&limit=50
+dk,tilbudsavis supermarked,ok,11,6,2026-12-19T21:41:33+00:00,https://itunes.apple.com/search?term=tilbudsavis+supermarked&country=dk&entity=software&limit=50
+fi,ruokakauppa hintavertailu,ok,5,4,2026-12-19T21:41:37+00:00,https://itunes.apple.com/search?term=ruokakauppa+hintavertailu&country=fi&entity=software&limit=50
+fi,ostoslista vertaile kauppoja,ok,0,0,2026-12-19T21:41:41+00:00,https://itunes.apple.com/search?term=ostoslista+vertaile+kauppoja&country=fi&entity=software&limit=50
+fi,ruokakauppa tarjoukset,ok,5,3,2026-12-19T21:41:44+00:00,https://itunes.apple.com/search?term=ruokakauppa+tarjoukset&country=fi&entity=software&limit=50
+pl,porównanie cen supermarketów,ok,0,0,2026-12-19T21:41:48+00:00,https://itunes.apple.com/search?term=por%C3%B3wnanie+cen+supermarket%C3%B3w&country=pl&entity=software&limit=50
+pl,lista zakupów porównaj ceny,ok,4,3,2026-12-19T21:41:52+00:00,https://itunes.apple.com/search?term=lista+zakup%C3%B3w+por%C3%B3wnaj+ceny&country=pl&entity=software&limit=50
+pl,gazetki promocje sklepy,ok,4,1,2026-12-19T21:41:55+00:00,https://itunes.apple.com/search?term=gazetki+promocje+sklepy&country=pl&entity=software&limit=50
+cz,porovnání cen supermarketů,ok,0,0,2026-12-19T21:41:59+00:00,https://itunes.apple.com/search?term=porovn%C3%A1n%C3%AD+cen+supermarket%C5%AF&country=cz&entity=software&limit=50
+cz,nákupní seznam porovnání cen,ok,7,5,2026-12-19T21:42:03+00:00,https://itunes.apple.com/search?term=n%C3%A1kupn%C3%AD+seznam+porovn%C3%A1n%C3%AD+cen&country=cz&entity=software&limit=50
+cz,letáky akce supermarket,ok,8,3,2026-12-19T21:42:06+00:00,https://itunes.apple.com/search?term=let%C3%A1ky+akce+supermarket&country=cz&entity=software&limit=50
+hu,szupermarket ár összehasonlítás,ok,1,0,2026-12-19T21:42:10+00:00,https://itunes.apple.com/search?term=szupermarket+%C3%A1r+%C3%B6sszehasonl%C3%ADt%C3%A1s&country=hu&entity=software&limit=50
+hu,bevásárlólista ár összehasonlítás,ok,1,1,2026-12-19T21:42:14+00:00,https://itunes.apple.com/search?term=bev%C3%A1s%C3%A1rl%C3%B3lista+%C3%A1r+%C3%B6sszehasonl%C3%ADt%C3%A1s&country=hu&entity=software&limit=50
+hu,akciós újság boltok,ok,0,0,2026-12-19T21:42:17+00:00,https://itunes.apple.com/search?term=akci%C3%B3s+%C3%BAjs%C3%A1g+boltok&country=hu&entity=software&limit=50
+tr,market fiyat karşılaştırma,ok,47,44,2026-12-19T21:42:21+00:00,https://itunes.apple.com/search?term=market+fiyat+kar%C5%9F%C4%B1la%C5%9Ft%C4%B1rma&country=tr&entity=software&limit=50
+tr,alışveriş listesi mağaza fiyat,ok,24,16,2026-12-19T21:42:25+00:00,https://itunes.apple.com/search?term=al%C4%B1%C5%9Fveri%C5%9F+listesi+ma%C4%9Faza+fiyat&country=tr&entity=software&limit=50
+tr,market indirim broşürleri,ok,16,15,2026-12-19T21:42:29+00:00,https://itunes.apple.com/search?term=market+indirim+bro%C5%9F%C3%BCrleri&country=tr&entity=software&limit=50
+ua,порівняння цін супермаркетів,ok,0,0,2026-12-19T21:42:33+00:00,https://itunes.apple.com/search?term=%D0%BF%D0%BE%D1%80%D1%96%D0%B2%D0%BD%D1%8F%D0%BD%D0%BD%D1%8F+%D1%86%D1%96%D0%BD+%D1%81%D1%83%D0%BF%D0%B5%D1%80%D0%BC%D0%B0%D1%80%D0%BA%D0%B5%D1%82%D1%96%D0%B2&country=ua&entity=software&limit=50
+ua,список покупок ціни магазинів,ok,0,0,2026-12-19T21:42:37+00:00,https://itunes.apple.com/search?term=%D1%81%D0%BF%D0%B8%D1%81%D0%BE%D0%BA+%D0%BF%D0%BE%D0%BA%D1%83%D0%BF%D0%BE%D0%BA+%D1%86%D1%96%D0%BD%D0%B8+%D0%BC%D0%B0%D0%B3%D0%B0%D0%B7%D0%B8%D0%BD%D1%96%D0%B2&country=ua&entity=software&limit=50
+ua,акції супермаркетів,ok,3,2,2026-12-19T21:42:41+00:00,https://itunes.apple.com/search?term=%D0%B0%D0%BA%D1%86%D1%96%D1%97+%D1%81%D1%83%D0%BF%D0%B5%D1%80%D0%BC%D0%B0%D1%80%D0%BA%D0%B5%D1%82%D1%96%D0%B2&country=ua&entity=software&limit=50
+il,השוואת מחירים סופרמרקט,ok,20,12,2026-12-19T21:42:44+00:00,https://itunes.apple.com/search?term=%D7%94%D7%A9%D7%95%D7%95%D7%90%D7%AA+%D7%9E%D7%97%D7%99%D7%A8%D7%99%D7%9D+%D7%A1%D7%95%D7%A4%D7%A8%D7%9E%D7%A8%D7%A7%D7%98&country=il&entity=software&limit=50
+il,רשימת קניות השוואת מחירים,ok,47,24,2026-12-19T21:42:48+00:00,https://itunes.apple.com/search?term=%D7%A8%D7%A9%D7%99%D7%9E%D7%AA+%D7%A7%D7%A0%D7%99%D7%95%D7%AA+%D7%94%D7%A9%D7%95%D7%95%D7%90%D7%AA+%D7%9E%D7%97%D7%99%D7%A8%D7%99%D7%9D&country=il&entity=software&limit=50
+il,מבצעים סופרמרקט,ok,32,16,2026-12-19T21:42:53+00:00,https://itunes.apple.com/search?term=%D7%9E%D7%91%D7%A6%D7%A2%D7%99%D7%9D+%D7%A1%D7%95%D7%A4%D7%A8%D7%9E%D7%A8%D7%A7%D7%98&country=il&entity=software&limit=50
+ae,مقارنة أسعار السوبر ماركت,ok,7,5,2026-12-19T21:42:57+00:00,https://itunes.apple.com/search?term=%D9%85%D9%82%D8%A7%D8%B1%D9%86%D8%A9+%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1+%D8%A7%D9%84%D8%B3%D9%88%D8%A8%D8%B1+%D9%85%D8%A7%D8%B1%D9%83%D8%AA&country=ae&entity=software&limit=50
+ae,قائمة التسوق مقارنة الأسعار,ok,50,17,2026-12-19T21:43:01+00:00,https://itunes.apple.com/search?term=%D9%82%D8%A7%D8%A6%D9%85%D8%A9+%D8%A7%D9%84%D8%AA%D8%B3%D9%88%D9%82+%D9%85%D9%82%D8%A7%D8%B1%D9%86%D8%A9+%D8%A7%D9%84%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1&country=ae&entity=software&limit=50
+ae,عروض السوبر ماركت,ok,47,23,2026-12-19T21:43:05+00:00,https://itunes.apple.com/search?term=%D8%B9%D8%B1%D9%88%D8%B6+%D8%A7%D9%84%D8%B3%D9%88%D8%A8%D8%B1+%D9%85%D8%A7%D8%B1%D9%83%D8%AA&country=ae&entity=software&limit=50
+sa,مقارنة أسعار السوبر ماركت,ok,8,6,2026-12-19T21:43:10+00:00,https://itunes.apple.com/search?term=%D9%85%D9%82%D8%A7%D8%B1%D9%86%D8%A9+%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1+%D8%A7%D9%84%D8%B3%D9%88%D8%A8%D8%B1+%D9%85%D8%A7%D8%B1%D9%83%D8%AA&country=sa&entity=software&limit=50
+sa,قائمة التسوق مقارنة الأسعار,ok,49,21,2026-12-19T21:43:14+00:00,https://itunes.apple.com/search?term=%D9%82%D8%A7%D8%A6%D9%85%D8%A9+%D8%A7%D9%84%D8%AA%D8%B3%D9%88%D9%82+%D9%85%D9%82%D8%A7%D8%B1%D9%86%D8%A9+%D8%A7%D9%84%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1&country=sa&entity=software&limit=50
+sa,عروض السوبر ماركت,ok,48,23,2026-12-19T21:43:18+00:00,https://itunes.apple.com/search?term=%D8%B9%D8%B1%D9%88%D8%B6+%D8%A7%D9%84%D8%B3%D9%88%D8%A8%D8%B1+%D9%85%D8%A7%D8%B1%D9%83%D8%AA&country=sa&entity=software&limit=50
+eg,مقارنة أسعار السوبر ماركت,ok,9,7,2026-12-19T21:43:22+00:00,https://itunes.apple.com/search?term=%D9%85%D9%82%D8%A7%D8%B1%D9%86%D8%A9+%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1+%D8%A7%D9%84%D8%B3%D9%88%D8%A8%D8%B1+%D9%85%D8%A7%D8%B1%D9%83%D8%AA&country=eg&entity=software&limit=50
+eg,قائمة التسوق مقارنة الأسعار,ok,49,20,2026-12-19T21:43:26+00:00,https://itunes.apple.com/search?term=%D9%82%D8%A7%D8%A6%D9%85%D8%A9+%D8%A7%D9%84%D8%AA%D8%B3%D9%88%D9%82+%D9%85%D9%82%D8%A7%D8%B1%D9%86%D8%A9+%D8%A7%D9%84%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1&country=eg&entity=software&limit=50
+eg,عروض السوبر ماركت,ok,49,26,2026-12-19T21:43:31+00:00,https://itunes.apple.com/search?term=%D8%B9%D8%B1%D9%88%D8%B6+%D8%A7%D9%84%D8%B3%D9%88%D8%A8%D8%B1+%D9%85%D8%A7%D8%B1%D9%83%D8%AA&country=eg&entity=software&limit=50
+id,perbandingan harga supermarket,ok,3,0,2026-12-19T21:43:35+00:00,https://itunes.apple.com/search?term=perbandingan+harga+supermarket&country=id&entity=software&limit=50
+id,daftar belanja banding harga,ok,11,3,2026-12-19T21:43:39+00:00,https://itunes.apple.com/search?term=daftar+belanja+banding+harga&country=id&entity=software&limit=50
+id,promo supermarket katalog,ok,2,0,2026-12-19T21:43:43+00:00,https://itunes.apple.com/search?term=promo+supermarket+katalog&country=id&entity=software&limit=50
+my,banding harga pasar raya,ok,9,5,2026-12-19T21:43:46+00:00,https://itunes.apple.com/search?term=banding+harga+pasar+raya&country=my&entity=software&limit=50
+my,senarai beli belah harga,ok,47,25,2026-12-19T21:43:50+00:00,https://itunes.apple.com/search?term=senarai+beli+belah+harga&country=my&entity=software&limit=50
+my,promosi pasar raya,ok,9,4,2026-12-19T21:43:55+00:00,https://itunes.apple.com/search?term=promosi+pasar+raya&country=my&entity=software&limit=50
+th,เปรียบเทียบราคาซูเปอร์มาร์เก็ต,ok,4,1,2026-12-19T21:43:59+00:00,https://itunes.apple.com/search?term=%E0%B9%80%E0%B8%9B%E0%B8%A3%E0%B8%B5%E0%B8%A2%E0%B8%9A%E0%B9%80%E0%B8%97%E0%B8%B5%E0%B8%A2%E0%B8%9A%E0%B8%A3%E0%B8%B2%E0%B8%84%E0%B8%B2%E0%B8%8B%E0%B8%B9%E0%B9%80%E0%B8%9B%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%A1%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B9%80%E0%B8%81%E0%B9%87%E0%B8%95&country=th&entity=software&limit=50
+th,รายการซื้อของ เปรียบเทียบราคา,ok,5,3,2026-12-19T21:44:02+00:00,https://itunes.apple.com/search?term=%E0%B8%A3%E0%B8%B2%E0%B8%A2%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%8B%E0%B8%B7%E0%B9%89%E0%B8%AD%E0%B8%82%E0%B8%AD%E0%B8%87+%E0%B9%80%E0%B8%9B%E0%B8%A3%E0%B8%B5%E0%B8%A2%E0%B8%9A%E0%B9%80%E0%B8%97%E0%B8%B5%E0%B8%A2%E0%B8%9A%E0%B8%A3%E0%B8%B2%E0%B8%84%E0%B8%B2&country=th&entity=software&limit=50
+th,โปรโมชั่นซูเปอร์มาร์เก็ต,ok,3,1,2026-12-19T21:44:06+00:00,https://itunes.apple.com/search?term=%E0%B9%82%E0%B8%9B%E0%B8%A3%E0%B9%82%E0%B8%A1%E0%B8%8A%E0%B8%B1%E0%B9%88%E0%B8%99%E0%B8%8B%E0%B8%B9%E0%B9%80%E0%B8%9B%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%A1%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B9%80%E0%B8%81%E0%B9%87%E0%B8%95&country=th&entity=software&limit=50
+vn,so sánh giá siêu thị,ok,21,11,2026-12-19T21:44:10+00:00,https://itunes.apple.com/search?term=so+s%C3%A1nh+gi%C3%A1+si%C3%AAu+th%E1%BB%8B&country=vn&entity=software&limit=50
+vn,danh sách mua sắm so sánh giá,ok,24,9,2026-12-19T21:44:14+00:00,https://itunes.apple.com/search?term=danh+s%C3%A1ch+mua+s%E1%BA%AFm+so+s%C3%A1nh+gi%C3%A1&country=vn&entity=software&limit=50
+vn,khuyến mãi siêu thị,ok,24,12,2026-12-19T21:44:18+00:00,https://itunes.apple.com/search?term=khuy%E1%BA%BFn+m%C3%A3i+si%C3%AAu+th%E1%BB%8B&country=vn&entity=software&limit=50

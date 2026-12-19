@@ -1,0 +1,44 @@
+id	market	service	group	source_type	explicit_features	observed_claim	aljja_test	url
+APP04	NZ	GrocerCheck: Grocery Prices	D	STORE	P,B,S,T,U	지점별 가격과 한 곳 및 두 곳 장바구니를 비교한다고 안내한다	두 점포 분할의 실제 추가 비용을 점검한다	https://apps.apple.com/nz/app/grocercheck-grocery-prices/id6794524156
+APP05	UNSPECIFIED	Grocery Dealz: Compare Prices	C	STORE	P,B,T,U	여러 매장 가격과 장보기 목록 및 가격 추이를 안내한다	목록 합계 비교 범위와 동일 규격 적용을 확인한다	https://apps.apple.com/us/app/grocery-dealz-compare-prices/id6478849172
+APP06	CA	Canadian Grocery Flyers & Deal	C	STORE	P,T,I,U	캐나다 매장의 가격과 품절 후 재입고 알림을 안내한다	재입고 알림의 출처와 지연을 확인한다	https://apps.apple.com/gb/app/canadian-grocery-flyers-deal/id6753903055
+APP07	AU	Grocery Mate Australia	D	STORE	P,B,T	호주 슈퍼마켓별 목록 가격과 주간 행사를 안내한다	주간 행사와 상시 가격을 분리한다	https://apps.apple.com/au/app/grocery-mate-australia/id6785143351
+APP08	AU	Pantry Partner	D	STORE	P,B,S	한 곳 구매와 여러 매장 분할을 소개한다	분할 결과의 비용 기준을 확인한다	https://apps.apple.com/au/app/pantry-partner/id6758873222
+APP09	UNSPECIFIED	Tally: Grocery Price Tracker	D	STORE	P,B,S,T	사용자가 기록한 가격으로 목록의 매장별 합계와 분할을 비교한다	직접 입력 시간과 가격 최신성을 비교한다	https://apps.apple.com/us/app/tally-grocery-price-tracker/id6818338509
+APP11	UNSPECIFIED	BasketWise	D	STORE	P,B,S	주변 전단에서 목록을 검색하고 한 곳과 여러 곳의 구매를 안내한다	전단에 없는 상품의 처리 방식을 확인한다	https://apps.apple.com/ca/app/basketwise/id6767425810
+APP12	CA	Grocery Smart	C	STORE	P,T	밴쿠버와 에드먼턴의 상품 가격 비교와 알림을 안내한다	지역 범위와 가격 갱신 시각을 확인한다	https://apps.apple.com/ca/app/grocery-smart/id6756243056
+APP13	CA	miamap: Quebec grocery deals	D	STORE	P,B,S,R,U	퀘벡 행사 가격과 목록을 묶고 거리와 유가로 경유 가치를 계산한다고 안내한다	알짜의 출퇴근 경유 기준과 같은 입력으로 비교한다	https://apps.apple.com/ca/app/miamap-quebec-grocery-deals/id6759668923
+APP15	CA	Baski	C	STORE	P,T	브리티시컬럼비아의 주간 행사와 전단을 안내한다	행사 지역과 유효 기간을 확인한다	https://apps.apple.com/ca/app/baski/id6746684323
+APP16	UNSPECIFIED	Grocery Price Tracker: Aisle	D	STORE	P,B,S,T	영수증 또는 직접 기록 가격으로 목록 합계와 분할을 안내한다	수집 부담과 오래된 가격 표시를 비교한다	https://apps.apple.com/us/app/grocery-price-tracker-aisle/id6774123890
+APP17	UNSPECIFIED	Price and Perks	D	STORE	P,B,S	여러 슈퍼마켓 가격과 목록 분할을 안내한다	분할의 이동비 포함 여부를 확인한다	https://apps.apple.com/gb/app/price-and-perks/id6799241648
+APP18	AU	TrolleyWise: Grocery Prices	D	STORE	P,B,T	호주 세 체인 가격과 매장별 목록 합계 추정을 안내한다	추정 합계와 갱신 간격을 확인한다	https://apps.apple.com/au/app/trolleywise-grocery-prices/id6758425125
+APP19	UNSPECIFIED	Zelistix - Grocery List	C	STORE	P,B	목록에 가격과 수량을 기록해 장바구니 합계를 계산한다	직접 입력형과 자동 수집형을 구분한다	https://apps.apple.com/ca/app/zelistix-grocery-list/id6759758669
+APP20	UNSPECIFIED	Flyerly: Grocery Deals	C	STORE	P,B,T,U	지역 전단 가격과 단위가격 및 매장별 목록 정리를 안내한다	전단 가격의 적용 지점을 확인한다	https://apps.apple.com/ca/app/flyerly-grocery-deals/id6792431873
+APP21	UNSPECIFIED	ShelfTag: Grocery Savings	C	STORE	P,T	매장 가격과 주간 행사를 비교한다고 안내한다	온라인과 매장 가격의 차이를 표시한다	https://apps.apple.com/us/app/shelftag-grocery-savings/id6829309980
+APP22	UNSPECIFIED	Smart Grocery Tracker	C	STORE	P,B,T,U	여러 매장 가격을 날짜와 함께 기록하고 목록을 만든다	개인 기록과 공유 가격을 분리한다	https://apps.apple.com/us/app/smart-grocery-tracker/id6759123013
+APP25	AU	Compare Grocery Prices: Pinch	C	STORE	P,B,T,U	호주 체인의 가격 이력과 단위가격 및 목록을 안내한다	가격 갱신 주기를 비교한다	https://apps.apple.com/au/app/compare-grocery-prices-pinch/id6740045305
+APP26	CA	Grocery Compare: Savvy Saver	D	STORE	P,B,S,R	캐나다 장보기 목록의 한 곳 구매와 분할 비용에 연료비를 반영한다고 안내한다	출발지와 경로 거리의 가정을 대조한다	https://apps.apple.com/ca/app/grocery-compare-savvy-saver/id6818018029
+APP27	UNSPECIFIED	PriceGoose: Grocery Prices	D	STORE	P,B,S,U	근처 매장 목록 총액과 사용자가 선택한 매장 분할을 안내한다	분할을 선택하는 조건과 이동비 반영을 확인한다	https://apps.apple.com/ca/app/pricegoose-grocery-prices/id6804120078
+APP28	CA	gofer.run	D	STORE	P,B,T	일반가와 행사 가격으로 전체 목록 합계를 비교한다	동일 상품과 행사 조건을 확인한다	https://apps.apple.com/ca/app/gofer-run/id6504411969
+APP29	AU	Shoplet	C	STORE	P,T,U	호주 매장 가격과 단위가격 및 영수증 기록을 안내한다	영수증과 진열 가격의 시점 차이를 확인한다	https://apps.apple.com/au/app/shoplet/id6764248924
+APP30	AU	SmartCart AU: Grocery Savings	D	STORE	P,B,S	세 슈퍼마켓 목록 합계와 추가 방문, 누락 가격 표시를 안내한다	누락 상품이 순위에 미치는 영향을 비교한다	https://apps.apple.com/au/app/smartcart-au-grocery-savings/id6825581418
+APP31	NZ	Trolly	D	STORE	P,B,S,T	뉴질랜드 지점별 가격과 두 곳 분할을 안내한다	지점별 가격 근거와 분할 결과를 대조한다	https://apps.apple.com/nz/app/trolly/id6781786100
+APP33	UNSPECIFIED	Price Peek	C	STORE	P,B	지역 슈퍼마켓 가격과 목록 및 대체 브랜드를 안내한다	대체 상품의 규격과 유료 조건을 확인한다	https://apps.apple.com/us/app/price-peek/id6738855467
+APP34	CA	Price Ping	C	STORE	P,T,U	이용자 제보 가격의 지역 검색과 이력을 안내한다	제보 검수와 중복 처리 기준을 확인한다	https://apps.apple.com/ca/app/price-ping/id6772732587
+APP35	UNSPECIFIED	Prox: Grocery Savings	D	STORE	P,B	여러 판매점의 전체 장바구니 가격을 비교한다고 안내한다	목록 누락과 점포별 가격 출처를 확인한다	https://apps.apple.com/us/app/prox-grocery-savings/id6759476458
+APP36	NZ	ShopIt - NZ Grocery Saver	D	STORE	P,B,T	뉴질랜드 체인 가격과 전체 목록 및 회원 행사를 안내한다	회원가 적용 조건을 확인한다	https://apps.apple.com/nz/app/shopit-nz-grocery-saver/id6761354534
+APP37	UNSPECIFIED	Shoppa: Grocery List	C	STORE	P,B,S	목록을 매장별로 정리하고 추가 방문으로 절약할 수 있다고 안내한다	추가 방문 절약의 계산 기준을 확인한다	https://apps.apple.com/ca/app/shoppa-grocery-list/id6758212970
+APP38	US	Cartsy AI	C	STORE	P,B,T	참여 매장의 주간 행사에 목록을 맞추고 추가 방문을 안내한다	일부 주간 행사만 있을 때 합계 범위를 확인한다	https://apps.apple.com/us/app/cartsy-ai/id6769891525
+APP39	AU	CrazyGrocery: Supermarket Sale	C	STORE	P,T	호주 체인 가격 이력과 가격 하락 알림을 안내한다	예측과 관측 가격을 구분한다	https://apps.apple.com/au/app/crazygrocery-supermarket-sale/id6756836031
+APP40	NL	DealLens: Dutch Grocery Deals	D	STORE	P,B,S,T	네덜란드 전단 가격으로 한 곳 또는 두 곳의 목록 총액을 안내한다	행사 종료와 분할 결과를 비교한다	https://apps.apple.com/nz/app/deallens-dutch-grocery-deals/id6766054669
+APP41	CA	GoFlyer: Asian Grocery Flyers	C	STORE	P,B,T	캐나다 아시아계 슈퍼마켓 전단과 장보기 목록을 안내한다	행사 출처와 매장 범위를 확인한다	https://apps.apple.com/ca/app/goflyer-asian-grocery-flyers/id1580987749
+APP43	AU	OZ Pricemate 袋鼠比价	C	STORE	P,B,T	호주 두 체인 가격 이력과 목록 및 목표가 알림을 안내한다	목표가와 실제 판매가의 시점을 대조한다	https://apps.apple.com/au/app/oz-pricemate-%E8%A2%8B%E9%BC%A0%E6%AF%94%E4%BB%B7/id6743106552
+APP44	UNSPECIFIED	PricePilot: Grocery Deals	D	STORE	P,B	인근 판매점의 장보기 목록별 예상 비용을 비교한다고 안내한다	지점별 가격 자료의 출처를 확인한다	https://apps.apple.com/us/app/pricepilot-grocery-deals/id6806509065
+APP45	US	PriceScout: Grocery Deals	D	STORE	P,B	미시간 일부 지역에서 학생용 목록 합계를 매장별로 비교한다	소규모 지역에서 자료 확보 비용을 비교한다	https://apps.apple.com/nz/app/pricescout-grocery-deals/id6768457276
+APP46	AU	Shopmate:Receipt Price Tracker	C	STORE	P,T,U	호주 매장 가격과 단위가격 및 영수증 기록을 안내한다	가격 출처와 지점별 차이를 확인한다	https://apps.apple.com/au/app/shopmate-receipt-price-tracker/id6787661466
+APP47	US,GB	Smart-Cart	C	STORE	P,B	미국과 영국의 목록별 상품 가격 및 영수증 제보를 안내한다	제보 표본의 지역 편향을 확인한다	https://apps.apple.com/gb/app/smart-cart/id6761284134
+APP48	UNSPECIFIED	SmartShop | Grocery	D	STORE	P,B	인근 매장의 전체 목록 가격과 지도 보기를 안내한다	지도상 최저가와 실제 경로 비용을 비교한다	https://apps.apple.com/us/app/smartshop-grocery/id6766895194
+APP53	UNSPECIFIED	PricedLess	D	STORE	P,B,S	직접 입력한 가격으로 매장별 목록 합계와 품목 분배를 안내한다	수동 입력 부담과 분할 기준을 확인한다	https://apps.apple.com/us/app/pricedless/id1483088224
+CA02	CA	SAVR	D	OPERATOR	P,B	캐나다 현지 매장의 상품과 장보기 목록 가격 비교를 안내한다	실제 매장 자료의 출처와 적용 지역을 확인한다	https://savr.app/
+ZA03	ZA	MyGrocer: Compare Prices	D	STORE	P,B,T,M	남아공 매장의 전체 목록 합계와 가격 알림을 안내한다	같은 상품을 매칭하는 기준을 확인한다	https://apps.apple.com/za/app/mygrocer-compare-prices/id6755513812
+JP03	JP	トクリス	C	OPERATOR	P,B,T	이용자가 등록한 여러 매장 가격과 목록 및 이력을 관리한다	직접 기록 가격의 갱신 부담을 비교한다	https://yunpen-stusio.github.io/tokulis/tos.html

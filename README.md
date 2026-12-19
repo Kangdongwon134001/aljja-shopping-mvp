@@ -4,6 +4,8 @@
 
 장보기 목록의 조사 가격과 이동비를 비교하는 시흥 지역 중심 웹 시제품이다. 한 곳에서 모두 구매할 때와 여러 곳에서 구매할 때의 총액을 확인하고, 가격 자료가 부족하면 판단을 보류한다.
 
+세계 유사 서비스의 [조사 방법](docs/research/global-research-method.md), [비교 결과와 검증 과제](docs/research/global-competitor-review.md), [검색 요약](docs/research/global-search-summary.json)을 공개한다.
+
 ## 실행
 
 Node.js 24와 Python 3.12를 권장한다.

@@ -1,0 +1,51 @@
+﻿evidence_id,app_id,storefront,listing_name,first_release,current_version_date,date_status,request_status
+KR01,6838124060,kr,N 마트모아 - 동네 마트 가격 비교,2026-11-24,2026-12-12,version_after_reference,ok
+KR02,6799670724,kr,마트고,2026-09-09,2026-12-09,version_after_reference,ok
+US03,6787462276,us,GoPantri,2026-07-12,2026-10-07,version_within_reference,ok
+APP05,6478849172,us,Grocery Dealz: Compare Prices,2025-02-02,2026-08-09,version_within_reference,ok
+APP09,6818338509,us,Tally: Grocery Price Tracker,2026-10-29,2026-11-19,version_within_reference,ok
+APP16,6774123890,us,Grocery Price Tracker: Aisle,2026-06-18,2026-10-31,version_within_reference,ok
+APP21,6829309980,us,ShelfTag: Grocery Savings,2026-11-14,2026-12-02,version_within_reference,ok
+APP22,6759123013,us,Smart Grocery Tracker,2026-03-11,2026-12-03,version_within_reference,ok
+APP33,6738855467,us,Price Peek,2025-04-04,2025-10-01,version_within_reference,ok
+APP35,6759476458,us,Prox: Grocery Savings,2026-03-09,2026-11-19,version_within_reference,ok
+APP38,6769891525,us,Cartsy AI,2026-05-19,2026-12-04,version_within_reference,ok
+APP44,6806509065,us,PricePilot: Grocery Deals,2026-09-12,2026-09-14,version_within_reference,ok
+APP48,6766895194,us,SmartShop | Grocery,2026-05-18,2026-05-23,version_within_reference,ok
+APP53,1483088224,us,PricedLess,2019-12-18,2025-12-24,version_within_reference,ok
+GL01,338828953,tw,ShopSavvy - 購物助手,2009-11-17,2026-11-22,version_within_reference,ok
+FR02,6813034116,fr,KOSTO: Liste de courses & menu,2026-10-16,2026-12-04,version_within_reference,ok
+SA01,1525993685,sa,Fustog | فستق,2020-09-18,2026-12-17,version_after_reference,ok
+AU01,1496295329,au,,,,unconfirmed,ok
+AU03,6745823995,au,Half Price Grocery,2025-06-02,2025-06-02,version_within_reference,ok
+AU04,6504844289,au,Save On Groceries,2024-07-14,2026-12-03,version_within_reference,ok
+APP07,6785143351,au,Grocery Mate Australia,2026-07-08,2026-07-23,version_within_reference,ok
+APP08,6758873222,au,Pantry Partner,2026-04-16,2026-11-16,version_within_reference,ok
+APP18,6758425125,au,TrolleyWise: Grocery Prices,2026-02-22,2026-09-27,version_within_reference,ok
+APP25,6740045305,au,Compare Grocery Prices: Pinch,2025-04-22,2026-11-05,version_within_reference,ok
+APP29,6764248924,au,Shoplet,2026-06-05,2026-09-02,version_within_reference,ok
+APP30,6825581418,au,SmartCart AU: Grocery Savings,2026-11-06,2026-11-24,version_within_reference,ok
+APP39,6756836031,au,CrazyGrocery: Supermarket Sale,2026-02-17,2026-03-04,version_within_reference,ok
+APP43,6743106552,au,OZ Pricemate 袋鼠比价,2025-04-08,2025-05-13,version_within_reference,ok
+APP46,6787661466,au,Shopmate:Receipt Price Tracker,2026-08-04,2026-09-07,version_within_reference,ok
+APP04,6794524156,nz,GrocerCheck: Grocery Prices,2026-08-13,2026-08-13,version_within_reference,ok
+APP31,6781786100,nz,Trolly,2026-07-21,2026-11-22,version_within_reference,ok
+APP36,6761354534,nz,ShopIt - NZ Grocery Saver,2026-04-07,2026-05-06,version_within_reference,ok
+APP40,6766054669,nz,DealLens: Dutch Grocery Deals,2026-07-20,2026-11-16,version_within_reference,ok
+APP45,6768457276,nz,PriceScout: Grocery Deals,2026-06-12,2026-06-12,version_within_reference,ok
+APP06,6753903055,gb,Canadian Grocery Flyers & Deal,2025-10-15,2026-02-18,version_within_reference,ok
+APP17,6799241648,gb,Price and Perks,2026-08-19,2026-11-08,version_within_reference,ok
+APP47,6761284134,gb,Smart-Cart,2026-04-11,2026-08-06,version_within_reference,ok
+APP11,6767425810,ca,BasketWise,2026-05-11,2026-09-21,version_within_reference,ok
+APP12,6756243056,ca,Grocery Smart,2026-02-06,2026-03-18,version_within_reference,ok
+APP13,6759668923,ca,miamap: Quebec grocery deals,2026-11-10,2026-11-27,version_within_reference,ok
+APP15,6746684323,ca,Baski,2025-06-16,2026-06-30,version_within_reference,ok
+APP19,6759758669,ca,Zelistix - Grocery List,2026-03-08,2026-12-02,version_within_reference,ok
+APP20,6792431873,ca,Flyerly: Grocery Deals,2026-07-28,2026-11-02,version_within_reference,ok
+APP26,6818018029,ca,Grocery Compare: Savvy Saver,2026-10-14,2026-11-15,version_within_reference,ok
+APP27,6804120078,ca,PriceGoose: Grocery Prices,2026-08-31,2026-11-15,version_within_reference,ok
+APP28,6504411969,ca,gofer.run,2025-11-20,2026-10-21,version_within_reference,ok
+APP34,6772732587,ca,Price Ping,2026-06-09,2026-08-29,version_within_reference,ok
+APP37,6758212970,ca,Shoppa: Grocery List,2026-03-11,2026-12-02,version_within_reference,ok
+APP41,1580987749,ca,GoFlyer: Asian Grocery Flyers,2021-11-08,2026-10-12,version_within_reference,ok
+ZA03,6755513812,za,MyGrocer: Compare Prices,2026-05-05,2026-11-29,version_within_reference,ok

@@ -1,0 +1,35 @@
+{
+  "evidence_rows": 104,
+  "named_markets": 28,
+  "groups": {
+    "C": 42,
+    "D": 52,
+    "P": 10
+  },
+  "source_types": {
+    "OPERATOR": 41,
+    "PUBLIC": 10,
+    "REGULATOR": 1,
+    "STORE": 52
+  },
+  "explicit_feature_mentions": {
+    "B": 74,
+    "F": 1,
+    "I": 5,
+    "M": 13,
+    "P": 104,
+    "R": 10,
+    "S": 24,
+    "T": 61,
+    "U": 18
+  },
+  "direct_basket_with_route_or_cost": [
+    "우물",
+    "Grocery Routes",
+    "CartLens",
+    "GoPantri",
+    "Flait",
+    "miamap: Quebec grocery deals",
+    "Grocery Compare: Savvy Saver"
+  ]
+}
