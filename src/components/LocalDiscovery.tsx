@@ -13,7 +13,7 @@ const featured = ["매일우유 오리지널(900ml)", "햇반(3개입)", "진라
   "CJ 1등급 깨끗한 계란(15개)", "삼다수(500ml)", "행복한콩 부침두부(300g)"];
 const dateLabel = (date: string) => date.slice(0, 10).replaceAll("-", ".");
 const sourceLabel = (price: BrowsePrice) => price.source === "local" ? "직접 확인"
-  : price.source === "partner" ? "매장 제공" : "조사 가격";
+  : price.source === "partner" ? "매장 제공" : price.source === "simulation" ? "과제 모의 가격" : "조사 가격";
 
 export function LocalDiscovery({ products, prices, stores, items, includeHistorical, onHistorical, onAdd, onStore, onCart }: {
   products: Product[]; prices: ReadonlyMap<string, BrowsePrice[]>; stores: Store[]; items: CartItem[];
@@ -98,8 +98,8 @@ export function LocalDiscovery({ products, prices, stores, items, includeHistori
       {detailPrices.length ? <div className="discovery-price-list">{detailPrices.map(row => {
         const store = storeMap.get(row.storeId);
         return store && <button key={row.storeId} onClick={() => { setDetailId(null); onStore(row.storeId); }}>
-          <span><strong>{store.name}</strong><small>{row.historical ? "지난 조사" : sourceLabel(row)} · {dateLabel(row.date)}
-            {" · "}{row.stock === "available" ? "재고 확인" : row.stock === "out" ? "품절 확인" : "재고 미확인"}</small></span>
+          <span><strong>{store.name}</strong><small>{row.historical ? "지난 조사" : sourceLabel(row)}{row.source !== "simulation" && ` · ${dateLabel(row.date)}`}
+            {" · "}{row.source === "simulation" ? "모의 재고" : row.stock === "available" ? "재고 확인" : row.stock === "out" ? "품절 확인" : "재고 미확인"}</small></span>
           <b>{money(row.price)}</b><Icon name="arrow" size={16}/></button>;
       })}</div> : <p className="discovery-empty">현재 범위에 비교할 가격 기록이 없어요.</p>}
       <button className="primary-button full" disabled={!canAdd(detail.id)} onClick={() => onAdd(detail.id)}>

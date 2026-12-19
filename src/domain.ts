@@ -27,7 +27,7 @@ export function nearbyPlaces(places: Place[], origin: Point, radius: number, des
 }
 export function usablePrice(product: Product, storeId: string): number | null {
   const record = product.prices[storeId];
-  return record?.comparable && Number.isFinite(record.price) && record.price > 0 ? record.price : null;
+  return record?.comparable && record.availability !== "out" && Number.isFinite(record.price) && record.price > 0 ? record.price : null;
 }
 function permutations(items: string[]): string[][] {
   if (items.length < 2) return [items];

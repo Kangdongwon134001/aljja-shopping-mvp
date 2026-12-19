@@ -2,7 +2,7 @@ import { surveyAge } from "./survey-policy";
 import type { Product } from "./types";
 
 export type BrowsePrice = { storeId: string; price: number; date: string; historical: boolean;
-  source: "survey" | "local" | "partner"; stock: "available" | "out" | "unknown" };
+  source: "survey" | "local" | "partner" | "simulation"; stock: "available" | "out" | "unknown" };
 
 // Historical records can be inspected in discovery, with their date and
 // provenance. The planner still requires its separate opt-in.
@@ -34,7 +34,7 @@ export function summarizeProductPrice(product: Product | undefined, storeIds: st
   for (const id of storeIds) {
     const record = product.prices[id];
     if (!record?.comparable || !Number.isFinite(record.price) || record.price <= 0) continue;
-    const age = record.source === "local" || record.source === "partner" ? "current" : surveyAge(record.date, now);
+    const age = record.source ? "current" : surveyAge(record.date, now);
     if (age === "invalid") continue;
     const historical = age === "historical";
     if (historical) result.hasHistorical = true;

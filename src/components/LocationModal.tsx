@@ -6,8 +6,8 @@ import { searchLocalAddresses, type LocalAddress } from "../local-address";
 import { Modal } from "./Modal";
 import { Icon } from "./Icons";
 
-export function LocationModal({ stores, places, placesLoading, kind = "origin", onClose, onSelect }: {
-  stores: Store[]; places: Place[]; placesLoading: boolean; kind?: "origin" | "destination"; onClose: () => void; onSelect: (origin: Origin) => void;
+export function LocationModal({ stores, places, placesLoading, kind = "origin", onClose, onSelect, classroom }: {
+  stores: Store[]; places: Place[]; placesLoading: boolean; kind?: "origin" | "destination"; onClose: () => void; onSelect: (origin: Origin) => void; classroom?: boolean;
 }) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<AddressResult[]>([]);
@@ -21,6 +21,7 @@ export function LocationModal({ stores, places, placesLoading, kind = "origin", 
     return () => { mounted.current = false; };
   }, []);
   useEffect(() => {
+    if (classroom) return;
     const controller = new AbortController();
     const url = new URL("data/geocoding.json", new URL(import.meta.env.BASE_URL, window.location.href));
     fetch(url, { signal: controller.signal, cache: "no-store" }).then(response => {
@@ -30,7 +31,7 @@ export function LocationModal({ stores, places, placesLoading, kind = "origin", 
       if (!controller.signal.aborted) setGeocoder(null);
     });
     return () => controller.abort();
-  }, []);
+  }, [classroom]);
   const choose = (point: Origin) => { onSelect(point); onClose(); };
   function search(event: FormEvent) {
     event.preventDefault();
@@ -62,9 +63,10 @@ export function LocationModal({ stores, places, placesLoading, kind = "origin", 
     else setStatus("위치를 확인하지 못했습니다. " + locationFailureMessage(result.reason));
   }
   return <Modal title={kind === "destination" ? "도착지 설정" : "기준 위치 설정"} onClose={onClose}>
-    <p className="modal-description">{kind === "destination" ? "퇴근 후 집처럼 경유 경로의 도착지를 선택하세요." : "주변 매장을 찾을 출발 위치를 선택하세요."}
-      {" "}지도 표시와 외부 길찾기에는 위치 주변 정보가 외부 서비스로 전달될 수 있어요.</p>
-    <button className="secondary-button full" onClick={gps} disabled={busy}><Icon name="locate"/> 현재 위치 사용</button>
+    <p className="modal-description">{classroom ? "과제 체험에서는 가상 점포 위치를 도착지로 선택할 수 있어요."
+      : <>{kind === "destination" ? "퇴근 후 집처럼 경유 경로의 도착지를 선택하세요." : "주변 매장을 찾을 출발 위치를 선택하세요."}
+      {" "}지도 표시와 외부 길찾기에는 위치 주변 정보가 외부 서비스로 전달될 수 있어요.</>}</p>
+    {!classroom && <button className="secondary-button full" onClick={gps} disabled={busy}><Icon name="locate"/> 현재 위치 사용</button>}
     <form onSubmit={search} className="address-form">
       <label htmlFor="address-search">주소 검색</label>
       <div className="input-row"><input id="address-search" value={query} onChange={e => {
@@ -87,7 +89,7 @@ export function LocationModal({ stores, places, placesLoading, kind = "origin", 
         <Icon name="pin" size={18}/><span>{r.display_name}</span>
       </button>)}</div>}
     <div className="modal-divider"/>
-    <h3 className="small-title">조사 매장 위치로 시작</h3>
+    <h3 className="small-title">{classroom ? "가상 점포 위치" : "조사 매장 위치로 시작"}</h3>
     <div className="preset-list">{stores.map(store => <button key={store.id}
       onClick={() => choose({ lat: store.lat, lng: store.lng, label: store.shortName + " 매장 위치", source: "manual" })}>
         <Icon name="pin" size={18}/><span>{store.address}<small>{store.shortName} 매장 위치</small></span><Icon name="chevron" size={16}/>

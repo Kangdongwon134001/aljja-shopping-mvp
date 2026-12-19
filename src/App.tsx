@@ -24,17 +24,20 @@ import { NearbyAlternatives } from "./components/NearbyAlternatives";
 import { storeEvidence } from "./nearby-alternatives";
 import { browsePrices, summarizeProductPrice } from "./price-summary";
 import { LocalDiscovery } from "./components/LocalDiscovery";
+import { classroomCatalog, CLASSROOM_FUEL, CLASSROOM_ITEMS, CLASSROOM_SCENARIOS, CLASSROOM_STORAGE,
+  parseClassroomScenario, SCENARIO_LABELS, type ClassroomScenario } from "./classroom-scenario";
 
 type Dialog = "location" | "destination" | "settings" | "saved" | "sources" | "method" | "clear" | "store-check" | "products" | "alternatives" | null;
 type Strategy = "recommend" | "single" | "split";
 type MobileTab = "cart" | "map" | "plan" | "offers";
 const tabHashes: Record<MobileTab, string> = { cart: "#cart", map: "#stores", plan: "#plan", offers: "#offers" };
-function tabFromHash(): MobileTab {
+function tabFromHash(classroom = false): MobileTab {
   return window.location.hash === "#stores" ? "map" : window.location.hash === "#plan" ? "plan"
-    : window.location.hash === "#offers" ? "offers" : "cart";
+    : window.location.hash === "#offers" && !classroom ? "offers" : "cart";
 }
 type StoreFilter = "all" | "priced" | "locations";
 const asset = (name: string) => new URL("data/" + name, new URL(import.meta.env.BASE_URL, window.location.href)).href;
+const economicsUrl = () => new URL("docs/research/web-economics.html?scenario=stores", new URL(import.meta.env.BASE_URL, window.location.href)).href;
 const dateLabel = (date: string) => date.slice(0, 10).replaceAll("-", ".");
 const shortDate = (date: string) => date.slice(5, 10).replace("-", ".");
 const evidenceTime = (date: string) => new Date(date).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" });
@@ -123,6 +126,15 @@ export default function App() {
   const [fuel, setFuel] = useState<FuelInfo | null>(null);
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
+  const [classroom] = useState(() => new URLSearchParams(window.location.search).get("mode") === "classroom");
+  const [scenario, setScenario] = useState(() => parseClassroomScenario(new URLSearchParams(window.location.search).get("scenario")));
+  const displayCatalog = useMemo(() => catalog && classroom ? classroomCatalog(catalog, scenario) : catalog, [catalog, classroom, scenario]);
+  function changeScenario(next: ClassroomScenario) {
+    const url = new URL(window.location.href);
+    url.searchParams.set("scenario", next); url.hash = "";
+    window.history.replaceState(null, "", url);
+    setScenario(next); window.scrollTo({ top: 0 });
+  }
   useEffect(() => {
     const controller = new AbortController();
     setError("");
@@ -139,22 +151,27 @@ export default function App() {
   }, [retry]);
   if (error) return <div className="loading-page"><BrandMark/><h1>자료를 불러오지 못했어요</h1>
     <button className="primary-button" onClick={() => setRetry(n => n + 1)}>다시 시도</button></div>;
-  if (!catalog) return <div className="loading-page"><BrandMark/><p>장보기 자료를 불러오는 중입니다.</p></div>;
-  return <Workspace catalog={catalog} fuel={fuel}/>;
+  if (!displayCatalog) return <div className="loading-page"><BrandMark/><p>장보기 자료를 불러오는 중입니다.</p></div>;
+  return <Workspace key={classroom ? scenario : "live"} catalog={displayCatalog} fuel={classroom ? null : fuel}
+    classroom={classroom} scenario={scenario} onScenario={changeScenario}/>;
 }
 
-function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null }) {
-  const partnerFeed = usePartnerFeed();
-  const [initial] = useState(() => readState(catalog));
-  const [items, setItems] = useState<CartItem[]>(() => initial?.items ?? []);
+function Workspace({ catalog, fuel, classroom, scenario, onScenario }: { catalog: Catalog; fuel: FuelInfo | null;
+  classroom: boolean; scenario: ClassroomScenario; onScenario: (value: ClassroomScenario) => void }) {
+  const partnerFeed = usePartnerFeed(!classroom);
+  const namespace = classroom ? CLASSROOM_STORAGE + scenario : undefined;
+  const [initial] = useState(() => readState(catalog, namespace));
+  const [items, setItems] = useState<CartItem[]>(() => initial?.items ?? (classroom ? CLASSROOM_ITEMS
+    .filter(id => catalog.products.some(p => p.id === id)).map(productId => ({ productId, quantity: 1 })) : []));
   const [lists, setLists] = useState<SavedList[]>(() => initial?.lists ?? []);
   const [settings, setSettings] = useState<TravelSettings>(() => initial?.settings ?? {
-    mode: "car", fuelPrice: fuel?.priceKRWPerLiter ?? 0, efficiency: 12, fuelSource: "regional",
+    mode: "car", fuelPrice: classroom ? CLASSROOM_FUEL : fuel?.priceKRWPerLiter ?? 0, efficiency: 12,
+    fuelSource: classroom ? "custom" : "regional",
   });
-  const [example, setExample] = useState(initial?.example ?? false);
-  const { origin, status: locationStatus, locate, chooseOrigin } = useOriginLocation();
+  const [example, setExample] = useState(initial?.example ?? classroom);
+  const { origin, status: locationStatus, locate: locateDevice, chooseOrigin } = useOriginLocation(!classroom);
   const [destination, setDestination] = useState<Origin | null>(null);
-  const [checks, setChecks] = useState<StoreCheck[]>(() => readChecks(catalog));
+  const [checks, setChecks] = useState<StoreCheck[]>(() => classroom ? [] : readChecks(catalog));
   const [now, setNow] = useState(Date.now);
   const [onlyConfirmed, setOnlyConfirmed] = useState(false);
   const [includeHistorical, setIncludeHistorical] = useState(false);
@@ -164,7 +181,7 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
   const [dialog, setDialog] = useState<Dialog>(null);
   const [strategy, setStrategy] = useState<Strategy>("recommend");
   const [selected, setSelected] = useState<string | null>(null);
-  const [tab, setTab] = useState<MobileTab>(tabFromHash);
+  const [tab, setTab] = useState<MobileTab>(() => tabFromHash(classroom));
   const focusCartAfterNavigation = useRef(false);
   function scrollToCart() {
     document.getElementById("cart-title")?.scrollIntoView({ block: "start", behavior: "auto" });
@@ -179,14 +196,14 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
   }
   useEffect(() => {
     const sync = () => {
-      setTab(tabFromHash());
+      setTab(tabFromHash(classroom));
       if (focusCartAfterNavigation.current) {
         focusCartAfterNavigation.current = false; requestAnimationFrame(scrollToCart);
       } else window.scrollTo({ top: 0, behavior: "auto" });
     };
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
-  }, []);
+  }, [classroom]);
   const [mobileControlsOpen, setMobileControlsOpen] = useState(false);
   const [matrix, setMatrix] = useState<RouteMatrix | null>(null);
   const [routeState, setRouteState] = useState<"loading" | "ready" | "unavailable">("loading");
@@ -202,8 +219,8 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
     if (fuel) setSettings(current => current.fuelSource === "regional" && current.fuelPrice !== fuel.priceKRWPerLiter
       ? { ...current, fuelPrice: fuel.priceKRWPerLiter } : current);
   }, [fuel]);
-  const needsPlaces = tab !== "cart" || dialog === "location" || dialog === "destination" || dialog === "alternatives" ||
-    dialog === "sources" || checks.length > 0 || !!partnerFeed.snapshot?.records.length;
+  const needsPlaces = !classroom && (tab !== "cart" || dialog === "location" || dialog === "destination" || dialog === "alternatives" ||
+    dialog === "sources" || checks.length > 0 || !!partnerFeed.snapshot?.records.length);
   useEffect(() => {
     if (!needsPlaces || placeCatalog) return;
     const controller = new AbortController();
@@ -217,7 +234,7 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
     }).catch(() => { if (!controller.signal.aborted) setPlaceError(true); });
     return () => controller.abort();
   }, [needsPlaces, placeRetry, placeCatalog]);
-  useEffect(() => { writeChecks(checks); }, [checks]);
+  useEffect(() => { if (!classroom) writeChecks(checks); }, [checks, classroom]);
   useEffect(() => { setSelected(null); setPlaceLimit(25); }, [origin]);
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 60_000);
@@ -242,9 +259,9 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
   const storeIds = useMemo(() => stores.map(store => store.id), [stores]);
   const discoveryPrices = useMemo(() => new Map(evidenceCatalog.products.map(product =>
     [product.id, browsePrices(product, storeIds, now)])), [evidenceCatalog, storeIds, now]);
-  const historicalAvailable = useMemo(() => surveyAge(catalog.observedDate, now) === "historical" ||
-    evidenceCatalog.products.some(product => summarizeProductPrice(product, storeIds, now, false).hasHistorical),
-    [catalog.observedDate, evidenceCatalog, storeIds, now]);
+  const historicalAvailable = useMemo(() => !classroom && (surveyAge(catalog.observedDate, now) === "historical" ||
+    evidenceCatalog.products.some(product => summarizeProductPrice(product, storeIds, now, false).hasHistorical)),
+    [classroom, catalog.observedDate, evidenceCatalog, storeIds, now]);
   const places = useMemo(() => nearbyPlaces(
     (placeCatalog?.places ?? []).filter(p => !pricedIds.has(p.id) && (includeConvenience || p.category !== "편의점")),
     origin, radius, destination
@@ -269,7 +286,7 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
   function showOfferStore(branch: OfferBranch) {
     setStoreFilter("all"); setStoreQuery(branch.name); setPlaceLimit(25); setSelected(branch.id); navigate("map");
   }
-  useEffect(() => { writeState({ items, lists, settings, initialized: true, example }); }, [items, lists, settings, example]);
+  useEffect(() => { writeState({ items, lists, settings, initialized: true, example }, namespace); }, [items, lists, settings, example, namespace]);
   const needsRoutes = items.length > 0 || tab === "map" || tab === "plan";
   useEffect(() => {
     if (!needsRoutes || !stores.length) { setMatrix(null); setRouteState("unavailable"); return; }
@@ -327,8 +344,19 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
     setItems(current => current.filter(i => i.productId !== id)); setExample(false); setNotice("상품을 뺐습니다.");
   }
   function chooseStore(id: string) { setSelected(current => current === id ? null : id); }
+  function locate() {
+    if (classroom) { chooseOrigin(DEMO_ORIGIN); setNotice("과제 체험은 시흥 은계 예시 위치를 사용해요."); }
+    else locateDevice();
+  }
+  function openLocation() {
+    if (classroom) { chooseOrigin(DEMO_ORIGIN); setNotice("과제 체험은 시흥 은계 예시 위치를 사용해요."); }
+    else setDialog("location");
+  }
   function selectOrigin(value: Origin) { chooseOrigin(value); setNotice("기준 위치를 변경했습니다."); }
-  function openCheck(id: string, name: string) { setCheckTarget({ id, name }); setDialog("store-check"); }
+  function openCheck(id: string, name: string) {
+    if (classroom) { setNotice("모의 재고는 위의 시나리오에서 바꿀 수 있어요."); return; }
+    setCheckTarget({ id, name }); setDialog("store-check");
+  }
   function openAlternatives(productId: string, storeId?: string) {
     setFinderTarget({ productId, storeId }); setDialog("alternatives");
   }
@@ -351,7 +379,8 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
         const product = products.get(item.productId);
         if (!product) return null;
         const evidence = storeEvidence(product, storeId, checks, now);
-        const status = evidence.closed ? "영업 종료 확인" : evidence.stock === "out" ? "품절 확인"
+        const status = classroom ? (evidence.stock === "out" ? "모의 품절" : evidence.stock === "available" ? "모의 재고 있음" : "모의 재고 미확인")
+          : evidence.closed ? "영업 종료 확인" : evidence.stock === "out" ? "품절 확인"
           : evidence.stock === "available" ? "재고 있음 확인" : "재고 미확인";
         return <div key={product.id}><span>{product.name}<small>{status}</small></span>
           <button onClick={() => openAlternatives(product.id, storeId)}>주변 찾기</button></div>;
@@ -380,7 +409,7 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
           <BrandMark/><span className="brand-copy"><strong>알짜</strong><small>알고 하는 진짜들의 모임</small></span></button>
         <span className="header-separator"/>
         <nav className="desktop-nav" aria-label="주요 메뉴">
-          {([["cart", "장바구니"], ["map", "주변 매장"], ["plan", "비교 결과"], ["offers", "전단 행사"]] as const).map(([value, label]) =>
+          {([["cart", "장바구니"], ["map", "주변 매장"], ["plan", "비교 결과"], ["offers", "전단 행사"]] as const).filter(([value]) => !classroom || value !== "offers").map(([value, label]) =>
             <button key={value} className={tab === value ? "nav-active" : ""} aria-current={tab === value ? "page" : undefined}
               onClick={() => navigate(value, value === "cart")}>{label}</button>)}
         </nav>
@@ -390,6 +419,21 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
       </div>
     </header>
     <main className={"shell " + (mobileControlsOpen ? "show-mobile-controls" : "")} data-tab={tab}>
+      {classroom ? <section className="classroom-banner" aria-label="과제 체험 설정">
+        <div><span className="classroom-kicker">과제 체험</span><strong>가상 점포로 비교해 보기</strong>
+          <p>가격과 재고는 모의 조건이에요. 도로망을 이용해 이동비를 계산해요.</p>
+          <a className="classroom-economics" href={economicsUrl()} target="_blank" rel="noreferrer">사업 손익 가정 보기 <Icon name="external" size={14}/></a></div>
+        <div className="classroom-controls"><label>체험 상황
+          <select value={scenario} onChange={e => onScenario(parseClassroomScenario(e.target.value))}>
+            {CLASSROOM_SCENARIOS.map(s => <option value={s} key={s}>{SCENARIO_LABELS[s]}</option>)}
+          </select></label>
+          <button onClick={() => { setItems(CLASSROOM_ITEMS.filter(id => products.has(id)).map(productId => ({ productId, quantity: 1 })));
+            setDestination(null); setOnlyConfirmed(false); setExample(true); setStrategy("recommend");
+            setSettings({ mode: "car", fuelPrice: CLASSROOM_FUEL, efficiency: 12, fuelSource: "custom" });
+            setDialog(null); navigate("cart"); setNotice("예시 장바구니와 이동 설정을 복원했어요."); }}>예시 복원</button>
+        </div>
+      </section> : <div className="classroom-entry"><span>알짜의 비교 원리를 살펴보세요.</span>
+        <a href="?mode=classroom">과제 체험 열기 <Icon name="arrow" size={15}/></a></div>}
       {tab === "cart" ? <ShoppingOverview origin={origin} stores={stores}
         hasItems={!!items.length} onPick={openProducts}
         onBrowse={() => { setSelected(null); setStoreQuery(""); setStoreFilter("all"); navigate("map"); }}
@@ -402,25 +446,26 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
             : "상품값과 이동비를 확인하고 방문할 매장을 골라요."}</p>
         </div>
         <button className="source-button" onClick={() => setDialog("sources")}><Icon name="clock" size={17}/>
-          <span>가격 조사 {dateLabel(catalog.observedDate)}</span><Icon name="info" size={16}/></button>
+          <span>{classroom ? "모의 데이터 안내" : `가격 조사 ${dateLabel(catalog.observedDate)}`}</span><Icon name="info" size={16}/></button>
       </div>}
       <div className="mobile-location-card">
         <div className="mobile-location-row">
-          <button className="mobile-trip-toggle" aria-label="위치 변경" onClick={() => setDialog("location")}>
+          <button className="mobile-trip-toggle" aria-label="위치 변경" onClick={openLocation}>
             <span className="location-icon"><Icon name="pin" size={19}/></span>
             <span><strong>장보기 위치</strong><small>{origin.label}</small></span>
           </button>
-          <button className="mobile-locate" onClick={locate} disabled={locationStatus === "locating"} aria-label="GPS로 현재 위치 찾기">
-            <Icon name="locate" size={18}/><span>{locationStatus === "locating" ? "확인 중" : "내 위치"}</span>
+          <button className="mobile-locate" onClick={locate} disabled={locationStatus === "locating"} aria-label={classroom ? "예시 위치 복원" : "GPS로 현재 위치 찾기"}>
+            <Icon name="locate" size={18}/><span>{classroom ? "예시 위치" : locationStatus === "locating" ? "확인 중" : "내 위치"}</span>
           </button>
           <button className="route-settings-toggle" aria-expanded={mobileControlsOpen} aria-controls="trip-controls"
             onClick={() => setMobileControlsOpen(open => !open)}>경로 설정 <Icon name="chevron" size={16}/></button>
         </div>
-        <LocationFeedback status={locationStatus} origin={origin} onLocate={locate} onAddress={() => setDialog("location")}/>
+        <LocationFeedback status={locationStatus} origin={origin} onLocate={locate} onAddress={openLocation}/>
       </div>
       <div className="price-evidence" role="note"><Icon name="clock" size={17}/>
-        <span>{dateLabel(catalog.observedDate)} 조사 가격이에요. {surveyStatus === "historical" ? "오래된 조사 가격은 기본 비교에서 제외해요."
-          : surveyStatus === "invalid" ? "조사일을 확인할 수 없어 비교에서 제외해요." : "방문 전 판매가와 재고를 확인해 주세요."}</span>
+        <span>{classroom ? "과제용 가상 가격과 재고예요. 실제 매장 판매 정보가 아닙니다."
+          : `${dateLabel(catalog.observedDate)} 조사 가격이에요. ` + (surveyStatus === "historical" ? "오래된 조사 가격은 기본 비교에서 제외해요."
+          : surveyStatus === "invalid" ? "조사일을 확인할 수 없어 비교에서 제외해요." : "방문 전 판매가와 재고를 확인해 주세요.")}</span>
         <button className="evidence-source" onClick={() => setDialog("sources")}>자료 출처</button>
         {historicalAvailable && <label className="survey-toggle"><input type="checkbox" checked={includeHistorical}
           onChange={e => setIncludeHistorical(e.target.checked)}/> 지난 조사 가격 포함</label>}
@@ -442,7 +487,7 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
         <div className="location-value"><span className="location-icon"><Icon name="pin" size={22}/></span>
           <div><span className="field-caption">{destination ? "출발지" : "기준 위치"}</span><strong>{origin.label}</strong></div>
         </div>
-        <button className="change-location" onClick={() => setDialog("location")}>위치 변경 <Icon name="chevron" size={16}/></button>
+        <button className="change-location" onClick={openLocation}>위치 변경 <Icon name="chevron" size={16}/></button>
         {destination && <><div className="bar-divider"/><div className="location-value destination-value">
           <span className="location-icon"><Icon name="pin" size={22}/></span><div><span className="field-caption">도착지</span><strong>{destination.label}</strong></div></div>
           <button className="change-location" onClick={() => setDialog("destination")}>도착지 변경 <Icon name="chevron" size={16}/></button></>}
@@ -460,7 +505,7 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
       </div>
       </div>
       <div className="wide-location-feedback">
-        <LocationFeedback status={locationStatus} origin={origin} onLocate={locate} onAddress={() => setDialog("location")}/>
+        <LocationFeedback status={locationStatus} origin={origin} onLocate={locate} onAddress={openLocation}/>
       </div>
       {!stores.length && <div className="coverage-note" role="status">
         <Icon name="info" size={19}/>
@@ -489,6 +534,7 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
               {!!items.length && <button className="text-button" onClick={() => setDialog("clear")}>비우기</button>}</div>
             {items.length ? <div className="cart-items">{items.map(item => {
               const p = products.get(item.productId)!; const summary = priceSummaryFor(p.id);
+              const outStore = classroom ? stores.find(s => p.prices[s.id]?.availability === "out") : undefined;
               return <div className="cart-item" key={p.id}>
                 <div className="cart-photo"><ProductPhoto product={p} size="thumb"/>
                   {productVisual(p) && <small>{productVisual(p)?.kind === "package" ? "포장 참고" : "대표 사진"}</small>}</div>
@@ -506,12 +552,15 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
                     {stores.length ? <div>{stores.map(store => {
                       const record = p.prices[store.id], price = usablePrice(p, store.id);
                       return <div className="comparison-row" key={store.id}><span>{store.shortName}
-                        <small>{record?.source === "partner" ? `${record.sourceName} · 가격 ${evidenceTime(record.date)}`
+                        <small>{record?.source === "simulation" ? (record.availability === "out" ? "모의 품절" : "모의 재고 있음")
+                          : record?.source === "partner" ? `${record.sourceName} · 가격 ${evidenceTime(record.date)}`
                           : record?.source === "local" ? "직접 확인" : record ? dateLabel(record.date) : "조사 가격 없음"}</small></span>
                         <strong>{price !== null ? money(price) : record ? "비교 제외" : "미확인"}</strong></div>;
                     })}</div> : <small>반경 안에 조사 매장이 없습니다.</small>}
                   </details>
-                  <button className="alternative-trigger" onClick={() => openAlternatives(p.id)}>다른 매장·대체 찾기 <Icon name="arrow" size={14}/></button>
+                  {outStore ? <button className="alternative-trigger" aria-label={`${p.name} ${outStore.shortName} 모의 품절 대안 찾기`}
+                    onClick={() => openAlternatives(p.id, outStore.id)}>{outStore.shortName} 모의 품절 · 대안 찾기 <Icon name="arrow" size={14}/></button>
+                    : <button className="alternative-trigger" onClick={() => openAlternatives(p.id)}>다른 매장·대체 찾기 <Icon name="arrow" size={14}/></button>}
                 </div>
               </div>;
             })}</div> : <div className="empty-cart"><strong>담은 상품이 없어요</strong>
@@ -579,9 +628,9 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
                   <span>담은 상품 중 비교 가능 {count}개</span>
                   <span>{hoursStatus(checks.find(c => c.storeId === store.id)?.hours, now) === "unknown" ? "영업시간 미확인" :
                     hoursStatus(checks.find(c => c.storeId === store.id)?.hours, now) === "open" ? "입력한 시간 기준 영업 중" : "입력한 시간 기준 영업 종료"}</span>
-                  <button className="text-button" onClick={() => openCheck(store.id, store.name)}>가격·재고 직접 확인</button>
-                  <a href={"https://www.google.com/maps/dir/?api=1&destination=" + store.lat + "," + store.lng + "&travelmode=" + (settings.mode === "car" ? "driving" : "walking")}
-                    target="_blank" rel="noreferrer">외부 길찾기 <Icon name="external" size={14}/></a>
+                  {!classroom && <button className="text-button" onClick={() => openCheck(store.id, store.name)}>가격·재고 직접 확인</button>}
+                  {!classroom && <a href={"https://www.google.com/maps/dir/?api=1&destination=" + store.lat + "," + store.lng + "&travelmode=" + (settings.mode === "car" ? "driving" : "walking")}
+                    target="_blank" rel="noreferrer">외부 길찾기 <Icon name="external" size={14}/></a>}
                   {store.locationNote && <small className="store-note">{store.locationNote}</small>}
                   {storeCartActions(store.id)}
                 </div>}
@@ -608,7 +657,7 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
               (storeFilter === "locations" && placeCatalog && !places.length) ||
               (storeFilter === "all" && placeCatalog && !stores.length && !places.length)) &&
               <div className="map-empty"><p>선택한 범위에 확인된 매장이 없습니다. 위치 자료는 시흥과 인접 지역 일부를 포함합니다.</p>
-                <button className="secondary-button" onClick={() => setDialog("location")}>기준 위치 변경</button></div>}
+                <button className="secondary-button" onClick={openLocation}>기준 위치 변경</button></div>}
           </div>
         </section>
         <section hidden={tab !== "plan"} className={"panel plan-panel " + (tab === "plan" ? "mobile-active" : "")} aria-labelledby="plan-title">
@@ -629,7 +678,7 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
               <button className="text-button" onClick={() => setDialog("settings")}>시간값 설정</button></p>
             <label className="confirm-filter"><input type="checkbox" checked={onlyConfirmed}
               onChange={e => setOnlyConfirmed(e.target.checked)}/> 최근 확인된 재고만 비교</label>
-            {onlyConfirmed && <p className="field-help">최근 15분 안에 확인된 재고만 계산합니다.</p>}
+            {onlyConfirmed && <p className="field-help">{classroom ? "모의 재고가 있는 상품만 계산해요." : "최근 15분 안에 확인된 재고만 계산합니다."}</p>}
             {plan && planAmount !== null ? <>
               <div className="total-block">
                 <div className="total-label">{fullCost ? (plan.stopCost > 0 ? "시간 환산 포함 비교 비용"
@@ -649,7 +698,7 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
                   <div><button onClick={() => { setStoreFilter("priced"); setStoreQuery(""); setSelected(id); navigate("map"); }}>{store.name}</button>
                     <small>{assigned.length}개 상품 · {money(assigned.reduce((n, a) => n + a.unitPrice * a.quantity, 0))}</small>
                     <ul>{assigned.map(a => <li key={a.productId}>{products.get(a.productId)?.name} <span>× {a.quantity} · {money(a.unitPrice * a.quantity)}</span>
-                      <small>{a.source === "partner" ? (a.availability === "available" ? "매장 제공 · 재고 있음" : "매장 제공 · 재고 미확인")
+                      <small>{a.source === "simulation" ? "모의 가격 · 모의 재고 있음" : a.source === "partner" ? (a.availability === "available" ? "매장 제공 · 재고 있음" : "매장 제공 · 재고 미확인")
                         : a.source === "local" ? (a.availability === "available" ? "직접 확인 · 재고 있음" : "직접 확인 · 재고 미확인") : "조사 가격 · 재고 미확인"}</small>
                       {a.source === "partner" && a.stockObservedAt && <small>{a.sourceName} · 재고 확인 {evidenceTime(a.stockObservedAt)}</small>}</li>)}</ul>
                   </div></div>;
@@ -677,16 +726,17 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
                 onClick={() => openAlternatives(p.id)}>주변·대체 찾기</button></li>)}</ul>}
               </>}
             </div>}
-            <div className="plan-disclaimer"><Icon name="info" size={17}/><p>조사 가격은 현재 판매가와 다를 수 있습니다. {destination ? "평소 경로 대비 추가 이동비를 반영합니다. " : "왕복 이동비를 반영합니다. "}주차비·통행료와 실시간 교통은 포함하지 않습니다.</p></div>
+            <div className="plan-disclaimer"><Icon name="info" size={17}/><p>{classroom ? "가상 가격과 재고로 계산한 결과예요. " : "조사 가격은 현재 판매가와 다를 수 있습니다. "}{destination ? "평소 경로 대비 추가 이동비를 반영합니다. " : "왕복 이동비를 반영합니다. "}주차비·통행료와 실시간 교통은 포함하지 않습니다.</p></div>
             <button className="text-button source-link" onClick={() => setDialog("sources")}>가격·위치 출처 보기 <Icon name="arrow" size={15}/></button>
           </div>
         </section>
       </div>
-      <footer className="page-footer"><span>알짜 · 알고 하는 진짜들의 모임</span><span>가격 출처 한국소비자원 참가격</span>
+      <footer className="page-footer"><span>알짜 · 알고 하는 진짜들의 모임</span><span>{classroom ? "가격·재고 과제 모의 자료" : "가격 출처 한국소비자원 참가격"}</span>
+        {classroom && <a href="?mode=live">일반 화면</a>}
         <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap 기여자</a></footer>
     </main>
     <nav className="mobile-nav" aria-label="장보기 화면 전환">
-      {([["cart", "basket", "장바구니"], ["map", "map", "주변 매장"], ["plan", "route", "비교 결과"], ["offers", "list", "전단 행사"]] as const).map(([value, icon, label]) =>
+      {([["cart", "basket", "장바구니"], ["map", "map", "주변 매장"], ["plan", "route", "비교 결과"], ["offers", "list", "전단 행사"]] as const).filter(([value]) => !classroom || value !== "offers").map(([value, icon, label]) =>
         <button key={value} className={tab === value ? "active" : ""} aria-current={tab === value ? "page" : undefined}
           onClick={() => navigate(value, value === "cart")}><Icon name={icon} size={21}/>{label}</button>)}
     </nav>
@@ -698,15 +748,15 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
       cartProducts={items.flatMap(i => { const p = products.get(i.productId); return p ? [p] : []; })}
       selectedStore={finderStore} origin={origin} originLabel={origin.label} catalog={pricingCatalog} checks={checks} now={now}
       historicalCatalog={!includeHistorical && !onlyConfirmed ? catalog : undefined}
-      includeHistorical={includeHistorical} onHistorical={setIncludeHistorical}
+      includeHistorical={includeHistorical} onHistorical={setIncludeHistorical} classroom={classroom}
       onProduct={productId => setFinderTarget({ ...finderTarget, productId })} onStore={viewAlternativeStore}
       onReplace={id => replaceProduct(finderTarget.productId, id)} onClose={() => setDialog(null)}
-      onCheck={() => { if (finderStore) {
+      onCheck={() => { if (classroom) { setDialog(null); setNotice("모의 재고는 위의 시나리오에서 바꿀 수 있어요."); return; } if (finderStore) {
         setCheckTarget({ id: finderStore.id, name: finderStore.name, productId: finderTarget.productId, returnToFinder: true });
         setDialog("store-check");
       } }}/>}
-    {dialog === "location" && <LocationModal stores={catalog.stores} places={placeCatalog?.places ?? []} placesLoading={!placeCatalog && !placeError} onClose={() => setDialog(null)} onSelect={selectOrigin}/>}
-    {dialog === "destination" && <LocationModal kind="destination" stores={catalog.stores} places={placeCatalog?.places ?? []} placesLoading={!placeCatalog && !placeError} onClose={() => setDialog(null)}
+    {dialog === "location" && <LocationModal classroom={classroom} stores={catalog.stores} places={placeCatalog?.places ?? []} placesLoading={!placeCatalog && !placeError} onClose={() => setDialog(null)} onSelect={selectOrigin}/>}
+    {dialog === "destination" && <LocationModal classroom={classroom} kind="destination" stores={catalog.stores} places={placeCatalog?.places ?? []} placesLoading={!placeCatalog && !placeError} onClose={() => setDialog(null)}
       onSelect={value => { setDestination(value); setSelected(null); setPlaceLimit(25); setNotice("출퇴근 도착지를 설정했습니다."); }}/>}
     {dialog === "store-check" && checkTarget && <StoreCheckModal key={checkTarget.id} name={checkTarget.name} items={items}
       products={products} initialProductId={checkTarget.productId} check={checks.find(c => c.storeId === checkTarget.id)}
@@ -737,7 +787,18 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
       </div>
       <button className="secondary-button full" onClick={() => setDialog("sources")}>가격·위치 출처 보기</button>
     </Modal>}
-    {dialog === "sources" && <Modal title="가격·위치 출처" onClose={() => setDialog(null)}>
+    {dialog === "sources" && classroom && <Modal title="과제 체험 자료 안내" onClose={() => setDialog(null)}>
+      <p className="modal-description">화면의 점포명, 가격, 재고, 유가는 시연을 위해 설정한 가상 값이에요.</p>
+      <div className="source-details">
+        <p><strong>상품명 참고</strong><a href={catalog.source.url} target="_blank" rel="noreferrer">한국소비자원 참가격 공개 자료 <Icon name="external" size={15}/></a>
+          <span>상품명은 공개 자료에서 가져왔고, 체험 가격은 실제 조사 가격과 별도로 생성했어요.</span></p>
+        <p><strong>이동 거리</strong><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap 기여자 <Icon name="external" size={15}/></a>
+          <span>도로망 좌표를 사용해 거리를 추정해요. 점포와 해당 위치의 영업 여부는 가상입니다.</span></p>
+        <p><strong>수익 모델</strong><span>점포 계약과 광고 매출은 가정에 따라 계산해요. 실제 계약이나 매출 실적은 없어요.</span>
+          <a href={economicsUrl()} target="_blank" rel="noreferrer">웹사업 손익 계산기 <Icon name="external" size={15}/></a></p>
+      </div>
+    </Modal>}
+    {dialog === "sources" && !classroom && <Modal title="가격·위치 출처" onClose={() => setDialog(null)}>
       <p className="modal-description">이 화면은 조사 가격을 사용합니다. 매장 재고와 현재 판매 가격은 확인되지 않았습니다.</p>
       <div className="source-details">
         <p><strong>상품 가격</strong><a href={catalog.source.url} target="_blank" rel="noreferrer">{catalog.source.name} 공개 CSV <Icon name="external" size={15}/></a>

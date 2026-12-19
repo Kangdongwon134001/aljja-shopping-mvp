@@ -84,7 +84,7 @@ export function effectiveCatalog(catalog: Catalog, places: Place[], placeSource:
       const current = item && fresh(item.checkedAt, now) ? item : null;
       const availability = current && stockFresh(current.checkedAt, now) ? current.availability : "unknown";
       const closed = hoursStatus(check?.hours, now) === "closed";
-      const partnerAvailable = prices[store.id]?.source === "partner" && prices[store.id]?.availability === "available";
+      const partnerAvailable = (prices[store.id]?.source === "partner" || prices[store.id]?.source === "simulation") && prices[store.id]?.availability === "available";
       const partnerOut = prices[store.id]?.availability === "out";
       if (availability === "out" || closed || (partnerOut && availability !== "available") ||
         (onlyConfirmed && availability !== "available" && !partnerAvailable)) {

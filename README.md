@@ -82,3 +82,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-generated-pack
 [추가 사업성 검증](docs/research/web-business-validation.md)은 시흥시 공식 세대 자료, 유입 목표와 공개 가격 API 점검을 정리한다. [웹 실측 장부](docs/research/web-pilot.html)는 월별 집계를 로컬에서 계산하고 JSON으로 저장한다. 인증키가 필요한 참가격 점검과 현장 검증 절차도 문서에 있다.
 
 [유사 서비스 심층 비교](docs/research/competitor-review.md)에 실제 웹 화면 확인 결과와 알짜의 검증 과제를 정리했다. [131개 공개 설명 비교표](docs/research/competitor-catalog.md)는 기능별로 분류했으며 판매자 표기와 법인 수를 구분한다.
+
+# 과제 체험
+
+배포 화면에 `?mode=classroom`을 붙이면 가상 점포·가격·재고로 비교 기능을 바로 실행할 수 있다. 체험 상황에서 나눠 사기, 한 곳 구매, 품절 대안을 바꿔 확인한다. 모의 장바구니는 일반 화면과 별도로 저장된다.
+
+- [과제 체험과 사업 모델](docs/research/classroom-model.md)
+- [웹 손익 계산기](docs/research/web-economics.html?scenario=stores)

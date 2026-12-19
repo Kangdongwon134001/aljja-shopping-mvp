@@ -2,11 +2,11 @@ import { useEffect, useState } from "react";
 import { parsePartnerSnapshot, type PartnerSnapshot } from "./partner-feed";
 
 const endpoint = import.meta.env.VITE_PARTNER_FEED_URL as string | undefined;
-export function usePartnerFeed() {
+export function usePartnerFeed(enabled = true) {
   const [snapshot, setSnapshot] = useState<PartnerSnapshot | null>(null);
-  const [status, setStatus] = useState<"disabled" | "loading" | "ready" | "unavailable">(endpoint ? "loading" : "disabled");
+  const [status, setStatus] = useState<"disabled" | "loading" | "ready" | "unavailable">(endpoint && enabled ? "loading" : "disabled");
   useEffect(() => {
-    if (!endpoint) return;
+    if (!endpoint || !enabled) return;
     const controller = new AbortController();
     let busy = false;
     async function refresh() {
@@ -24,6 +24,6 @@ export function usePartnerFeed() {
     void refresh();
     const timer = window.setInterval(refresh, 60_000);
     return () => { controller.abort(); window.clearInterval(timer); };
-  }, []);
+  }, [enabled]);
   return { snapshot, status };
 }

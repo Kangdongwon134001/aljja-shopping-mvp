@@ -4,7 +4,7 @@ import { DEMO_ORIGIN, isMobileLocationDevice, requestDeviceLocation,
 
 const REFRESH_AFTER_MS = 5 * 60 * 1000;
 
-export function useOriginLocation() {
+export function useOriginLocation(automaticEnabled = true) {
   const [origin, setOrigin] = useState<Origin>(DEMO_ORIGIN);
   const [status, setStatus] = useState<LocationStatus>("idle");
   const pending = useRef<Promise<DeviceLocation> | null>(null);
@@ -46,7 +46,7 @@ export function useOriginLocation() {
 
   useEffect(() => {
     mounted.current = true;
-    const mobile = isMobileLocationDevice();
+    const mobile = automaticEnabled && isMobileLocationDevice();
     if (mobile && !attempted.current) {
       attempted.current = true;
       locate();
@@ -60,7 +60,7 @@ export function useOriginLocation() {
       mounted.current = false;
       document.removeEventListener("visibilitychange", resume);
     };
-  }, [locate]);
+  }, [locate, automaticEnabled]);
 
   return { origin, status, locate, chooseOrigin };
 }

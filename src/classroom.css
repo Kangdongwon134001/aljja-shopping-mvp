@@ -1,0 +1,39 @@
+.classroom-banner, .classroom-entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 20px;
+}
+.classroom-banner {
+  padding: 16px 20px;
+  border: 1px solid #d6dfcb;
+  border-radius: 16px;
+  background: #edf2e6;
+  color: #18382c;
+}
+.classroom-banner strong { display: block; font-size: 19px; letter-spacing: -.045em; }
+.classroom-banner p { margin: 3px 0 0; font-size: 13px; color: #476052; }
+.classroom-kicker { display: inline-block; margin-bottom: 3px; font-size: 11px; font-weight: 750; color: #315d44; }
+.classroom-economics { display: inline-flex; align-items: center; gap: 4px; margin-top: 5px; font-size: 12px; font-weight: 650; color: #24543c; }
+.classroom-controls { display: flex; align-items: end; gap: 8px; }
+.classroom-controls label { display: grid; gap: 3px; font-size: 12px; font-weight: 650; }
+.classroom-controls select, .classroom-controls button {
+  min-height: 38px;
+  padding: 6px 12px;
+  border: 1px solid #b8c9b6;
+  border-radius: 9px;
+  background: #fff;
+  color: #19382b;
+  font: inherit;
+}
+.classroom-controls button { cursor: pointer; font-size: 13px; white-space: nowrap; }
+.classroom-entry { padding: 9px 14px; border: 1px solid #d7e0d5; border-radius: 10px; color: #45604e; font-size: 13px; }
+.classroom-entry a { display: inline-flex; gap: 4px; align-items: center; font-weight: 700; color: #1d513a; text-decoration: none; white-space: nowrap; }
+.classroom-entry a:hover { text-decoration: underline; }
+@media (max-width: 760px) {
+  .classroom-banner { align-items: stretch; flex-direction: column; padding: 13px 14px; gap: 10px; }
+  .classroom-controls { justify-content: space-between; }
+  .classroom-controls label { flex: 1; }
+  .classroom-entry { font-size: 12px; gap: 8px; }
+}

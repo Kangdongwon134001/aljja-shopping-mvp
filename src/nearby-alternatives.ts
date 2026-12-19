@@ -18,7 +18,7 @@ export function productFamily(product: Pick<Product, "name">): string | null {
 
 export const SEARCH_RADII = [1, 3, 5, 10, 20, 30] as const;
 export type StoreEvidence = { stock: "available" | "out" | "unknown"; closed: boolean; price: number | null;
-  kind: "local" | "partner" | "survey" | "historical" | null; observedAt: string | null; stockObservedAt: string | null };
+  kind: "local" | "partner" | "simulation" | "survey" | "historical" | null; observedAt: string | null; stockObservedAt: string | null };
 export type NearbyOption = { product: Product; store: Store; distance: number; radius: number; evidence: StoreEvidence };
 export type HistoricalLead = { product: Product; store: Store; distance: number; observedAt: string; exact: boolean };
 export type NearbySearch = { current: StoreEvidence | null; exact: NearbyOption[]; substitutes: NearbyOption[];
@@ -30,7 +30,7 @@ export function storeEvidence(product: Product, storeId: string, checks: StoreCh
   const record = product.prices[storeId], price = usablePrice(product, storeId);
   const stock = localStock !== "unknown" ? localStock : record?.availability === "available" || record?.availability === "out"
     ? record.availability : "unknown";
-  const kind = price === null ? null : record.source === "local" || record.source === "partner" ? record.source
+  const kind = price === null ? null : record.source ? record.source
     : surveyAge(record.date, now) === "historical" ? "historical" : "survey";
   return { stock, closed: hoursStatus(check?.hours, now) === "closed", price, kind,
     observedAt: price === null ? null : record.date,

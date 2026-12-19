@@ -3,9 +3,9 @@ import type { Catalog, CartItem, SavedList, TravelSettings } from "./types";
 import { DEFAULT_STOP_MINUTES, MAX_HOURLY_VALUE, MAX_STOP_MINUTES } from "./stop-cost";
 const KEY = "aljja-shopping-v1";
 export type Stored = { items: CartItem[]; lists: SavedList[]; settings: TravelSettings; initialized: boolean; example: boolean };
-export function readState(catalog: Catalog): Stored | null {
+export function readState(catalog: Catalog, namespace = KEY): Stored | null {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = localStorage.getItem(namespace);
     if (!raw) return null;
     const state = JSON.parse(raw);
     if (!state || state.initialized !== true) return null;
@@ -23,8 +23,8 @@ export function readState(catalog: Catalog): Stored | null {
           ? state.settings.hourlyTimeValue : 0 } };
   } catch { return null; }
 }
-export function writeState(state: Stored) {
-  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* Storage can be unavailable. */ }
+export function writeState(state: Stored, namespace = KEY) {
+  try { localStorage.setItem(namespace, JSON.stringify(state)); } catch { /* Storage can be unavailable. */ }
 }
 export function starterItems(catalog: Catalog): CartItem[] {
   return ["매일우유 오리지널(900ml)", "햇반(3개입)", "진라면 순한맛(5개입)"]

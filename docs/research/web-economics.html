@@ -245,6 +245,8 @@ function render(){
 }
 function load(){state={...E.defaults,...presets[document.getElementById("preset").value]};sync();render();}
 document.getElementById("preset").addEventListener("change",load);document.getElementById("reset").addEventListener("click",load);
+const requestedPreset=new URLSearchParams(location.search).get("scenario");
+if(requestedPreset && Object.hasOwn(presets,requestedPreset)) document.getElementById("preset").value=requestedPreset;
 document.getElementById("mode").addEventListener("change",e=>{state.mode=e.target.value;render();});
 document.getElementById("csv").addEventListener("click",()=>{
   const r=E.calculate(state), lines=[["항목","값"],...Object.entries(state),["월 매출",r.revenue],["월 비용",r.cost],

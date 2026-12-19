@@ -9,7 +9,7 @@ export type PlaceCatalog = {
   schemaVersion: number; source: string; sourceMonth: string; places: Place[];
 };
 export type Price = { price: number; date: string; sale: string; onePlusOne: string; comparable: boolean;
-  source?: "local" | "partner"; sourceName?: string; availability?: "available" | "out" | "unknown"; stockObservedAt?: string };
+  source?: "local" | "partner" | "simulation"; sourceName?: string; availability?: "available" | "out" | "unknown"; stockObservedAt?: string };
 export type Product = { id: string; name: string; maker: string; category: string; prices: Record<string, Price> };
 export type Catalog = {
   schemaVersion: number; source: { name: string; url: string; sha256: string };
@@ -21,7 +21,7 @@ export type TravelMode = "car" | "foot";
 export type Segment = { meters: number; path: [number, number][]; snapMeters: number };
 export type RouteMatrix = Record<string, Segment>;
 export type Assignment = { productId: string; storeId: string; quantity: number; unitPrice: number;
-  source?: "local" | "partner"; sourceName?: string; stockObservedAt?: string; availability?: "available" | "unknown" };
+  source?: "local" | "partner" | "simulation"; sourceName?: string; stockObservedAt?: string; availability?: "available" | "unknown" };
 export type Plan = {
   id: string; storeIds: string[]; visitOrder: string[]; assignments: Assignment[];
   goodsCost: number; routeMeters: number | null; travelCost: number | null; stopCost: number; totalCost: number | null;

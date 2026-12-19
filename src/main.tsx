@@ -7,6 +7,7 @@ import "./overview.css";
 import "./alternatives.css";
 import "./picker-types.css";
 import "./discovery.css";
+import "./classroom.css";
 import App from "./App";
 
 createRoot(document.getElementById("root")!).render(<React.StrictMode><App/></React.StrictMode>);

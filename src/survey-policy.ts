@@ -19,7 +19,7 @@ export function surveyAge(date: string, now: number): "current" | "historical" |
 export function applySurveyPolicy(catalog: Catalog, now: number, includeHistorical: boolean): Catalog {
   return { ...catalog, products: catalog.products.map(product => ({ ...product,
     prices: Object.fromEntries(Object.entries(product.prices).map(([storeId, price]) => {
-      const age = price.source === "local" || price.source === "partner" ? "current" : surveyAge(price.date, now);
+      const age = price.source ? "current" : surveyAge(price.date, now);
       return [storeId, age === "invalid" || (age === "historical" && !includeHistorical)
         ? { ...price, comparable: false } : price];
     })),
