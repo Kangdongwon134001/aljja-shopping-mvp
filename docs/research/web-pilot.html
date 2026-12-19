@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>알짜 웹 실측 장부</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f4ef;color:#192c26;font:15px/1.55 system-ui,sans-serif}
+main{max-width:1120px;margin:auto;padding:24px 16px 60px}h1,h2,p{margin:0 0 12px}h1{font-size:clamp(26px,5vw,40px);letter-spacing:-.05em}
+a{color:#20573e}.layout{display:grid;grid-template-columns:minmax(300px,1fr) minmax(300px,1fr);gap:16px;align-items:start}
+section,details{background:white;border:1px solid #d4ddd3;border-radius:14px;padding:16px;margin:12px 0}
+summary{font-weight:700;cursor:pointer}.fields,.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;min-width:0}
+input,button{font:inherit;color:inherit}input{width:100%;min-width:0;padding:9px;border:1px solid #b8c8bc;border-radius:8px}
+button,.file{cursor:pointer;background:#204d3b;color:white;border:0;padding:9px 13px;border-radius:8px;font-weight:600}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.card{background:#e6eee4;padding:12px;border-radius:10px;overflow-wrap:anywhere}
+.card b{display:block;font-size:clamp(17px,2.5vw,25px)}.muted{color:#50625a}.notice{background:#fff5d7;border:1px solid #e1c77c;padding:12px;border-radius:10px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #e1e7df}.row b{text-align:right}
+.error{color:#9b3827}.source{margin-top:10px}.file input{position:absolute;width:1px;height:1px;opacity:0}.file:focus-within{outline:2px solid #204d3b}
+@media(max-width:760px){.layout{display:block}main{padding:16px 10px}}
+</style>
+</head>
+<body><main>
+<header><h1>알짜 웹 실측 장부</h1><p class="muted">월별 실제 집계를 입력해 손익과 전환율을 확인합니다. 입력은 이 브라우저에서 처리되며 서버로 전송되지 않습니다. 금액은 부가세 제외 기준을 맞추세요.</p>
+<p><a href="web-economics.html">가정별 손익 계산기</a> · <a href="https://github.com/Kangdongwon134001/aljja-shopping-mvp/blob/main/docs/research/web-business-validation.md">검증 방법</a></p></header>
+<div class="toolbar"><label class="file">JSON 불러오기<input id="import" type="file" accept=".json,application/json"></label>
+<button id="export" type="button">입력 JSON 저장</button><button id="reset" type="button">입력 초기화</button></div>
+<p id="message" class="notice" role="status">빈칸은 미확인입니다. 확인한 0건 또는 0원만 0으로 입력하세요.</p>
+<div class="layout"><div><section><h2>관측 기간</h2><label>기준 월<input id="period" type="month"></label></section>
+<div id="fields"></div></div><div>
+<section aria-live="polite"><h2>운영 결과</h2><div class="cards" id="cards"></div><p class="muted">대표 무급 노동비를 따로 계산합니다. 자료 출처와 입력값은 독립적으로 검증되지 않았습니다.</p></section>
+<section><h2>전환과 불확실성</h2><div id="rates"></div><p class="muted">95% Wilson 구간은 독립 표본 가정의 참고값입니다. 동일 코호트와 관찰 기간을 맞추세요.</p></section>
+<section><h2>수익과 획득</h2><div id="metrics"></div></section>
+<section><h2>미확인 항목</h2><div id="missing"></div></section>
+</div></div></main>
+<script id="pilot-model">
+const groups={
+  traffic:["unique_visitors","activated_visitors","retention_eligible","retained_30d"],
+  ads:["page_views","revenue_net"],affiliate:["matched_clicks","converting_clicks","revenue_net"],
+  stores:["qualified_contacts","paid_from_contacts","active_paid","revenue_net"],
+  finance:["other_revenue_net","hosting","data","acquisition","payment_fees","other_costs",
+    "unpaid_owner_hours","owner_hour_value","new_paid_activations","paid_acquisition_spend"]
+};
+const counts=new Set(["unique_visitors","activated_visitors","retention_eligible","retained_30d","page_views",
+  "matched_clicks","converting_clicks","qualified_contacts","paid_from_contacts","active_paid","new_paid_activations"]);
+function template(){return {period:null,sources:Object.fromEntries(Object.keys(groups).map(g=>[g,null])),
+  ...Object.fromEntries(Object.entries(groups).map(([g,fields])=>[g,Object.fromEntries(fields.map(f=>[f,null]))]))};}
+function wilson(a,b){if(!b)return null;const z=1.959963984540054,p=a/b,d=1+z*z/b,
+  c=(p+z*z/(2*b))/d,m=z*Math.sqrt(p*(1-p)/b+z*z/(4*b*b))/d;return [Math.max(0,c-m),Math.min(1,c+m)];}
+function evaluate(data){
+  if(!data||typeof data!=="object"||Array.isArray(data))throw Error("JSON 객체를 입력하세요.");
+  if(data.period!=null&&(typeof data.period!=="string"||!/^\d{4}-(0[1-9]|1[0-2])$/.test(data.period)))throw Error("기준 월을 확인하세요.");
+  if(Object.hasOwn(data,"sources")&&(data.sources===null||typeof data.sources!=="object"||Array.isArray(data.sources)||
+    Object.values(data.sources).some(v=>v!==null&&typeof v!=="string")))throw Error("출처는 문자열 또는 null이어야 합니다.");
+  const v={},missing=[],warnings=[],sources=data.sources||{};
+  for(const [g,fields] of Object.entries(groups)){
+    if(Object.hasOwn(data,g)&&(data[g]===null||typeof data[g]!=="object"||Array.isArray(data[g])))throw Error(g+" 객체를 확인하세요.");
+    v[g]={};
+    for(const f of fields){const n=data[g]?.[f]??null;
+      if(n===null)missing.push(g+"."+f);
+      else if(typeof n!=="number"||!Number.isFinite(n)||(!["revenue_net","other_revenue_net"].includes(f)&&n<0)||
+        (counts.has(f)&&!Number.isSafeInteger(n)))throw Error(g+"."+f+" 값을 확인하세요.");
+      v[g][f]=n;
+    }
+    if(fields.some(f=>v[g][f]!==null)&&!String(sources[g]||"").trim())warnings.push(g+" 출처 미입력");
+  }
+  function pair(g,a,b){const x=v[g][a],y=v[g][b];if(x!==null&&y!==null&&x>y)throw Error(g+"의 분자와 분모를 확인하세요.");
+    return x===null||y===null?null:{rate:y?x/y:null,wilson95:wilson(x,y)};}
+  const rates={activation:pair("traffic","activated_visitors","unique_visitors"),
+    retention_30d:pair("traffic","retained_30d","retention_eligible"),
+    affiliate_conversion:pair("affiliate","converting_clicks","matched_clicks"),
+    store_conversion:pair("stores","paid_from_contacts","qualified_contacts")};
+  const a=v.ads,f=v.finance,rr=[v.ads.revenue_net,v.affiliate.revenue_net,v.stores.revenue_net,f.other_revenue_net],
+    cc=[f.hosting,f.data,f.acquisition,f.payment_fees,f.other_costs];
+  const net=[...rr,...cc].every(n=>n!==null)?rr.reduce((a,b)=>a+b,0)-cc.reduce((a,b)=>a+b,0):null;
+  const labor=f.unpaid_owner_hours!==null&&f.owner_hour_value!==null?f.unpaid_owner_hours*f.owner_hour_value:null;
+  if(!data.period)warnings.push("기준 월 미입력");
+  return {kind:"user_supplied_unverified",period:data.period||null,missing,warnings,rates,
+    page_rpm_net:a.revenue_net!==null&&a.page_views?a.revenue_net/a.page_views*1000:null,
+    paid_activation_cac:f.paid_acquisition_spend!==null&&f.new_paid_activations?f.paid_acquisition_spend/f.new_paid_activations:null,
+    operating_balance_before_unpaid_labor:net,unpaid_labor_value:labor,
+    economic_balance:net!==null&&labor!==null?net-labor:null};
+}
+globalThis.AljaPilot={groups,counts,template,evaluate};
+</script>
+<script>
+const P=globalThis.AljaPilot,el=id=>document.getElementById(id);
+const titles={traffic:"방문과 재방문",ads:"웹 광고",affiliate:"제휴",stores:"점포",finance:"비용과 노동"};
+const names={unique_visitors:"중복 제거 방문자",activated_visitors:"활성 방문자",retention_eligible:"30일 관찰 완료 코호트",
+  retained_30d:"30일 재방문자",page_views:"광고 보고서 페이지 조회",revenue_net:"확정 수익 원",
+  matched_clicks:"귀속 확인 완료 클릭",converting_clicks:"구매한 클릭 수",qualified_contacts:"조건 충족 제안 점포",
+  paid_from_contacts:"제안 중 유료 전환",active_paid:"유료 점포 수",other_revenue_net:"기타 매출 원",
+  hosting:"호스팅 원",data:"데이터 원",acquisition:"전체 유치비 원",payment_fees:"결제 수수료 원",
+  other_costs:"기타 비용 원",unpaid_owner_hours:"대표 무급 노동 시간",owner_hour_value:"시간 가치 원",
+  new_paid_activations:"유료 채널 신규 활성",paid_acquisition_spend:"해당 코호트 유치비 원"};
+const rateNames={activation:"방문 활성률",retention_30d:"30일 재방문율",
+  affiliate_conversion:"제휴 구매율",store_conversion:"점포 유료 전환율"};
+let state=P.template();
+for(const [g,fields] of Object.entries(P.groups)){
+  const d=document.createElement("details");d.open=true;
+  const s=document.createElement("summary");s.textContent=titles[g];d.append(s);
+  const box=document.createElement("div");box.className="fields";d.append(box);
+  for(const f of fields){
+    const l=document.createElement("label");l.append(names[f]);const input=document.createElement("input");
+    input.type="number";input.step=P.counts.has(f)?"1":"any";
+    if(!["revenue_net","other_revenue_net"].includes(f))input.min="0";
+    input.dataset.path=g+"."+f;input.placeholder="미확인";
+    input.addEventListener("input",()=>{state[g][f]=input.value===""?null:Number(input.value);render();});
+    l.append(input);box.append(l);
+  }
+  const l=document.createElement("label");l.className="source";l.append("집계 출처와 기간");
+  const input=document.createElement("input");input.type="text";input.maxLength=240;input.dataset.source=g;
+  input.placeholder="예시 정산 보고서, 개인정보 제외";
+  input.addEventListener("input",()=>{state.sources[g]=input.value||null;render();});l.append(input);d.append(l);
+  el("fields").append(d);
+}
+el("period").addEventListener("input",e=>{state.period=e.target.value||null;render();});
+const money=n=>n===null?"미확인":Math.round(n).toLocaleString("ko-KR")+"원";
+function rows(id,items){const box=el(id);box.replaceChildren();for(const [a,b] of items){
+  const r=document.createElement("div");r.className="row";const x=document.createElement("span"),y=document.createElement("b");
+  x.textContent=a;y.textContent=b;r.append(x,y);box.append(r);
+}}
+function render(){
+  let r;try{r=P.evaluate(state);}catch(e){el("message").textContent=e.message;el("cards").replaceChildren();
+    for(const id of ["rates","metrics","missing"])el(id).replaceChildren();return;}
+  el("message").textContent=r.warnings.length?r.warnings.join(" · "):"입력한 자료는 이 브라우저에서만 처리됩니다.";
+  const cards=el("cards");cards.replaceChildren();
+  for(const [label,value] of [["노동 제외 잔액",r.operating_balance_before_unpaid_labor],
+    ["노동 포함 손익",r.economic_balance],["무급 노동 가치",r.unpaid_labor_value],["페이지 RPM",r.page_rpm_net]]){
+    const c=document.createElement("div");c.className="card";const a=document.createElement("span"),b=document.createElement("b");
+    a.textContent=label;b.textContent=money(value);c.append(a,b);cards.append(c);
+  }
+  const pct=n=>(n*100).toFixed(1)+"%";
+  rows("rates",Object.entries(r.rates).map(([k,v])=>[rateNames[k],v?.rate==null?"미확인":
+    pct(v.rate)+" ("+pct(v.wilson95[0])+"~"+pct(v.wilson95[1])+")"]));
+  rows("metrics",[["유료 활성 CAC",money(r.paid_activation_cac)],["광고 RPM",money(r.page_rpm_net)]]);
+  el("missing").textContent=r.missing.length?r.missing.length+"개 항목이 미확인입니다.":"모든 수치가 입력됐습니다.";
+}
+function sync(){
+  el("period").value=state.period||"";
+  document.querySelectorAll("[data-path]").forEach(input=>{const [g,f]=input.dataset.path.split(".");
+    input.value=state[g]?.[f]??"";});
+  document.querySelectorAll("[data-source]").forEach(input=>{input.value=state.sources?.[input.dataset.source]??"";});
+  render();
+}
+el("import").addEventListener("change",async e=>{
+  const file=e.target.files[0];if(!file)return;
+  try{if(file.size>1000000)throw Error("파일이 너무 큽니다.");
+    const data=JSON.parse(await file.text());P.evaluate(data);
+    const next=P.template();next.period=data.period??null;
+    for(const g of Object.keys(P.groups)){next.sources[g]=data.sources?.[g]??null;
+      for(const f of P.groups[g])next[g][f]=data[g]?.[f]??null;}
+    state=next;sync();
+  }catch(err){el("message").textContent="불러오기 실패 · "+err.message;}
+  e.target.value="";
+});
+el("export").addEventListener("click",()=>{
+  try{P.evaluate(state);}catch(e){el("message").textContent=e.message;return;}
+  const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}));
+  const a=document.createElement("a");a.href=url;a.download="aljja-web-pilot.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+el("reset").addEventListener("click",()=>{if(confirm("현재 입력을 초기화할까요?")){state=P.template();sync();}});
+sync();
+</script>
+</body>
+</html>

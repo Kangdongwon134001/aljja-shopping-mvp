@@ -1,0 +1,43 @@
+{
+  "period": null,
+  "sources": {
+    "traffic": null,
+    "ads": null,
+    "affiliate": null,
+    "stores": null,
+    "finance": null
+  },
+  "traffic": {
+    "unique_visitors": null,
+    "activated_visitors": null,
+    "retention_eligible": null,
+    "retained_30d": null
+  },
+  "ads": {
+    "page_views": null,
+    "revenue_net": null
+  },
+  "affiliate": {
+    "matched_clicks": null,
+    "converting_clicks": null,
+    "revenue_net": null
+  },
+  "stores": {
+    "qualified_contacts": null,
+    "paid_from_contacts": null,
+    "active_paid": null,
+    "revenue_net": null
+  },
+  "finance": {
+    "other_revenue_net": null,
+    "hosting": null,
+    "data": null,
+    "acquisition": null,
+    "payment_fees": null,
+    "other_costs": null,
+    "unpaid_owner_hours": null,
+    "owner_hour_value": null,
+    "new_paid_activations": null,
+    "paid_acquisition_spend": null
+  }
+}

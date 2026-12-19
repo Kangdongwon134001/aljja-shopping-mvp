@@ -79,4 +79,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-generated-pack
 
 [웹 전용 사업성 조사](docs/research/web-business-review.md)는 웹 광고·제휴·점포 구독·결제 중개와 운영비를 비교한다. [웹 손익 계산기](docs/research/web-economics.html)에서 가정을 바꾸고 CSV로 저장할 수 있다. 실측값과 계약 전 가정은 조사 문서에서 구분한다.
 
+[추가 사업성 검증](docs/research/web-business-validation.md)은 시흥시 공식 세대 자료, 유입 목표와 공개 가격 API 점검을 정리한다. [웹 실측 장부](docs/research/web-pilot.html)는 월별 집계를 로컬에서 계산하고 JSON으로 저장한다. 인증키가 필요한 참가격 점검과 현장 검증 절차도 문서에 있다.
+
 [유사 서비스 심층 비교](docs/research/competitor-review.md)에 실제 웹 화면 확인 결과와 알짜의 검증 과제를 정리했다. [131개 공개 설명 비교표](docs/research/competitor-catalog.md)는 기능별로 분류했으며 판매자 표기와 법인 수를 구분한다.

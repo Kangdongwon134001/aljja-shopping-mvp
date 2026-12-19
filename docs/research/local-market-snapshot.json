@@ -1,0 +1,39 @@
+{
+  "kind": "official_household_counts",
+  "period": "2026.10",
+  "source": "https://www.siheung.go.kr/main/bbs/view.do?mId=0306020000&bIdx=191598&ptIdx=28",
+  "attachment": "https://www.siheung.go.kr/cmm/fms/FileDown.do?atchFileId=4556cef9fb7de0250e9280e1e20c1ae735317f2f9dd6e5e2eb097e3ae96b664b&fileSn=3743fa93046d4584eb9e93f9fe62c66e",
+  "sha256": "842774b5acf19ac9c24b66bb9fdb319305c2744907698224319ad32c42a3e0e0",
+  "city": {
+    "residents": 515859,
+    "households": 232767,
+    "one_person_households": 90816
+  },
+  "areas": {
+    "은행동": {
+      "residents": 57569,
+      "households": 22238,
+      "one_person_households": 5629
+    },
+    "대야동": {
+      "residents": 42594,
+      "households": 19274,
+      "one_person_households": 7003
+    },
+    "신천동": {
+      "residents": 31871,
+      "households": 16050,
+      "one_person_households": 7241
+    }
+  },
+  "area_total": {
+    "residents": 132034,
+    "households": 57562,
+    "one_person_households": 19873
+  },
+  "limitations": [
+    "주민등록 세대 기준이며 실제 장보기 이용자 수가 아닙니다.",
+    "선택 행정동은 앱의 직선 반경과 일치하지 않습니다.",
+    "첨부 자료의 이용 조건을 확인하고 출처를 표시하세요."
+  ]
+}
