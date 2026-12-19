@@ -25,6 +25,12 @@ describe("classroom scenarios", () => {
     expect(demo.products.find(p => p.id === CLASSROOM_ITEMS[0])?.prices["class-a"])
       .toMatchObject({ price: 2700, source: "simulation", availability: "available" });
   });
+  it("keeps featured examples when the public survey removes them", () => {
+    const changed = { ...base, products: base.products.filter(p => !CLASSROOM_ITEMS.includes(p.id)) };
+    const demo = classroomCatalog(changed, "split");
+    expect(CLASSROOM_ITEMS.every(id => demo.products.some(p => p.id === id))).toBe(true);
+    expect(demo.products.find(p => p.id === CLASSROOM_ITEMS[0])?.prices["class-a"].price).toBe(2700);
+  });
   it("recommends a split when the total is lower", () => {
     const demo = classroomCatalog(base, "split");
     const result = comparePurchasePlans(calculatePlans(items, demo, demo.stores, matrix, settings));

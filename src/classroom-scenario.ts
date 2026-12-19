@@ -1,4 +1,4 @@
-import type { Catalog, Price, Store } from "./types";
+import type { Catalog, Price, Product, Store } from "./types";
 
 export const CLASSROOM_SCENARIOS = ["split", "single", "stock"] as const;
 export type ClassroomScenario = typeof CLASSROOM_SCENARIOS[number];
@@ -8,6 +8,12 @@ export const SCENARIO_LABELS: Record<ClassroomScenario, string> = {
 export const CLASSROOM_STORAGE = "aljja-classroom-v1-";
 export const CLASSROOM_FUEL = 1600;
 export const CLASSROOM_ITEMS = ["c45caa54d0e24ad1fcab", "5cf571e18fb53b1863f2", "fb31baa40a527cd6e76d", "9c0eec79454f3efe8124"];
+const featuredProducts: Pick<Product, "id" | "name" | "maker" | "category">[] = [
+  { id: CLASSROOM_ITEMS[0], name: "매일우유 오리지널(900ml)", maker: "매일유업", category: "유제품" },
+  { id: CLASSROOM_ITEMS[1], name: "햇반(3개입)", maker: "CJ제일제당", category: "쌀·즉석밥" },
+  { id: CLASSROOM_ITEMS[2], name: "진라면 순한맛(5개입)", maker: "오뚜기", category: "면·간편식" },
+  { id: CLASSROOM_ITEMS[3], name: "CJ 1등급 깨끗한 계란(15개)", maker: "CJ프레시웨이", category: "기타" },
+];
 
 // Coordinates are road-network nodes. The stores at these points are fictional.
 const stores: Store[] = [
@@ -30,12 +36,16 @@ export function parseClassroomScenario(value: string | null): ClassroomScenario 
 }
 
 export function classroomCatalog(base: Catalog, scenario: ClassroomScenario): Catalog {
-  const products = base.products.map(product => {
+  // Keep the teaching examples stable when the public survey changes.
+  const existing = new Map(base.products.map(p => [p.id, p]));
+  const inputs = [...base.products.filter(p => !CLASSROOM_ITEMS.includes(p.id)),
+    ...featuredProducts.map(p => ({ ...p, prices: existing.get(p.id)?.prices ?? {} }))];
+  const products = inputs.map(product => {
     const reference = Object.values(product.prices).filter(p => p.comparable && Number.isFinite(p.price) && p.price > 0)
       .map(p => p.price).sort((a, b) => a - b);
-    if (!reference.length) return { ...product, prices: {} };
-    const median = reference[Math.floor((reference.length - 1) / 2)];
     const featured = CLASSROOM_ITEMS.indexOf(product.id);
+    if (!reference.length && featured < 0) return { ...product, prices: {} };
+    const median = reference[Math.floor((reference.length - 1) / 2)] ?? 0;
     const hash = [...product.id].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 0);
     const prices: Record<string, Price> = {};
     stores.forEach((store, index) => {
