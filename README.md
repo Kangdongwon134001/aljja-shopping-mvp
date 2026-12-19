@@ -19,7 +19,7 @@ npm run dev
 
 장바구니의 ‘다른 매장·대체 찾기’에서 같은 상품과 비슷한 상품을 찾을 수 있다. 선택한 매장의 품절을 직접 확인해 저장하면 검색창이 열린다. 검색 범위는 1, 3, 5, 10, 20, 30km로 넓어진다. 거리는 직선 기준이다. 과거 조사 기록은 현재 가격이나 재고로 사용하지 않고 문의할 매장 후보로만 표시한다. 주문처 검색은 외부 검색으로 연결되며 주문·배송 가능 여부는 해당 매장에서 확인해야 한다.
 
-홈의 도로망 미리보기는 저장된 OpenStreetMap 기반 도로망을 약 20m 단위로 일반화한 자료다. 매장 표시는 위치 참고용이며 가격·재고의 실시간 확인을 의미하지 않는다. 원본 도로망이 갱신되면 `python scripts/build_map_overview.py`로 미리보기를 다시 생성한다.
+홈의 도로망 미리보기는 저장된 OpenStreetMap 기반 도로망을 약 20m 단위로 일반화한 자료다. 현재 화면에 필요한 지도 조각만 불러오며 전체 매장 목록은 지도·위치 검색 등에서 불러온다. 매장 표시는 위치 참고용이며 가격·재고의 실시간 확인을 의미하지 않는다. 원본 도로망이 갱신되면 `python scripts/build_map_overview.py`로 미리보기와 조각을 다시 생성한다.
 
 ## 검증
 
@@ -33,6 +33,8 @@ npm run build
 브라우저 테스트는 Playwright용 Chromium을 설치한 뒤 `npm run e2e`로 실행한다. Windows의 설치된 Chrome을 사용할 때는 `PLAYWRIGHT_CHROME=1` 환경 변수를 설정한다.
 
 `npm run e2e:offline`은 배포 빌드를 만들고 오프라인 저장과 재실행을 시험한다. Python이 필요하다. `python scripts/audit_release_assets.py`로 빌드에 선언된 필수·선택 자산의 크기를 확인할 수 있다.
+
+초기 화면의 요청 크기는 빌드 후 `npm run preview`를 실행하고 `node scripts/measure-initial-load.mjs`로 측정한다. 이 시험은 서비스 워커 설치와 외부 요청을 제외한다.
 
 ## 자료와 범위
 

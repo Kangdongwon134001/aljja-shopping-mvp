@@ -60,8 +60,24 @@ def build(graph):
             "tiles": [{"x": x, "y": y, "path": path_for(edges)} for (x, y), edges in sorted(tiles.items())]}
 
 
+def write_shards(overview, directory, shard_size=3):
+    """Write a small index and independently loadable groups of preview tiles."""
+    groups = defaultdict(list)
+    for tile in overview["tiles"]:
+        groups[(tile["x"] // shard_size, tile["y"] // shard_size)].append(tile)
+    directory.mkdir(parents=True, exist_ok=True)
+    for (x, y), tiles in sorted(groups.items()):
+        (directory / f"{x}-{y}.json").write_text(json.dumps(tiles, separators=(",", ":")), encoding="utf8")
+    index = {key: value for key, value in overview.items() if key not in ("version", "tiles")}
+    index.update({"version": 2, "shardSize": shard_size, "shards": [{"x": x, "y": y} for x, y in sorted(groups)]})
+    return index
+
+
 if __name__ == "__main__":
     graph = json.loads((ROOT / "public/data/roads.json").read_text(encoding="utf8"))
     target = ROOT / "public/data/map-overview.json"
-    target.write_text(json.dumps(build(graph), separators=(",", ":")), encoding="utf8")
+    overview = build(graph)
+    target.write_text(json.dumps(overview, separators=(",", ":")), encoding="utf8")
+    index = write_shards(overview, ROOT / "public/data/map-overview")
+    (ROOT / "public/data/map-overview-index.json").write_text(json.dumps(index, separators=(",", ":")), encoding="utf8")
     print(f"{target.name} · {target.stat().st_size:,} bytes")

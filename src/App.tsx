@@ -202,7 +202,10 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
     if (fuel) setSettings(current => current.fuelSource === "regional" && current.fuelPrice !== fuel.priceKRWPerLiter
       ? { ...current, fuelPrice: fuel.priceKRWPerLiter } : current);
   }, [fuel]);
+  const needsPlaces = tab !== "cart" || dialog === "location" || dialog === "destination" || dialog === "alternatives" ||
+    dialog === "sources" || checks.length > 0 || !!partnerFeed.snapshot?.records.length;
   useEffect(() => {
+    if (!needsPlaces || placeCatalog) return;
     const controller = new AbortController();
     setPlaceError(false);
     fetch(asset("places.json"), { signal: controller.signal }).then(response => {
@@ -213,7 +216,7 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
       setPlaceCatalog(data);
     }).catch(() => { if (!controller.signal.aborted) setPlaceError(true); });
     return () => controller.abort();
-  }, [placeRetry]);
+  }, [needsPlaces, placeRetry, placeCatalog]);
   useEffect(() => { writeChecks(checks); }, [checks]);
   useEffect(() => { setSelected(null); setPlaceLimit(25); }, [origin]);
   useEffect(() => {
@@ -702,8 +705,8 @@ function Workspace({ catalog, fuel }: { catalog: Catalog; fuel: FuelInfo | null 
         setCheckTarget({ id: finderStore.id, name: finderStore.name, productId: finderTarget.productId, returnToFinder: true });
         setDialog("store-check");
       } }}/>}
-    {dialog === "location" && <LocationModal stores={catalog.stores} places={placeCatalog?.places ?? []} onClose={() => setDialog(null)} onSelect={selectOrigin}/>}
-    {dialog === "destination" && <LocationModal kind="destination" stores={catalog.stores} places={placeCatalog?.places ?? []} onClose={() => setDialog(null)}
+    {dialog === "location" && <LocationModal stores={catalog.stores} places={placeCatalog?.places ?? []} placesLoading={!placeCatalog && !placeError} onClose={() => setDialog(null)} onSelect={selectOrigin}/>}
+    {dialog === "destination" && <LocationModal kind="destination" stores={catalog.stores} places={placeCatalog?.places ?? []} placesLoading={!placeCatalog && !placeError} onClose={() => setDialog(null)}
       onSelect={value => { setDestination(value); setSelected(null); setPlaceLimit(25); setNotice("출퇴근 도착지를 설정했습니다."); }}/>}
     {dialog === "store-check" && checkTarget && <StoreCheckModal key={checkTarget.id} name={checkTarget.name} items={items}
       products={products} initialProductId={checkTarget.productId} check={checks.find(c => c.storeId === checkTarget.id)}

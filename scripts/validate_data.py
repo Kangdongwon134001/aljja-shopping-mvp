@@ -24,6 +24,16 @@ locations = places["places"]
 assert len(locations) >= 100 and len({p["id"] for p in locations}) == len(locations)
 assert all(p["id"] not in store_ids and p["name"] and p["address"] and
            south <= p["lat"] <= north and west <= p["lng"] <= east for p in locations)
+overview = json.loads((ROOT / "public/data/map-overview.json").read_text(encoding="utf-8"))
+index = json.loads((ROOT / "public/data/map-overview-index.json").read_text(encoding="utf-8"))
+assert index["version"] == 2 and index["bounds"] == overview["bounds"] and index["xScale"] == overview["xScale"]
+tiles = []
+for shard in index["shards"]:
+    x, y = shard["x"], shard["y"]
+    group = json.loads((ROOT / f"public/data/map-overview/{x}-{y}.json").read_text(encoding="utf-8"))
+    assert all(t["x"] // index["shardSize"] == x and t["y"] // index["shardSize"] == y for t in group)
+    tiles.extend(group)
+assert sorted(tiles, key=lambda t: (t["x"], t["y"])) == sorted(overview["tiles"], key=lambda t: (t["x"], t["y"]))
 records = sum(len(p["prices"]) for p in products)
 shared = sum(sum(p["prices"].get(s["id"], {}).get("comparable", False) for s in stores) >= 2 for p in products)
 print(json.dumps({

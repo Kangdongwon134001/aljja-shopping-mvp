@@ -6,8 +6,8 @@ import { searchLocalAddresses, type LocalAddress } from "../local-address";
 import { Modal } from "./Modal";
 import { Icon } from "./Icons";
 
-export function LocationModal({ stores, places, kind = "origin", onClose, onSelect }: {
-  stores: Store[]; places: Place[]; kind?: "origin" | "destination"; onClose: () => void; onSelect: (origin: Origin) => void;
+export function LocationModal({ stores, places, placesLoading, kind = "origin", onClose, onSelect }: {
+  stores: Store[]; places: Place[]; placesLoading: boolean; kind?: "origin" | "destination"; onClose: () => void; onSelect: (origin: Origin) => void;
 }) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<AddressResult[]>([]);
@@ -37,7 +37,8 @@ export function LocationModal({ stores, places, kind = "origin", onClose, onSele
     if (query.trim().length < 2) { setStatus("매장명이나 도로명을 2자 이상 입력해 주세요."); return; }
     const found = searchLocalAddresses(query, [...stores, ...places]);
     setLocalResults(found); setResults([]);
-    setStatus(found.length ? "저장된 매장 위치예요." : "저장된 매장 위치가 없어요. GPS나 아래 기준 위치를 사용할 수 있어요.");
+    setStatus(found.length ? "저장된 매장 위치예요." : placesLoading ? "주변 매장 자료를 불러오는 중이에요. 잠시 후 다시 검색해 주세요."
+      : "저장된 매장 위치가 없어요. GPS나 아래 기준 위치를 사용할 수 있어요.");
   }
   async function searchExternal() {
     if (!geocoder) return;

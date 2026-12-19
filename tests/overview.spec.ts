@@ -16,7 +16,7 @@ test("overview pins open the matching store and the comparison shows actual cost
 });
 
 test("map preview failure leaves shopping and navigation available", async ({ page }) => {
-  await page.route("**/data/map-overview.json", route => route.abort());
+  await page.route("**/data/map-overview-index.json", route => route.abort());
   await page.goto("/");
   await expect(page.getByText("지도 미리보기를 불러오지 못했어요.")).toBeVisible();
   await page.getByRole("button", { name: "상품 고르기" }).click();
@@ -32,4 +32,27 @@ test("mobile overview stays within the viewport", async ({ page }) => {
   await page.getByRole("button", { name: "주변 매장 보기" }).click();
   await expect(page).toHaveURL(/#stores$/);
   await expect(page.getByLabel("주변 매장 지도")).toBeVisible();
+});
+
+test("home loads local map regions and defers the full store directory", async ({ page }) => {
+  const requests: string[] = [];
+  page.on("request", request => requests.push(new URL(request.url()).pathname));
+  await page.goto("/");
+  await expect(page.locator(".overview-streets path").first()).toBeAttached();
+  expect(requests.some(path => /\/data\/map-overview\/\d+-\d+\.json$/.test(path))).toBe(true);
+  expect(requests).not.toContain("/data/map-overview.json");
+  expect(requests).not.toContain("/data/places.json");
+  expect(requests).not.toContain("/data/roads.json");
+  await page.getByRole("button", { name: "주변 매장 보기" }).click();
+  await expect.poll(() => requests.includes("/data/places.json")).toBe(true);
+});
+
+test("a failed map region can be retried", async ({ page }) => {
+  let fail = true;
+  await page.route("**/data/map-overview/*.json", route => fail ? route.abort() : route.continue());
+  await page.goto("/");
+  await expect(page.getByText("지도 미리보기를 불러오지 못했어요.")).toBeVisible();
+  fail = false;
+  await page.getByRole("button", { name: "다시 시도" }).click();
+  await expect(page.locator(".overview-streets path").first()).toBeAttached();
 });
