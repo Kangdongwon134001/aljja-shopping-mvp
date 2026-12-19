@@ -74,3 +74,5 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-generated-pack
 [단계별 검증 결과](docs/research/validation-to-scale.md)에 공개 자료 분석, 모의 부하 시험, 수익성 가정과 보류 항목을 정리했다. [매장 자료 파일럿](docs/research/partner-feed-pilot.md)은 허가된 CSV를 로컬에서 연결하는 방법을 설명한다. 실제 매장 계약과 실시간 재고 연동은 아직 확보하지 않았다.
 
 [제품 완성도 재검토](docs/research/product-completeness-review.md)에 추천 조건, 데이터 신뢰도, 비용 가정, 지도 정책과 다음 검증 기준을 정리했다.
+
+[유사 서비스 심층 비교](docs/research/competitor-review.md)에 실제 웹 화면 확인 결과와 알짜의 검증 과제를 정리했다. [131개 공개 설명 비교표](docs/research/competitor-catalog.md)는 기능별로 분류했으며 판매자 표기와 법인 수를 구분한다.
