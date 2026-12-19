@@ -1,0 +1,166 @@
+{
+  "kind": "historical_goods_only_simulation",
+  "observed_date": "2026-11-20",
+  "source_sha256": "7096cf1822a9539e0eee43e2ac5991f6670c45676c9c7255c6c4f2a315f0e472",
+  "seed": 20261220,
+  "results": [
+    {
+      "candidate": {
+        "stores": [
+          "롯데슈퍼 철산점",
+          "롯데슈퍼 광명점",
+          "이마트 구로점"
+        ],
+        "store_ids": [
+          "emart-guro",
+          "lotte-cheolsan",
+          "lotte-gwangmyeong"
+        ],
+        "chain_count": 2,
+        "all_three_products": 201,
+        "max_straight_distance_km": 2.98
+      },
+      "common_products": 201,
+      "baskets": [
+        {
+          "items": 3,
+          "trials": 5000,
+          "two_vs_one": {
+            "positive_count": 2730,
+            "median_all_krw": 40.0,
+            "median_positive_krw": 500.0
+          },
+          "three_vs_two": {
+            "positive_count": 0,
+            "median_all_krw": 0.0,
+            "median_positive_krw": null
+          }
+        },
+        {
+          "items": 5,
+          "trials": 5000,
+          "two_vs_one": {
+            "positive_count": 4014,
+            "median_all_krw": 710.0,
+            "median_positive_krw": 980.0
+          },
+          "three_vs_two": {
+            "positive_count": 0,
+            "median_all_krw": 0.0,
+            "median_positive_krw": null
+          }
+        },
+        {
+          "items": 10,
+          "trials": 5000,
+          "two_vs_one": {
+            "positive_count": 4820,
+            "median_all_krw": 2470.0,
+            "median_positive_krw": 2520.0
+          },
+          "three_vs_two": {
+            "positive_count": 0,
+            "median_all_krw": 0.0,
+            "median_positive_krw": null
+          }
+        },
+        {
+          "items": 20,
+          "trials": 5000,
+          "two_vs_one": {
+            "positive_count": 4992,
+            "median_all_krw": 6610.0,
+            "median_positive_krw": 6620.0
+          },
+          "three_vs_two": {
+            "positive_count": 0,
+            "median_all_krw": 0.0,
+            "median_positive_krw": null
+          }
+        }
+      ]
+    },
+    {
+      "candidate": {
+        "stores": [
+          "이마트 중동점",
+          "이마트 부천점",
+          "롯데슈퍼 G중동점"
+        ],
+        "store_ids": [
+          "emart-bucheon",
+          "emart-jungdong",
+          "lotte-g-jungdong"
+        ],
+        "chain_count": 2,
+        "all_three_products": 194,
+        "max_straight_distance_km": 2.77
+      },
+      "common_products": 194,
+      "baskets": [
+        {
+          "items": 3,
+          "trials": 5000,
+          "two_vs_one": {
+            "positive_count": 2806,
+            "median_all_krw": 30.0,
+            "median_positive_krw": 500.0
+          },
+          "three_vs_two": {
+            "positive_count": 0,
+            "median_all_krw": 0.0,
+            "median_positive_krw": null
+          }
+        },
+        {
+          "items": 5,
+          "trials": 5000,
+          "two_vs_one": {
+            "positive_count": 4057,
+            "median_all_krw": 610.0,
+            "median_positive_krw": 880
+          },
+          "three_vs_two": {
+            "positive_count": 0,
+            "median_all_krw": 0.0,
+            "median_positive_krw": null
+          }
+        },
+        {
+          "items": 10,
+          "trials": 5000,
+          "two_vs_one": {
+            "positive_count": 4825,
+            "median_all_krw": 2150.0,
+            "median_positive_krw": 2250
+          },
+          "three_vs_two": {
+            "positive_count": 0,
+            "median_all_krw": 0.0,
+            "median_positive_krw": null
+          }
+        },
+        {
+          "items": 20,
+          "trials": 5000,
+          "two_vs_one": {
+            "positive_count": 4998,
+            "median_all_krw": 6330.0,
+            "median_positive_krw": 6335.0
+          },
+          "three_vs_two": {
+            "positive_count": 0,
+            "median_all_krw": 0.0,
+            "median_positive_krw": null
+          }
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "공통 상품 균등 추출이며 실제 구매 분포가 아님",
+    "이동비·시간·재고·행사·회원 조건을 반영하지 않음",
+    "상품명·제조사 매칭으로 바코드와 규격 재확인 필요",
+    "두 번째·세 번째 점포의 추가 이익은 방문 비용 전 상한"
+  ]
+}
