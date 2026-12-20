@@ -1,5 +1,14 @@
 import { expect, test } from "@playwright/test";
 
+test("desktop location settings remain visible after GPS is granted", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  const change = page.getByRole("button", { name: "위치 변경" });
+  await expect(change).toBeVisible();
+  await change.click();
+  await expect(page.getByRole("dialog", { name: "기준 위치 설정" })).toBeVisible();
+});
+
 test("denied GPS offers manual location selection", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.addInitScript(() => {
