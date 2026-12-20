@@ -1,6 +1,7 @@
 """Run with python -m unittest discover -s scripts -p 'test_*.py'."""
 import csv
 import json
+import os
 import tempfile
 import threading
 import unittest
@@ -9,6 +10,7 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
+from unittest.mock import patch
 
 from partner_feed import FIELDS, PRICE_TTL, STOCK_TTL, handler_for, import_csv, purge_revoked, snapshot
 
@@ -134,6 +136,50 @@ class PartnerFeedTests(unittest.TestCase):
             with self.subTest(headers=headers), self.assertRaises(HTTPError) as error:
                 urlopen(Request(url, headers=headers))
             self.assertEqual(error.exception.code, 403)
+
+    def test_authenticated_http_intake_and_scope(self):
+        token = "synthetic-test-token-" + "x" * 32
+        server = ThreadingHTTPServer(("127.0.0.1", 0), handler_for(self.db, self.access, self.root))
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(thread.join, 2)
+        self.addCleanup(server.shutdown)
+        base = f"http://127.0.0.1:{server.server_port}/api/partner"
+        stamp = datetime.now(timezone.utc).isoformat()
+        row = self.row(price_observed_at=stamp, stock_observed_at=stamp)
+        headers = {"Authorization": "Bearer " + token, "Content-Type": "application/json"}
+
+        def post(body, extra=None):
+            return urlopen(Request(base + "/events", data=json.dumps(body).encode(), headers={**headers, **(extra or {})}))
+
+        with patch.dict(os.environ, {"ALJJA_PARTNER_WRITE_TOKENS": json.dumps({"test": token})}):
+            with self.assertRaises(HTTPError) as error:
+                post({"events": [row]}, {"Authorization": "Bearer wrong"})
+            self.assertEqual(error.exception.code, 401)
+            with urlopen(Request(base + "/access", headers=headers)) as response:
+                access = json.load(response)
+                self.assertEqual(access["pairs"], [{"storeId": "s1", "productId": "p1"}])
+                self.assertNotIn(token, json.dumps(access))
+            with self.assertRaises(HTTPError) as error:
+                post({"events": [{**row, "store_id": "s2"}]})
+            self.assertEqual(error.exception.code, 400)
+            with self.assertRaises(HTTPError) as error:
+                post({"events": [row]}, {"Origin": "https://example.org"})
+            self.assertEqual(error.exception.code, 403)
+            with post({"events": [row]}) as response:
+                self.assertEqual(json.load(response), {"inserted": 1, "duplicates": 0})
+            with post({"events": [row]}) as response:
+                self.assertEqual(json.load(response), {"inserted": 0, "duplicates": 1})
+            with urlopen(base + "/snapshot") as response:
+                self.assertEqual(json.load(response)["records"][0]["priceKRW"], 1200)
+            with urlopen(Request(base + "/history", headers=headers)) as response:
+                history = json.load(response)
+                self.assertEqual((history["allowedPairs"], history["currentPrices"], history["currentStockChecks"]), (1, 1, 1))
+                self.assertEqual(history["recent"][0]["eventId"], "e1")
+            with self.assertRaises(HTTPError) as error:
+                urlopen(base + "/history")
+            self.assertEqual(error.exception.code, 401)
 
 
 if __name__ == "__main__":

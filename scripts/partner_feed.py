@@ -1,11 +1,15 @@
-"""Local, permission-scoped partner feed pilot. Imports are CLI-only."""
+"""Local, permission-scoped partner feed pilot with authenticated writes."""
 import argparse
 import csv
 import hashlib
+import hmac
+import io
 import json
+import os
 import re
 import sqlite3
 import time
+from contextlib import nullcontext
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -26,6 +30,7 @@ CREATE TABLE IF NOT EXISTS events (
 );
 CREATE INDEX IF NOT EXISTS price_lookup ON events(partner_id, store_id, product_id, price_at DESC);
 CREATE INDEX IF NOT EXISTS stock_lookup ON events(partner_id, store_id, product_id, stock_at DESC);
+CREATE INDEX IF NOT EXISTS partner_recent ON events(partner_id, received_ms DESC);
 """
 
 
@@ -117,7 +122,8 @@ def import_csv(db, access_path, partner, csv_path, now=None, root=ROOT):
     if partner not in partners:
         raise ValueError("허용 목록에 없는 제휴 ID입니다")
     events = []
-    with csv_path.open(encoding="utf-8-sig", newline="") as stream:
+    with (csv_path.open(encoding="utf-8-sig", newline="") if isinstance(csv_path, Path)
+          else nullcontext(csv_path)) as stream:
         reader = csv.DictReader(stream)
         if reader.fieldnames != FIELDS:
             raise ValueError("CSV 열 이름과 순서를 확인하세요")
@@ -158,6 +164,34 @@ def import_csv(db, access_path, partner, csv_path, now=None, root=ROOT):
     return {"inserted": inserted, "duplicates": duplicates}
 
 
+def authenticated_partner(header, tokens):
+    """Resolve a pilot write token without accepting a client-supplied partner ID."""
+    if not isinstance(header, str) or not header.startswith("Bearer ") or not isinstance(tokens, dict):
+        return None
+    supplied = header[7:]
+    for partner, token in tokens.items():
+        if isinstance(partner, str) and IDENTIFIER.fullmatch(partner) and isinstance(token, str) and len(token) >= 32:
+            if hmac.compare_digest(supplied.encode("utf8"), token.encode("utf8")):
+                return partner
+    return None
+
+
+def import_events(db, access, partner, body, root=ROOT):
+    if not isinstance(body, dict) or set(body) != {"events"} or not isinstance(body["events"], list) or not 1 <= len(body["events"]) <= 1000:
+        raise ValueError("이벤트 1~1,000건이 필요합니다")
+    stream = io.StringIO(newline="")
+    writer = csv.DictWriter(stream, fieldnames=FIELDS, lineterminator="\n")
+    writer.writeheader()
+    for row in body["events"]:
+        if not isinstance(row, dict) or set(row) != set(FIELDS) or any(
+            not isinstance(v, str) or len(v) > 200 for v in row.values()
+        ):
+            raise ValueError("이벤트 필드 형식이 올바르지 않습니다")
+        writer.writerow(row)
+    stream.seek(0)
+    return import_csv(db, access, partner, stream, root=root)
+
+
 def snapshot(db, access_path, now=None, root=ROOT):
     now = now_ms() if now is None else now
     partners, owners = load_access(access_path, root)
@@ -185,6 +219,28 @@ def snapshot(db, access_path, now=None, root=ROOT):
     return {"schemaVersion": 1, "generatedAt": iso(now), "records": list(records.values())}
 
 
+def partner_status(db, access_path, partner, root=ROOT):
+    partners, owners = load_access(access_path, root)
+    if partner not in partners:
+        raise ValueError("허용되지 않은 제공자입니다")
+    pairs = partners[partner]["pairs"]
+    current = [r for r in snapshot(db, access_path, root=root)["records"]
+               if (r["storeId"], r["productId"]) in pairs]
+    recent = []
+    with sqlite3.connect(db.resolve().as_uri() + "?mode=ro", uri=True) as conn:
+        for event, store, product, price, price_at, stock, stock_at in conn.execute(
+            "SELECT event_id,store_id,product_id,price,price_at,stock,stock_at FROM events "
+            "WHERE partner_id=? ORDER BY received_ms DESC, rowid DESC", (partner,)):
+            if owners.get((store, product)) != partner:
+                continue
+            recent.append({"eventId": event, "storeId": store, "productId": product, "priceKRW": price,
+                           "priceObservedAt": iso(price_at), "stockStatus": stock, "stockObservedAt": iso(stock_at)})
+            if len(recent) == 20:
+                break
+    return {"allowedPairs": len(pairs), "currentPrices": sum(r["priceKRW"] is not None for r in current),
+            "currentStockChecks": sum(r["stockStatus"] != "unknown" for r in current), "recent": recent}
+
+
 def purge_revoked(db, access_path, partner, pair=None, root=ROOT):
     """Delete only revoked data. Caller must explicitly confirm at the CLI."""
     partners, owners = load_access(access_path, root)
@@ -202,26 +258,20 @@ def purge_revoked(db, access_path, partner, pair=None, root=ROOT):
 
 def handler_for(db, access, root=ROOT):
     class Handler(BaseHTTPRequestHandler):
-        def do_GET(self):
+        def local_request(self):
             try:
-                host = urlsplit("http://" + self.headers.get("Host", "")).hostname
+                host_header = self.headers.get("Host", "")
+                host = urlsplit("http://" + host_header).hostname
                 origin = self.headers.get("Origin")
-                origin_host = urlsplit(origin).hostname if origin else None
+                parsed = urlsplit(origin) if origin else None
             except ValueError:
-                self.send_error(403)
-                return
-            if host not in {"127.0.0.1", "localhost", "::1"} or (origin and origin_host not in {"127.0.0.1", "localhost", "::1"}):
-                self.send_error(403)
-                return
-            if self.path != "/api/partner/snapshot":
-                self.send_error(404)
-                return
-            try:
-                payload = json.dumps(snapshot(db, access, root=root), ensure_ascii=False).encode("utf8")
-            except (OSError, ValueError, sqlite3.Error, json.JSONDecodeError):
-                self.send_error(503, "Feed unavailable")
-                return
-            self.send_response(200)
+                return False
+            return host in {"127.0.0.1", "localhost", "::1"} and (
+                not parsed or (parsed.scheme in {"http", "https"} and parsed.netloc.lower() == host_header.lower()))
+
+        def reply(self, status, data):
+            payload = json.dumps(data, ensure_ascii=False).encode("utf8")
+            self.send_response(status)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Content-Type-Options", "nosniff")
@@ -230,7 +280,80 @@ def handler_for(db, access, root=ROOT):
             try:
                 self.wfile.write(payload)
             except ConnectionError:
-                pass  # The client closed the connection before receiving the response.
+                pass
+
+        def partner(self):
+            try:
+                tokens = json.loads(os.environ.get("ALJJA_PARTNER_WRITE_TOKENS", "{}"))
+            except json.JSONDecodeError:
+                return None
+            return authenticated_partner(self.headers.get("Authorization"), tokens)
+
+        def do_GET(self):
+            if not self.local_request():
+                self.send_error(403)
+                return
+            if self.path == "/api/partner/access":
+                partner = self.partner()
+                if not partner:
+                    self.reply(401, {"error": "등록 권한을 확인하세요"})
+                    return
+                try:
+                    partners, _ = load_access(access, root)
+                    entry = partners.get(partner)
+                    if not entry:
+                        self.reply(403, {"error": "허용되지 않은 제공자입니다"})
+                        return
+                    self.reply(200, {"name": entry["name"], "pairs": [
+                        {"storeId": s, "productId": p} for s, p in sorted(entry["pairs"])]})
+                except (OSError, ValueError, json.JSONDecodeError):
+                    self.reply(503, {"error": "허용 목록을 읽지 못했습니다"})
+                return
+            if self.path == "/api/partner/history":
+                partner = self.partner()
+                if not partner:
+                    self.reply(401, {"error": "등록 권한을 확인하세요"})
+                    return
+                try:
+                    self.reply(200, partner_status(db, access, partner, root))
+                except (OSError, ValueError, sqlite3.Error):
+                    self.reply(503, {"error": "등록 현황을 읽지 못했습니다"})
+                return
+            if self.path != "/api/partner/snapshot":
+                self.send_error(404)
+                return
+            try:
+                data = snapshot(db, access, root=root)
+            except (OSError, ValueError, sqlite3.Error, json.JSONDecodeError):
+                self.send_error(503, "Feed unavailable")
+                return
+            self.reply(200, data)
+
+        def do_POST(self):
+            if not self.local_request():
+                self.reply(403, {"error": "허용되지 않은 요청입니다"})
+                return
+            if self.path != "/api/partner/events":
+                self.reply(404, {"error": "요청 경로를 확인하세요"})
+                return
+            partner = self.partner()
+            if not partner:
+                self.reply(401, {"error": "등록 권한을 확인하세요"})
+                return
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+                if self.headers.get("Transfer-Encoding") or not 1 <= length <= 524288 or self.headers.get_content_type() != "application/json":
+                    raise ValueError("JSON 요청 크기와 형식을 확인하세요")
+                self.connection.settimeout(5)
+                raw = self.rfile.read(length)
+                if len(raw) != length:
+                    raise ValueError("요청이 중단되었습니다")
+                result = import_events(db, access, partner, json.loads(raw), root=root)
+                self.reply(200, result)
+            except (ValueError, UnicodeError, TimeoutError) as error:
+                self.reply(400, {"error": str(error) if isinstance(error, ValueError) else "요청을 확인하세요"})
+            except (OSError, sqlite3.Error):
+                self.reply(503, {"error": "자료를 저장하지 못했습니다"})
 
         def log_message(self, *_):
             pass
@@ -266,7 +389,10 @@ def main():
             pair = (args.store, args.product) if args.store else None
             print(json.dumps({"deleted": purge_revoked(args.db, args.access, args.partner, pair)}))
         else:
-            snapshot(args.db, args.access)
+            load_access(args.access)
+            args.db.parent.mkdir(parents=True, exist_ok=True)
+            with sqlite3.connect(args.db) as connection:
+                connection.executescript(SCHEMA)
             with ThreadingHTTPServer(("127.0.0.1", args.port), handler_for(args.db, args.access)) as server:
                 print(f"Local partner feed listening on 127.0.0.1:{args.port}", flush=True)
                 server.serve_forever()

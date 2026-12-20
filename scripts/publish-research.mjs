@@ -12,6 +12,7 @@ for (const file of [
   'global-store-version-audit.csv', 'global-source-link-check.csv', 'global-evidence-summary.json',
   'global-android-review.md', 'global-android-candidates.csv', 'global-android-reviewed.tsv',
   'global-android-search-log.csv', 'global-store-followup-metadata.csv',
+  'completion-decision.md', 'partner-feed-pilot.md', 'partner-feed-template.csv',
 ]) {
   copyFileSync(join(source, file), join(destination, file));
 }

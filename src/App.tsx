@@ -24,6 +24,8 @@ import { NearbyAlternatives } from "./components/NearbyAlternatives";
 import { storeEvidence } from "./nearby-alternatives";
 import { browsePrices, summarizeProductPrice } from "./price-summary";
 import { LocalDiscovery } from "./components/LocalDiscovery";
+import { DecisionBrief } from "./components/DecisionBrief";
+import { MerchantDesk } from "./components/MerchantDesk";
 import { classroomCatalog, CLASSROOM_FUEL, CLASSROOM_ITEMS, CLASSROOM_SCENARIOS, CLASSROOM_STORAGE,
   parseClassroomScenario, SCENARIO_LABELS, type ClassroomScenario } from "./classroom-scenario";
 
@@ -127,6 +129,7 @@ export default function App() {
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
   const [classroom] = useState(() => new URLSearchParams(window.location.search).get("mode") === "classroom");
+  const [merchant] = useState(() => new URLSearchParams(window.location.search).get("mode") === "merchant");
   const [scenario, setScenario] = useState(() => parseClassroomScenario(new URLSearchParams(window.location.search).get("scenario")));
   const displayCatalog = useMemo(() => catalog && classroom ? classroomCatalog(catalog, scenario) : catalog, [catalog, classroom, scenario]);
   function changeScenario(next: ClassroomScenario) {
@@ -152,6 +155,7 @@ export default function App() {
   if (error) return <div className="loading-page"><BrandMark/><h1>자료를 불러오지 못했어요</h1>
     <button className="primary-button" onClick={() => setRetry(n => n + 1)}>다시 시도</button></div>;
   if (!displayCatalog) return <div className="loading-page"><BrandMark/><p>장보기 자료를 불러오는 중입니다.</p></div>;
+  if (merchant) return <MerchantDesk catalog={displayCatalog}/>;
   return <Workspace key={classroom ? scenario : "live"} catalog={displayCatalog} fuel={classroom ? null : fuel}
     classroom={classroom} scenario={scenario} onScenario={changeScenario}/>;
 }
@@ -353,9 +357,9 @@ function Workspace({ catalog, fuel, classroom, scenario, onScenario }: { catalog
     else setDialog("location");
   }
   function selectOrigin(value: Origin) { chooseOrigin(value); setNotice("기준 위치를 변경했습니다."); }
-  function openCheck(id: string, name: string) {
+  function openCheck(id: string, name: string, productId?: string) {
     if (classroom) { setNotice("모의 재고는 위의 시나리오에서 바꿀 수 있어요."); return; }
-    setCheckTarget({ id, name }); setDialog("store-check");
+    setCheckTarget({ id, name, productId }); setDialog("store-check");
   }
   function openAlternatives(productId: string, storeId?: string) {
     setFinderTarget({ productId, storeId }); setDialog("alternatives");
@@ -673,6 +677,8 @@ function Workspace({ catalog, fuel, classroom, scenario, onScenario }: { catalog
             <div id="split-comparison"><ComparisonNote comparison={comparison} loading={routeState === "loading"}/></div>
             <CostBars comparison={comparison}/>
             <CostBreakdown comparison={comparison}/>
+            <DecisionBrief comparison={comparison} plan={plan} catalog={pricingCatalog} settings={settings} now={now}
+              classroom={classroom} onCheck={openCheck} onAlternative={openAlternatives}/>
             <p className="field-help">{(settings.hourlyTimeValue ?? 0) > 0
               ? "추가 매장 방문 시간을 비용으로 환산해요." : "추가 매장 방문 시간은 현재 비용에 포함하지 않아요."}{" "}
               <button className="text-button" onClick={() => setDialog("settings")}>시간값 설정</button></p>
@@ -732,6 +738,7 @@ function Workspace({ catalog, fuel, classroom, scenario, onScenario }: { catalog
         </section>
       </div>
       <footer className="page-footer"><span>알짜 · 알고 하는 진짜들의 모임</span><span>{classroom ? "가격·재고 과제 모의 자료" : "가격 출처 한국소비자원 참가격"}</span>
+        <a href="?mode=merchant">매장 자료 등록 체험</a>
         {classroom && <a href="?mode=live">일반 화면</a>}
         <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap 기여자</a></footer>
     </main>
