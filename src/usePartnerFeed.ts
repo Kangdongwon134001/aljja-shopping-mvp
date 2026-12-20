@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { parsePartnerSnapshot, type PartnerSnapshot } from "./partner-feed";
+import { merchantFeedBase } from "./merchant-intake";
 
-const endpoint = import.meta.env.VITE_PARTNER_FEED_URL as string | undefined;
+const base = merchantFeedBase(import.meta.env.VITE_PARTNER_FEED_URL, window.location.href);
+const endpoint = base ? base + "/snapshot" : null;
 export function usePartnerFeed(enabled = true) {
   const [snapshot, setSnapshot] = useState<PartnerSnapshot | null>(null);
   const [status, setStatus] = useState<"disabled" | "loading" | "ready" | "unavailable">(endpoint && enabled ? "loading" : "disabled");

@@ -8,7 +8,7 @@ async function setupComparison(page: Page, fuelPrice: number, efficiency: number
   catalog.stores = catalog.stores.filter((s: { id: string }) => ["gs-eungye", "emart-bucheon"].includes(s.id));
   catalog.products = catalog.products.filter((p: { name: string }) =>
     ["매일우유 오리지널(900ml)", "햇반(3개입)"].includes(p.name));
-  const record = (price: number) => ({ price, comparable: true, date: today, sale: "", onePlusOne: "" });
+  const record = (price: number) => ({ price, comparable: true, date: new Date().toISOString(), source: "partner", sourceName: "시험 자료", sale: "", onePlusOne: "" });
   catalog.products.forEach((p: { prices: object }, index: number) => {
     p.prices = noSingle
       ? (index === 0 ? { "gs-eungye": record(1000) } : { "emart-bucheon": record(1000) })
@@ -18,7 +18,7 @@ async function setupComparison(page: Page, fuelPrice: number, efficiency: number
   if (noRoute) await page.route("**/data/roads.json", route => route.fulfill({ status: 503 }));
   await page.addInitScript(({ fuelPrice, efficiency }) => {
     localStorage.setItem("aljja-shopping-v1", JSON.stringify({
-      initialized: true, example: false, items: [], lists: [],
+      version: 2, initialized: true, items: [], lists: [],
       settings: { mode: "car", fuelPrice, efficiency, fuelSource: "custom" },
     }));
   }, { fuelPrice, efficiency });
@@ -57,6 +57,7 @@ test("optional stop time can change the recommendation and is explained", async 
   await page.getByRole("button", { name: "시간값 설정" }).click();
   const settings = page.getByRole("dialog", { name: "이동 설정" });
   await settings.getByLabel("추가 매장 방문 시간 환산").check();
+  await settings.getByLabel("추가 매장 한 곳당 시간").fill("5");
   await settings.getByLabel("시간당 환산 금액").fill("60000");
   await settings.getByRole("button", { name: "설정 저장" }).click();
   await expect(page.locator(".comparison-note")).toContainText("시간 환산 포함 비용이");

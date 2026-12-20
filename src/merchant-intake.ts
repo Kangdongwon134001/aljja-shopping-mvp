@@ -13,7 +13,8 @@ export function merchantFeedBase(value: string | undefined, pageUrl: string): st
   if (!value) return null;
   try {
     const page = new URL(pageUrl), url = new URL(value, page);
-    if (url.origin !== page.origin || !url.pathname.endsWith("/snapshot") || url.search || url.hash) return null;
+    if ((url.origin !== page.origin && url.protocol !== "https:") || url.username || url.password ||
+      !["http:", "https:"].includes(url.protocol) || !url.pathname.endsWith("/snapshot") || url.search || url.hash) return null;
     return url.href.slice(0, -"/snapshot".length);
   } catch { return null; }
 }

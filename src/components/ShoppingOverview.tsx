@@ -86,7 +86,7 @@ export function ShoppingOverview({ origin, stores, hasItems, onPick, onBrowse, o
       </div>
     </div>
     <div className="overview-map">
-      <div className="overview-map-heading"><span><Icon name="map" size={17}/> 주변 매장</span><strong>가격 기록 매장 {stores.length}곳</strong></div>
+      <div className="overview-map-heading"><span><Icon name="map" size={17}/> 주변 매장</span><strong>등록 매장 {stores.length}곳</strong></div>
       <div className="overview-map-stage" ref={stage}>
         {map ? <>
           <svg viewBox={map.viewBox} preserveAspectRatio="none" aria-hidden="true" className="overview-streets">

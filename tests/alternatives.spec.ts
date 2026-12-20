@@ -57,7 +57,7 @@ test("unverified suggestions remain explicitly unverified", async ({ page }) => 
   await expect(finder.getByRole("heading", { name: "같은 상품을 찾은 매장" })).toHaveCount(0);
 });
 
-test("past surveys provide contact leads without claiming current availability", async ({ page }) => {
+test("past surveys cannot be used as current availability", async ({ page }) => {
   const data = fixture();
   const old = new Date(Date.now() - 40 * 86_400_000).toISOString().slice(0, 10);
   data.products = data.products.map(p => ({ ...p, prices: {} }));
@@ -70,9 +70,9 @@ test("past surveys provide contact leads without claiming current availability",
   await page.getByRole("button", { name: "다른 매장·대체 찾기" }).click();
   const finder = page.getByRole("dialog", { name: "주변 상품 찾기" });
   const leads = finder.locator(".alternative-section").filter({ hasText: "이전에 취급이 조사된 매장" });
-  await expect(leads.getByText(/현재 재고 미확인/)).toBeVisible();
+  await expect(leads).toHaveCount(0);
   await expect(leads.getByText(/1,900원/)).toHaveCount(0);
-  await expect(leads.getByRole("link", { name: "주문처 검색" })).toHaveAttribute("href", /google\.com\/search\?q=/);
+
 });
 
 test("nearby alternatives fit a phone screen and preserve the basket", async ({ page }) => {

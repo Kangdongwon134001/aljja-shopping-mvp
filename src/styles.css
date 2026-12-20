@@ -256,6 +256,19 @@ svg { flex-shrink: 0; }
 .modal-head h2 { font-size: 22px; font-weight: 780; letter-spacing: -.055em; }
 .icon-button { display: grid; place-items: center; width: 36px; height: 36px; background: var(--paper); border: 1px solid var(--line); border-radius: 9px; color: var(--muted); }
 .modal-description { font-size: 14px; color: var(--muted); margin-bottom: 16px; }
+.location-entry { min-height: 100dvh; display: grid; place-items: center; padding: 20px; }
+.location-entry-card { width: min(100%, 440px); display: grid; gap: 12px; padding: clamp(22px, 5vw, 36px); background: var(--paper); border: 1px solid var(--line); border-radius: 22px; }
+.location-entry-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.location-entry-brand > span { display: grid; }
+.location-entry-brand strong { font-size: 24px; font-weight: 800; }
+.location-entry-brand small, .location-entry-card > p { color: var(--muted); }
+.location-entry-card h1 { font-size: clamp(23px, 5vw, 30px); letter-spacing: -.05em; }
+.location-map-toggle, .local-entry-action { margin-top: 8px; }
+.local-entry-action { margin: 10px 0; }
+.location-map-picker { display: grid; gap: 8px; margin: 12px 0; }
+.location-map-frame { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; }
+.location-map-canvas { height: 240px; width: 100%; background: var(--line); z-index: 0; }
+.location-map-crosshair { pointer-events: none; position: absolute; z-index: 500; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #b12a26; font-size: 30px; line-height: 1; font-weight: 800; text-shadow: 0 0 2px white, 0 0 3px white; }
 .address-form, .settings-form { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
 .address-form label, .settings-form label, .small-title { color: var(--ink); font-size: 14px; font-weight: 730; }
 .input-row { display: flex; gap: 8px; }

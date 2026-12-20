@@ -7,7 +7,6 @@ import "./overview.css";
 import "./alternatives.css";
 import "./picker-types.css";
 import "./discovery.css";
-import "./classroom.css";
 import "./decision-brief.css";
 import App from "./App";
 

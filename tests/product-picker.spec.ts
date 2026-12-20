@@ -1,16 +1,14 @@
 import { expect, test } from "@playwright/test";
 
-test("shows labelled packaging examples alongside original photos", async ({ page }) => {
+test("shows source photos or an honest missing-photo state", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "상품 고르기" }).click();
   const picker = page.getByRole("dialog", { name: "상품 고르기" });
   await expect(picker.getByText("포장 참고").first()).toBeVisible();
-  const generated = picker.locator(".photo-generated img").first();
-  await generated.scrollIntoViewIfNeeded();
-  await expect.poll(() => generated.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
-  await expect(picker.getByText("AI 포장 예시").first()).toBeVisible();
+  await expect(picker.locator(".photo-generated")).toHaveCount(0);
+  await expect(picker.getByText("AI 포장 예시")).toHaveCount(0);
   await picker.getByRole("button", { name: "사진 출처와 이용조건" }).click();
-  await expect(page.getByRole("dialog", { name: "사진 출처와 이용조건" }).getByText(/실제 브랜드의 포장/)).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "사진 출처와 이용조건" }).getByText(/원본 사진/).first()).toBeVisible();
 });
 
 test("previews categories on hover and opens a specific type", async ({ page }) => {

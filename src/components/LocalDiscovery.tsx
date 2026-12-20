@@ -12,12 +12,11 @@ import { ProductPhoto } from "./ProductPhoto";
 const featured = ["매일우유 오리지널(900ml)", "햇반(3개입)", "진라면 순한맛(5개입)",
   "CJ 1등급 깨끗한 계란(15개)", "삼다수(500ml)", "행복한콩 부침두부(300g)"];
 const dateLabel = (date: string) => date.slice(0, 10).replaceAll("-", ".");
-const sourceLabel = (price: BrowsePrice) => price.source === "local" ? "직접 확인"
-  : price.source === "partner" ? "매장 제공" : price.source === "simulation" ? "과제 모의 가격" : "조사 가격";
+const sourceLabel = (price: BrowsePrice) => price.source === "local" ? "직접 확인" : "매장 제공";
 
-export function LocalDiscovery({ products, prices, stores, items, includeHistorical, onHistorical, onAdd, onStore, onCart }: {
+export function LocalDiscovery({ products, prices, stores, items, onAdd, onStore, onCart }: {
   products: Product[]; prices: ReadonlyMap<string, BrowsePrice[]>; stores: Store[]; items: CartItem[];
-  includeHistorical: boolean; onHistorical: (value: boolean) => void; onAdd: (id: string) => void;
+  onAdd: (id: string) => void;
   onStore: (id: string) => void; onCart: () => void;
 }) {
   const validIds = useMemo(() => new Set(products.map(product => product.id)), [products]);
@@ -45,7 +44,7 @@ export function LocalDiscovery({ products, prices, stores, items, includeHistori
   return <section className="local-discovery" aria-labelledby="discovery-title">
     <div className="discovery-heading">
       <div><h2 id="discovery-title">동네 상품 둘러보기</h2>
-        <p>주변 매장의 조사 가격을 살펴보고 상품을 담아요.</p></div>
+        <p>주변 매장의 최근 확인 가격을 살펴보고 상품을 담아요.</p></div>
       <button className="discovery-cart" onClick={onCart}><Icon name="basket" size={18}/> 장바구니 {total}개 <Icon name="arrow" size={16}/></button>
     </div>
     <div className="discovery-tools">
@@ -69,7 +68,7 @@ export function LocalDiscovery({ products, prices, stores, items, includeHistori
           <ProductPhoto product={product}/>
           <span className="discovery-card-copy">
             <strong>{product.name}</strong>
-            <span className="discovery-price">{record ? <>{record.historical ? "지난 조사 " : ""}{money(record.price)}</> : "주변 가격 기록 없음"}</span>
+            <span className="discovery-price">{record ? money(record.price) : "주변 가격 기록 없음"}</span>
             <small>{record ? (storeMap.get(record.storeId)?.shortName ?? "매장") + " · " + dateLabel(record.date) : product.maker}</small>
           </span>
         </button>
@@ -91,15 +90,12 @@ export function LocalDiscovery({ products, prices, stores, items, includeHistori
         <button className="text-button" onClick={() => toggleFavorite(detail.id)}>
           <Icon name="heart" size={17}/> {favorites.has(detail.id) ? "관심 해제" : "관심 등록"}</button></div></div>
       <h3 className="discovery-detail-title">주변 매장 가격 기록</h3>
-      <p className="field-help">조사 가격은 판매가와 다를 수 있어요. 방문 전 재고를 확인해 주세요.</p>
-      {detailPrices.some(row => row.historical) && <label className="picker-history">
-        <input type="checkbox" checked={includeHistorical} onChange={event => onHistorical(event.target.checked)}/>
-        <span>지난 조사 가격 포함</span><small>장바구니 비교에 반영해요.</small></label>}
+      <p className="field-help">확인 시각 이후 가격과 재고가 바뀔 수 있어요. 방문 전 다시 확인해 주세요.</p>
       {detailPrices.length ? <div className="discovery-price-list">{detailPrices.map(row => {
         const store = storeMap.get(row.storeId);
         return store && <button key={row.storeId} onClick={() => { setDetailId(null); onStore(row.storeId); }}>
-          <span><strong>{store.name}</strong><small>{row.historical ? "지난 조사" : sourceLabel(row)}{row.source !== "simulation" && ` · ${dateLabel(row.date)}`}
-            {" · "}{row.source === "simulation" ? "모의 재고" : row.stock === "available" ? "재고 확인" : row.stock === "out" ? "품절 확인" : "재고 미확인"}</small></span>
+          <span><strong>{store.name}</strong><small>{sourceLabel(row)} · {dateLabel(row.date)}
+            {" · "}{row.stock === "available" ? "재고 확인" : row.stock === "out" ? "품절 확인" : "재고 미확인"}</small></span>
           <b>{money(row.price)}</b><Icon name="arrow" size={16}/></button>;
       })}</div> : <p className="discovery-empty">현재 범위에 비교할 가격 기록이 없어요.</p>}
       <button className="primary-button full" disabled={!canAdd(detail.id)} onClick={() => onAdd(detail.id)}>

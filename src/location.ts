@@ -1,13 +1,9 @@
 import type { Point } from "./types";
 
-export type Origin = Point & { label: string; source: "example" | "gps" | "manual" };
+export type Origin = Point & { label: string; source: "gps" | "manual" };
 export type LocationFailure = "denied" | "unavailable" | "timeout" | "unsupported" | "insecure";
 export type DeviceLocation = { ok: true; point: Point } | { ok: false; reason: LocationFailure };
 export type LocationStatus = "idle" | "locating" | "located" | "manual" | LocationFailure;
-
-export const DEMO_ORIGIN: Origin = {
-  lat: 37.440127, lng: 126.807850, label: "시흥 은계 · 예시 위치", source: "example",
-};
 
 export function isMobileLocationDevice() {
   return window.matchMedia("(max-width: 760px), (pointer: coarse) and (hover: none)").matches;

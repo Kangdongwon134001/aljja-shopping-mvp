@@ -1,14 +1,17 @@
+import { verifiedFixture, addTestBasket } from "./fixtures/verified";
 import { expect, test } from "@playwright/test";
+
+test.beforeEach(async ({ page }) => { await verifiedFixture(page); });
 
 test("sample basket, road estimate and source attribution", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "장보기 계획", exact: true })).toBeVisible();
   await expect(page.getByText("알고 하는 진짜들의 모임").first()).toBeVisible();
-  await page.getByRole("button", { name: "예시 목록으로 체험" }).click();
-  await expect(page.getByText("예시 장바구니")).toBeVisible();
+  await addTestBasket(page);
+  await expect(page.getByText("담은 상품", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "비교 결과 보기" }).click();
   await expect(page.getByText(/왕복 도로망 추정/)).toBeVisible({ timeout: 20_000 });
-  await page.getByRole("button", { name: /가격 조사/ }).click();
+  await page.getByRole("button", { name: "가격·위치 출처", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "가격·위치 출처" });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByText(/조사일/)).toBeVisible();
@@ -48,7 +51,7 @@ test("search, quantity, save, clear, restore and persistence", async ({ page }) 
 test("travel settings, radius and denied location", async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "geolocation", { value: {
-      getCurrentPosition: (_ok: unknown, fail: () => void) => fail(),
+      getCurrentPosition: (() => { let calls = 0; return (ok: (p: unknown) => void, fail: () => void) => { if (++calls === 1) ok({ coords: { latitude: 37.440127, longitude: 126.80785 } }); else fail(); }; })(),
     } });
   });
   await page.goto("/");
@@ -71,7 +74,7 @@ test("travel settings, radius and denied location", async ({ page }) => {
 test("mobile navigation exposes map and purchase plan", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await page.getByRole("button", { name: "예시 목록으로 체험" }).click();
+  await addTestBasket(page);
   const nav = page.getByRole("navigation", { name: "장보기 화면 전환" });
   await nav.getByRole("button", { name: "주변 매장" }).click();
   await expect(page.getByRole("heading", { name: "주변 매장" })).toBeVisible();
@@ -103,7 +106,7 @@ test("location-only stores stay separate from priced stores", async ({ page }) =
 
 test("commute compares a detour and can return to round trip", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "예시 목록으로 체험" }).click();
+  await addTestBasket(page);
   await page.getByRole("button", { name: "경로 설정" }).click();
   await page.getByRole("button", { name: "출퇴근 경유" }).click();
   const destination = page.getByRole("dialog", { name: "도착지 설정" });
@@ -119,7 +122,7 @@ test("commute compares a detour and can return to round trip", async ({ page }) 
 
 test("locally confirmed price and stock are saved and can be filtered", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "예시 목록으로 체험" }).click();
+  await addTestBasket(page);
   await page.getByRole("navigation", { name: "주요 메뉴" }).getByRole("button", { name: "주변 매장" }).click();
   await page.getByRole("button", { name: "가격 기록", exact: true }).click();
   await page.locator(".store-row").first().click();

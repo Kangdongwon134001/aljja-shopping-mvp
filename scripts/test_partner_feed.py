@@ -137,6 +137,30 @@ class PartnerFeedTests(unittest.TestCase):
                 urlopen(Request(url, headers=headers))
             self.assertEqual(error.exception.code, 403)
 
+    def test_cors_allows_only_configured_https_origins(self):
+        self.ingest(self.row())
+        with patch.dict(os.environ, {"ALJJA_PARTNER_ALLOWED_ORIGINS": "https://site.example"}):
+            handler = handler_for(self.db, self.access, self.root)
+        server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(thread.join, 2)
+        self.addCleanup(server.shutdown)
+        url = f"http://127.0.0.1:{server.server_port}/api/partner/snapshot"
+        with urlopen(Request(url, headers={"Origin": "https://site.example"})) as response:
+            self.assertEqual(response.headers["Access-Control-Allow-Origin"], "https://site.example")
+        request = Request(url, method="OPTIONS", headers={"Origin": "https://site.example",
+            "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "authorization,content-type"})
+        with urlopen(request) as response:
+            self.assertEqual(response.status, 204)
+        with self.assertRaises(HTTPError) as error:
+            urlopen(Request(url, headers={"Origin": "https://other.example"}))
+        self.assertEqual(error.exception.code, 403)
+        with patch.dict(os.environ, {"ALJJA_PARTNER_ALLOWED_ORIGINS": "http://site.example"}):
+            with self.assertRaises(ValueError):
+                handler_for(self.db, self.access, self.root)
+
     def test_authenticated_http_intake_and_scope(self):
         token = "synthetic-test-token-" + "x" * 32
         server = ThreadingHTTPServer(("127.0.0.1", 0), handler_for(self.db, self.access, self.root))

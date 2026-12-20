@@ -16,10 +16,10 @@ const featured = ["매일우유 오리지널(900ml)", "햇반(3개입)", "진라
   "안성탕면(5개입)", "진라면 매운맛(5개입)", "삼다수(500ml)", "너구리(5개입)",
   "농심 새우깡(90g)", "비비고 포기배추김치(2.6kg)", "행복한콩 부침두부(300g)"];
 
-export function ProductPicker({ products, items, priceSummaryFor, historicalAvailable, includeHistorical, onHistorical,
+export function ProductPicker({ products, items, priceSummaryFor, onNew,
   onAdd, onQuantity, onRemove, onClose }: {
   products: Product[]; items: CartItem[]; priceSummaryFor: (id: string) => PriceSummary;
-  historicalAvailable: boolean; includeHistorical: boolean; onHistorical: (value: boolean) => void;
+  onNew: () => void;
   onAdd: (id: string) => void; onQuantity: (id: string, quantity: number) => void;
   onRemove: (id: string) => void; onClose: () => void;
 }) {
@@ -79,10 +79,7 @@ export function ProductPicker({ products, items, priceSummaryFor, historicalAvai
   return <>
     <Modal title="상품 고르기" className="product-picker" onClose={onClose}>
       <p className="picker-description">같은 종류의 상품을 담거나 검색해 장바구니에 추가하세요.</p>
-      {historicalAvailable && <label className="picker-history">
-        <input type="checkbox" checked={includeHistorical} onChange={event => onHistorical(event.target.checked)}/>
-        <span>지난 조사 가격 포함</span><small>{includeHistorical ? "비교에 지난 가격을 사용해요." : "지난 가격은 기본 비교에서 제외해요."}</small>
-      </label>}
+      <button type="button" className="text-button" onClick={onNew}><Icon name="plus" size={16}/> 상품 직접 등록</button>
       <div className="picker-tools">
         <div className="search-box picker-search" ref={searchBox}>
           <Icon name="search" size={19}/>
@@ -128,8 +125,8 @@ export function ProductPicker({ products, items, priceSummaryFor, historicalAvai
               <ProductPhoto product={p}/>
               <div className="shelf-card-body"><span className="shelf-maker">{p.maker}</span><h3>{p.name}</h3>
                 <p className="shelf-price">{summary.price === null
-                  ? summary.hasHistorical ? "지난 조사 자료 있음" : "주변 가격 미확인"
-                  : <>{summary.historical ? "지난 조사 최저 " : "비교 최저 "}<strong>{money(summary.price)}</strong></>}</p>
+                  ? "주변 가격 미확인"
+                  : <>비교 최저 <strong>{money(summary.price)}</strong></>}</p>
                 {quantity ? <div className="shelf-stepper">
                   <button aria-label={"진열에서 " + p.name + " 한 개 빼기"} onClick={() => quantity === 1 ? onRemove(p.id) : onQuantity(p.id, quantity - 1)}><Icon name="minus" size={17}/></button>
                   <span aria-label="담은 수량">{quantity}개</span>

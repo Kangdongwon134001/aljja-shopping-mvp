@@ -5,5 +5,5 @@ test("store markers remain available when background tiles are disabled", async 
   await page.goto("/#stores");
   await expect(page.getByText("배경 지도를 불러오지 못했어요. 매장 위치는 계속 볼 수 있어요.")).toBeVisible();
   await expect(page.getByLabel("주변 매장 지도")).toBeVisible();
-  await expect(page.locator(".store-marker").first()).toBeVisible();
+  await expect(page.locator(".store-marker-wrap").first()).toBeVisible();
 });

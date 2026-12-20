@@ -27,10 +27,11 @@ describe("merchant intake", () => {
     for (const observedAt of ["", "invalid", "2026-12-06T12:00:01+09:00"])
       expect(() => makeMerchantEvent({ ...input, observedAt }, pairs, "e1", now)).toThrow();
   });
-  it("only permits a same-origin snapshot endpoint", () => {
+  it("permits a same-origin or configured HTTPS snapshot endpoint", () => {
     const page = "http://127.0.0.1:5173/?mode=merchant";
     expect(merchantFeedBase("/partner-feed/snapshot", page)).toBe("http://127.0.0.1:5173/partner-feed");
-    for (const endpoint of [undefined, "https://example.org/snapshot", "/snapshot?token=x", "/other"])
+    expect(merchantFeedBase("https://example.org/api/snapshot", page)).toBe("https://example.org/api");
+    for (const endpoint of [undefined, "http://example.org/snapshot", "https://user:pass@example.org/snapshot", "/snapshot?token=x", "/other"])
       expect(merchantFeedBase(endpoint, page)).toBeNull();
   });
   it("validates CSV with independent timestamps and rejects unapproved or conditional rows", () => {

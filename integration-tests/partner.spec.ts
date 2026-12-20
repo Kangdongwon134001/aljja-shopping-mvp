@@ -45,7 +45,7 @@ test("authorized merchant entry reaches the shopping feed", async ({ page }) => 
     `batch-test,gs-eungye,${second.id},2345,unconditional_unit,,${stamp},available,${stamp}\n`;
   await page.getByLabel("작성한 CSV 선택").setInputFiles({ name: "test.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
   await expect(page.getByText(/1행을 확인했어요/)).toBeVisible();
-  await page.getByLabel("파일의 가격·재고·확인 시각을 점검했어요").check();
+  await page.getByLabel("가격·재고·확인 시각을 점검했어요").check();
   await page.getByRole("button", { name: "일괄 등록" }).click();
   await expect(page.getByText(/등록 1건/)).toBeVisible();
   await page.goto("/?mode=live");

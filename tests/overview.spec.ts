@@ -1,16 +1,19 @@
+import { verifiedFixture, addTestBasket } from "./fixtures/verified";
 import { expect, test } from "@playwright/test";
+
+test.beforeEach(async ({ page }) => { await verifiedFixture(page); });
 
 test("overview pins open the matching store and the comparison shows actual costs", async ({ page }) => {
   await page.goto("/");
   const overview = page.getByRole("region", { name: "장보기 홈" });
-  await expect(overview.getByText(/가격 기록 매장 \d+곳/)).toBeVisible();
+  await expect(overview.getByText(/등록 매장 \d+곳/)).toBeVisible();
   const pin = overview.locator(".overview-pin").first();
   await expect(pin).toBeVisible();
   await pin.click();
   await expect(page).toHaveURL(/#stores$/);
   await expect(page.locator(".store-entry.expanded")).toBeVisible();
   await page.getByRole("navigation", { name: "주요 메뉴" }).getByRole("button", { name: "장바구니" }).click();
-  await page.getByRole("button", { name: "예시 목록으로 체험" }).click();
+  await addTestBasket(page);
   await page.getByRole("button", { name: "비교 결과 보기" }).click();
   await expect(page.getByRole("region", { name: "구매 방식별 비용 비교" })).toBeVisible({ timeout: 20_000 });
 });

@@ -25,3 +25,16 @@ export function applySurveyPolicy(catalog: Catalog, now: number, includeHistoric
     })),
   })) };
 }
+
+// The public survey is useful for identifying products and stores. Only
+// recently observed local or authorized partner prices enter live plans.
+export function applyOperationalPolicy(catalog: Catalog, now: number): Catalog {
+  return { ...catalog, products: catalog.products.map(product => ({ ...product,
+    prices: Object.fromEntries(Object.entries(product.prices).map(([storeId, price]) => {
+      const age = now - Date.parse(price.date);
+      const verified = (price.source === "local" || price.source === "partner") &&
+        Number.isFinite(age) && age >= 0 && age < 24 * 60 * 60 * 1000;
+      return [storeId, { ...price, comparable: price.comparable && verified }];
+    })),
+  })) };
+}

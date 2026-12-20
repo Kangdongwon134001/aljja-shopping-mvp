@@ -15,7 +15,6 @@ function offlineApp(): Plugin {
         "data/catalog.json", "data/fuel.json", "data/roads.json", "data/places.json", "data/map-overview-index.json", "data/geocoding.json", "data/map-tiles.json",
         ...readdirSync(resolve("public/data/map-overview")).filter(file => file.endsWith(".json")).sort().map(file => "data/map-overview/" + file),
         ...readdirSync(resolve("public/photos")).filter(file => file.endsWith(".webp")).sort().map(file => "photos/" + file),
-        ...readdirSync(resolve("public/generated-packaging")).filter(file => file.endsWith(".webp")).sort().map(file => "generated-packaging/" + file),
       ];
       const built = Object.keys(bundle).filter(name => /\.(js|css|woff2?)$/.test(name));
       const core = ["./", "index.html", "icon.svg", "icon-192.png", "icon-512.png", "manifest.webmanifest",

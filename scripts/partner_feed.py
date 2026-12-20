@@ -257,6 +257,14 @@ def purge_revoked(db, access_path, partner, pair=None, root=ROOT):
 
 
 def handler_for(db, access, root=ROOT):
+    allowed_origins = set()
+    for origin in filter(None, (value.strip() for value in os.environ.get("ALJJA_PARTNER_ALLOWED_ORIGINS", "").split(","))):
+        parsed = urlsplit(origin)
+        if (parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password or
+                parsed.path or parsed.query or parsed.fragment or origin != f"https://{parsed.netloc}"):
+            raise ValueError("허용 출처는 경로 없는 HTTPS 주소여야 합니다")
+        allowed_origins.add(origin)
+
     class Handler(BaseHTTPRequestHandler):
         def local_request(self):
             try:
@@ -266,8 +274,16 @@ def handler_for(db, access, root=ROOT):
                 parsed = urlsplit(origin) if origin else None
             except ValueError:
                 return False
+            if origin in allowed_origins:
+                return True
             return host in {"127.0.0.1", "localhost", "::1"} and (
                 not parsed or (parsed.scheme in {"http", "https"} and parsed.netloc.lower() == host_header.lower()))
+
+        def cors_headers(self):
+            origin = self.headers.get("Origin")
+            if origin in allowed_origins:
+                self.send_header("Access-Control-Allow-Origin", origin)
+                self.send_header("Vary", "Origin")
 
         def reply(self, status, data):
             payload = json.dumps(data, ensure_ascii=False).encode("utf8")
@@ -275,12 +291,27 @@ def handler_for(db, access, root=ROOT):
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Content-Type-Options", "nosniff")
+            self.cors_headers()
             self.send_header("Content-Length", str(len(payload)))
             self.end_headers()
             try:
                 self.wfile.write(payload)
             except ConnectionError:
                 pass
+
+        def do_OPTIONS(self):
+            origin = self.headers.get("Origin")
+            method = self.headers.get("Access-Control-Request-Method", "")
+            headers = {h.strip().lower() for h in self.headers.get("Access-Control-Request-Headers", "").split(",") if h.strip()}
+            if origin not in allowed_origins or method not in {"GET", "POST"} or not headers <= {"authorization", "content-type"}:
+                self.send_error(403)
+                return
+            self.send_response(204)
+            self.cors_headers()
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+            self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
 
         def partner(self):
             try:

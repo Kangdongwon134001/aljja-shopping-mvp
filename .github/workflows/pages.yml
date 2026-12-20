@@ -47,7 +47,10 @@ jobs:
       - run: npm test
       - run: node --test docs/research/test-web-economics.cjs
       - run: node --test docs/research/test-web-pilot.cjs
-      - run: npm run build
+      - name: Build production site
+        env:
+          VITE_PARTNER_FEED_URL: ${{ vars.ALJJA_PARTNER_FEED_URL }}
+        run: npm run build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import type { TravelSettings } from "../types";
-import { DEFAULT_STOP_MINUTES, MAX_HOURLY_VALUE, MAX_STOP_MINUTES, SUGGESTED_HOURLY_VALUE } from "../stop-cost";
+import { MAX_HOURLY_VALUE, MAX_STOP_MINUTES } from "../stop-cost";
 import { Modal } from "./Modal";
 import { Icon } from "./Icons";
 import { OfflineDataControl } from "./OfflineDataControl";
@@ -37,14 +37,10 @@ export function SettingsModal({ settings, fuel, onSave, onClose }: {
           <button type="button" className="text-button" onClick={() => setDraft({ ...draft, fuelPrice: fuel.priceKRWPerLiter, fuelSource: "regional" })}> 적용</button></p>}
         <label htmlFor="efficiency">차량 연비</label>
         <div className="unit-input"><input id="efficiency" type="number" min="0.1" max="100" step="any" value={draft.efficiency || ""} onChange={e => setDraft({ ...draft, efficiency: Number(e.target.value) })}/><span>km/L</span></div>
-        <p className="field-help">초기 연비는 12 km/L로 가정했습니다. 실제 차량 연비로 바꿔 주세요.</p>
+        <p className="field-help">차량 계기판이나 연비 자료에서 확인한 값을 입력해 주세요.</p>
       </>}
       <label className="check-option"><input type="checkbox" checked={valueTime} onChange={e => {
-        const enabled = e.target.checked;
-        setValueTime(enabled);
-        if (enabled) setDraft(current => ({ ...current,
-          stopMinutes: current.stopMinutes || DEFAULT_STOP_MINUTES,
-          hourlyTimeValue: current.hourlyTimeValue || SUGGESTED_HOURLY_VALUE }));
+        setValueTime(e.target.checked);
       }}/> 추가 매장 방문 시간 환산</label>
       {valueTime && <>
         <label htmlFor="stop-minutes">추가 매장 한 곳당 시간</label>
